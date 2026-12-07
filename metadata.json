@@ -1,0 +1,6 @@
+{
+  "name": "Automara",
+  "description": "AI Automation Agency for Growing Businesses — Custom AI agents and automated workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
