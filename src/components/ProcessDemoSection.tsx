@@ -1,12 +1,13 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import {
+  Anchor,
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
   Calendar,
   CheckCircle2,
   Cloud,
   Code2,
+  Container,
   Cpu,
   CreditCard,
   Database,
@@ -14,11 +15,12 @@ import {
   MailOpen,
   MessageCircle,
   PhoneCall,
+  Plane,
   Play,
   RefreshCw,
   Send,
   Server,
-  ShoppingBag,
+  Truck,
   Zap,
 } from 'lucide-react';
 import type { RouteId } from '../data/assets';
@@ -202,7 +204,7 @@ export function ProcessDemoSection({ onOpenBooking, onNavigate }: ProcessDemoPro
                     <PhoneCall size={18} />
                   </span>
                   <span>
-                    <b>Diagnóstico</b>Mar · 30 min
+                    <b>Diagnóstico</b>Lun–Vie · 45 min
                   </span>
                   <span className="wave">
                     <span className="h-35" />
@@ -418,7 +420,7 @@ export function ProcessDemoSection({ onOpenBooking, onNavigate }: ProcessDemoPro
                 <span className="console__label">Qué se actualiza en el CRM</span>
                 <div className={`action${doneActions.includes(0) ? ' is-done' : ''}`}>
                   <span className="ico">
-                    <BookOpen size={16} aria-hidden="true" />
+                    <Container size={16} aria-hidden="true" />
                   </span>
                   <span>
                     <b>Cotización #COT-4812</b>FCL 40HC · Link enviado en 8 seg
@@ -469,15 +471,15 @@ export function ProcessDemoSection({ onOpenBooking, onNavigate }: ProcessDemoPro
             <ul className="integ__cats">
               <li>
                 <span className="ico ico--c1">
-                  <BookOpen size={18} aria-hidden="true" />
+                  <Anchor size={18} aria-hidden="true" />
                 </span>
-                Carriers y GPS<b>18 líneas</b>
+                Navieras y GPS<b>18 líneas</b>
               </li>
               <li>
                 <span className="ico ico--c4">
-                  <Mail size={18} aria-hidden="true" />
+                  <Plane size={18} aria-hidden="true" />
                 </span>
-                Cotizador y Tracking<b>24 canales</b>
+                Aéreo y Tracking<b>24 canales</b>
               </li>
               <li>
                 <span className="ico ico--c2">
@@ -503,23 +505,23 @@ export function ProcessDemoSection({ onOpenBooking, onNavigate }: ProcessDemoPro
           <div
             className="orbit reveal d-2"
             role="img"
-            aria-label="Núcleo WiseShips conectado con CRM, correo, calendario, facturación, base de datos, mensajería, nube S3 y APIs"
+            aria-label="Núcleo WiseShips conectado con navieras, aerolíneas, transporte terrestre, facturación, bóveda S3 y APIs"
           >
             <span className="orbit__ring orbit__ring--outer" aria-hidden="true" />
             <span className="orbit__ring orbit__ring--inner" aria-hidden="true" />
 
             <div className="orbit__spin orbit__spin--outer" aria-hidden="true">
               <span className="orbit__app ico--c1">
-                <span><BookOpen size={22} /></span>
+                <span><Anchor size={22} /></span>
               </span>
               <span className="orbit__app ico--c4">
-                <span><Mail size={22} /></span>
+                <span><Plane size={22} /></span>
               </span>
               <span className="orbit__app ico--c2">
                 <span><CreditCard size={22} /></span>
               </span>
               <span className="orbit__app ico--c5">
-                <span><ShoppingBag size={22} /></span>
+                <span><Truck size={22} /></span>
               </span>
               <span className="orbit__app ico--c6">
                 <span><Server size={22} /></span>

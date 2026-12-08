@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
+  BookOpen,
+  Box,
   ChevronDown,
   Clock,
   Cpu,
@@ -15,6 +17,7 @@ import {
   Plug,
   TrendingUp,
   Users,
+  Wrench,
   X,
 } from 'lucide-react';
 
@@ -149,6 +152,66 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
               </div>
             </li>
 
+            <li className="menu__drop">
+              <a
+                aria-current={
+                  currentRoute === 'tools' ||
+                  currentRoute === 'tools-glossary' ||
+                  currentRoute === 'tools-cbm-calculator' ||
+                  currentRoute === 'tools-pdf-compressor'
+                    ? 'page'
+                    : undefined
+                }
+                className={`menu__link${
+                  currentRoute === 'tools' ||
+                  currentRoute === 'tools-glossary' ||
+                  currentRoute === 'tools-cbm-calculator' ||
+                  currentRoute === 'tools-pdf-compressor'
+                    ? ' is-active'
+                    : ''
+                }`}
+                href={ROUTE_TO_PATH.tools}
+                onClick={(e) => {
+                  e.preventDefault();
+                  go('tools');
+                }}
+              >
+                Tools <ChevronDown size={14} className="menu__chev" aria-hidden="true" />
+              </a>
+              <div className="menu__sub menu__sub--list">
+                <a href={ROUTE_TO_PATH['tools-glossary']} onClick={(e) => { e.preventDefault(); go('tools-glossary'); }}>
+                  <span className="menu__ico"><BookOpen size={18} aria-hidden="true" /></span>
+                  <span><b>Glosario Logístico</b>Siglas aduanales, BLs, Incoterms e inspecciones</span>
+                </a>
+                <a href={ROUTE_TO_PATH['tools-cbm-calculator']} onClick={(e) => { e.preventDefault(); go('tools-cbm-calculator'); }}>
+                  <span className="menu__ico"><Box size={18} aria-hidden="true" /></span>
+                  <span><b>Calculadora CBM</b>Cubicación de carga y ocupación 20’/40’/40HC</span>
+                </a>
+                <a href={ROUTE_TO_PATH['tools-pdf-compressor']} onClick={(e) => { e.preventDefault(); go('tools-pdf-compressor'); }}>
+                  <span className="menu__ico"><FileText size={18} aria-hidden="true" /></span>
+                  <span><b>Compresor PDF 300 DPI</b>Compresión real VUCEM en vivo y descarga</span>
+                </a>
+                <a href={ROUTE_TO_PATH.tools} onClick={(e) => { e.preventDefault(); go('tools'); }}>
+                  <span className="menu__ico"><Wrench size={18} aria-hidden="true" /></span>
+                  <span><b>Ver Todas las Tools</b>Suite logística gratuita para Forwarders</span>
+                </a>
+              </div>
+            </li>
+
+            <li>
+              <a
+                aria-current={currentRoute === 'about' ? 'page' : undefined}
+                className={`menu__link${currentRoute === 'about' ? ' is-active' : ''}`}
+                href={ROUTE_TO_PATH.about}
+                onClick={(e) => {
+                  e.preventDefault();
+                  go('about');
+                }}
+              >
+                Nosotros
+              </a>
+            </li>
+
             <li>
               <a
                 aria-current={currentRoute === 'use-cases' ? 'page' : undefined}
@@ -180,7 +243,6 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
             <li className="menu__drop">
               <a
                 aria-current={
-                  currentRoute === 'about' ||
                   currentRoute === 'blog' ||
                   currentRoute === 'blog-ai-agents-vs-chatbots' ||
                   currentRoute === 'contact' ||
@@ -190,7 +252,6 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
                     : undefined
                 }
                 className={`menu__link${
-                  currentRoute === 'about' ||
                   currentRoute === 'blog' ||
                   currentRoute === 'blog-ai-agents-vs-chatbots' ||
                   currentRoute === 'contact' ||
@@ -199,10 +260,10 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
                     ? ' is-active'
                     : ''
                 }`}
-                href={ROUTE_TO_PATH.about}
+                href={ROUTE_TO_PATH.blog}
                 onClick={(e) => {
                   e.preventDefault();
-                  go('about');
+                  go('blog');
                 }}
               >
                 Recursos <ChevronDown size={14} className="menu__chev" aria-hidden="true" />
@@ -210,7 +271,7 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
               <div className="menu__sub menu__sub--list">
                 <a href={ROUTE_TO_PATH.about} onClick={(e) => { e.preventDefault(); go('about'); }}>
                   <span className="menu__ico"><Users size={18} aria-hidden="true" /></span>
-                  <span><b>Sobre WiseShips</b>Desarrolladores propios y mejoras semanales</span>
+                  <span><b>Sobre WiseShips</b>Historia, misión y por qué somos el CRM #1</span>
                 </a>
                 <a href={ROUTE_TO_PATH.blog} onClick={(e) => { e.preventDefault(); go('blog'); }}>
                   <span className="menu__ico"><FileText size={18} aria-hidden="true" /></span>
@@ -243,6 +304,33 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
               </div>
             </li>
           </ul>
+
+          <div className="menu__mobile-actions">
+            <a
+              href={ROUTE_TO_PATH.login}
+              className="btn-x btn-x--ghost"
+              onClick={(e) => {
+                e.preventDefault();
+                go('login');
+              }}
+            >
+              Iniciar sesión
+              <span className="btn-x__icon">
+                <LogIn size={17} aria-hidden="true" />
+              </span>
+            </a>
+
+            <button
+              type="button"
+              className="btn-x btn-x--accent"
+              onClick={() => go('signup')}
+            >
+              Activar Plataforma
+              <span className="btn-x__icon">
+                <ArrowRight size={18} aria-hidden="true" />
+              </span>
+            </button>
+          </div>
         </nav>
 
         <div className="site-header__actions">

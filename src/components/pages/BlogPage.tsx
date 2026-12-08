@@ -604,7 +604,7 @@ export function BlogPage({ initialTag = '', onNavigate, onOpenBooking, onOpenDet
                     <button
                       key={tag}
                       type="button"
-                      className={`border-0 cursor-pointer${query.toLowerCase() === tag.toLowerCase() ? ' font-bold' : ''}`}
+                      className={`border-0 cursor-pointer${query.toLowerCase() === tag.toLowerCase() ? ' is-active' : ''}`}
                       onClick={() => {
                         setQuery((prev) => (prev.toLowerCase() === tag.toLowerCase() ? '' : tag));
                         setPage(1);
@@ -658,13 +658,13 @@ export function BlogPage({ initialTag = '', onNavigate, onOpenBooking, onOpenDet
         word="REUNIÓN"
         kicker="¿Prefieres verlo aplicado a tu operación?"
         heading="Recibe asesoría directa para tu Forwarder o Inspecciones"
-        description="En una reunión de 30 minutos revisamos tus rutas, archivos de Excel y Carta Porte para mostrarte cómo digitalizarte."
+        description="En una reunión de 45 minutos revisamos tus rutas, archivos de Excel y Carta Porte para mostrarte cómo digitalizarte."
         primaryLabel="Agendar Reunión"
         onPrimaryClick={() => onNavigate('book-call')}
         secondaryMode="booking"
         secondaryLabel="Probar Plataforma"
         onSecondaryClick={() => onNavigate('signup')}
-        perks={['30 minutos en vivo', 'Desarrolladores propios', 'Módulos a la medida']}
+        perks={['45 minutos en vivo', 'Desarrolladores propios', 'Módulos a la medida']}
         chat={{
           avatar: 'SM',
           name: 'Sofía Mendoza · Implementación',
@@ -678,7 +678,7 @@ export function BlogPage({ initialTag = '', onNavigate, onOpenBooking, onOpenDet
 
       <BigMarqueeBanner
         items={['Guías para Freight Forwarders e Inspecciones', 'Adiós al Excel', 'Actualizaciones cada semana']}
-        onClick={() => onOpenBooking('Reunión operativa de 30 minutos')}
+        onClick={() => onOpenBooking('Reunión operativa de 45 minutos')}
       />
     </>
   );

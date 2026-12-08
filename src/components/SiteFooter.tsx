@@ -182,8 +182,41 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
             </div>
 
             <div>
-              <h2 className="footer__title">Recursos</h2>
+              <h2 className="footer__title">Tools y Recursos</h2>
               <ul className="footer__links">
+                <li>
+                  <a
+                    href={ROUTE_TO_PATH['tools-glossary']}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('tools-glossary');
+                    }}
+                  >
+                    Glosario Logístico
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={ROUTE_TO_PATH['tools-cbm-calculator']}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('tools-cbm-calculator');
+                    }}
+                  >
+                    Calculadora CBM
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={ROUTE_TO_PATH['tools-pdf-compressor']}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('tools-pdf-compressor');
+                    }}
+                  >
+                    Compresor PDF VUCEM
+                  </a>
+                </li>
                 <li>
                   <a
                     href={ROUTE_TO_PATH.blog}
@@ -193,17 +226,6 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                     }}
                   >
                     Blog Logístico
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={ROUTE_TO_PATH['case-studies']}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate('case-studies');
-                    }}
-                  >
-                    Casos de Éxito
                   </a>
                 </li>
                 <li>

@@ -1,11 +1,16 @@
 import {
   ArrowRight,
   ArrowUpRight,
+  BookOpen,
+  Box,
   CheckCircle2,
   Code2,
   FileText,
+  GitBranch,
   Layers,
   Sparkles,
+  Users,
+  Wrench,
   Zap,
 } from 'lucide-react';
 import { IMAGES, type RouteId } from '../data/assets';
@@ -132,8 +137,128 @@ const BLOG_POSTS: ArticleOrDetail[] = [
 export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: FaqBlogCtaFooterProps) {
   return (
     <>
+      {/* ===== Apartado de Tools Logísticas Dedicadas ===== */}
+      <section className="sec sec--surface" id="tools">
+        <div className="wrap">
+          <div className="sec-head">
+            <div className="reveal">
+              <span className="eyebrow">
+                <Wrench size={14} aria-hidden="true" />
+                WiseShips Tools · Utilerías para Forwarders
+              </span>
+              <h2>
+                Herramientas logísticas <span className="serif grad-text">listas para tu operación</span>
+              </h2>
+            </div>
+            <p className="reveal d-1">
+              Usa nuestras utilerías dedicadas para mesas de tráfico, aduanas y cubicación de carga, o actívalas directo
+              dentro de tu CRM sin hojas de cálculo.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            {[
+              {
+                route: 'tools-glossary' as RouteId,
+                url: '/tools/glossary',
+                badge: 'GLOSARIO ADUANAL',
+                title: 'Glosario Logístico Forwarder',
+                desc: 'Consulta términos de MBL/HBL, Incoterms 2020, Carta Porte 3.1, VUCEM, demoras e inspecciones con ejemplos reales.',
+                cta: 'Abrir Glosario',
+                icon: BookOpen,
+                dark: false,
+              },
+              {
+                route: 'tools-cbm-calculator' as RouteId,
+                url: '/tools/cbm-calculator',
+                badge: 'CUBICACIÓN EN VIVO',
+                title: 'Calculadora CBM y Contenedores',
+                desc: 'Calcula metros cúbicos, peso cobrable W/M y ocupación exacta en contenedores 20’, 40’ Dry y 40’ High Cube.',
+                cta: 'Abrir Calculadora CBM',
+                icon: Box,
+                dark: true,
+              },
+              {
+                route: 'tools-pdf-compressor' as RouteId,
+                url: '/tools/pdf-compressor',
+                badge: '300 DPI · EN VIVO',
+                title: 'Compresor PDF VUCEM (300 DPI)',
+                desc: 'Comprime pedimentos, BLs y actas fotográficas directo en tu navegador a 300 DPI en escala de grises y descarga tu PDF al instante.',
+                cta: 'Abrir Compresor PDF',
+                icon: FileText,
+                dark: false,
+              },
+            ].map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <article
+                  key={tool.route}
+                  className={`min-w-0 reveal rounded-3xl border p-6 md:p-7 flex flex-col justify-between transition hover:-translate-y-1 ${
+                    tool.dark
+                      ? 'border-[#111111] bg-[#111111] text-white shadow-[0_24px_56px_-28px_rgba(17,17,17,0.45)]'
+                      : 'border-[#E5E5E0] bg-white text-[#111111] shadow-[0_12px_36px_-24px_rgba(17,17,17,0.14)]'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <span
+                        className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl ${
+                          tool.dark ? 'bg-[#D4FF3F] text-[#111111]' : 'bg-[#111111] text-[#D4FF3F]'
+                        }`}
+                      >
+                        <Icon size={20} aria-hidden="true" />
+                      </span>
+                      <span
+                        className={`rounded-full px-3 py-1 text-[10.5px] font-extrabold tracking-wider ${
+                          tool.dark
+                            ? 'bg-white/10 text-[#D4FF3F]'
+                            : 'border border-[#E5E5E0] bg-[#FAF9F6] text-[#5C5C56]'
+                        }`}
+                      >
+                        {tool.badge}
+                      </span>
+                    </div>
+
+                    <h3 className={`m-0 text-xl font-bold ${tool.dark ? 'text-white' : 'text-[#111111]'}`}>
+                      {tool.title}
+                    </h3>
+                    <p
+                      className={`mt-2 text-sm leading-relaxed ${
+                        tool.dark ? 'text-white/75' : 'text-[#55554F]'
+                      }`}
+                    >
+                      {tool.desc}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-current/10 flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`text-[11px] font-mono ${tool.dark ? 'text-white/55' : 'text-[#7A7A73]'}`}
+                    >
+                      wiseships.com{tool.url}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(tool.route)}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition cursor-pointer border-0 ${
+                        tool.dark
+                          ? 'bg-[#D4FF3F] text-[#111111] hover:brightness-95'
+                          : 'bg-[#111111] text-[#D4FF3F] hover:brightness-110'
+                      }`}
+                    >
+                      {tool.cta}
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* ===== Secciones Dedicadas CRM Forwarder ===== */}
-      <section className="sec sec--surface" id="crm-forwarder">
+      <section className="sec" id="crm-forwarder">
         <div className="wrap">
           <div className="sec-head">
             <div className="reveal">
@@ -152,13 +277,13 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
             {DEDICATED_VERTICALS.map((card, idx) => (
               <article
                 key={card.title}
-                className={`bpost reveal is-visible${idx === 1 ? ' d-1' : idx === 2 ? ' d-2' : ''}`}
+                className={`bpost min-w-0 reveal is-visible${idx === 1 ? ' d-1' : idx === 2 ? ' d-2' : ''}`}
               >
                 <button
                   type="button"
                   aria-hidden="true"
                   tabIndex={-1}
-                  className="bpost__img w-full border-0 p-0 cursor-pointer"
+                  className="bpost__img block w-full border-0 p-0 cursor-pointer"
                   onClick={() => onOpenDetail(card)}
                 >
                   <img src={card.image} alt={card.title} referrerPolicy="no-referrer" loading="lazy" />
@@ -256,7 +381,7 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
       </section>
 
       {/* ===== Módulos y Automatizaciones a la Medida ===== */}
-      <section className="sec" id="custom-modules">
+      <section className="sec sec--surface" id="custom-modules">
         <div className="wrap">
           <div className="sec-head">
             <div className="reveal">
@@ -273,7 +398,7 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
 
           <div className="grid grid-cols-1 lg:grid-cols-[1.28fr_0.92fr] gap-5 items-stretch">
             {/* Ejemplos de módulos y automatizaciones a la medida */}
-            <div className="reveal rounded-[20px] border border-[rgba(17,17,17,0.12)] bg-[#FAF9F6] p-6 md:p-7 flex flex-col justify-between">
+            <div className="min-w-0 reveal rounded-[20px] border border-[rgba(17,17,17,0.12)] bg-[#FAF9F6] p-6 md:p-7 flex flex-col justify-between">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-[rgba(17,17,17,0.08)]">
                   <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#111111]">
@@ -344,7 +469,7 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
             </div>
 
             {/* Tarjeta oscura de ingeniería dedicada */}
-            <div className="reveal d-1 rounded-[20px] bg-[#111111] text-white p-6 md:p-8 flex flex-col justify-between shadow-[0_24px_60px_-28px_rgba(17,17,17,0.45)]">
+            <div className="min-w-0 reveal d-1 rounded-[20px] bg-[#111111] text-white p-6 md:p-8 flex flex-col justify-between shadow-[0_24px_60px_-28px_rgba(17,17,17,0.45)]">
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#D4FF3F]/40 bg-[#D4FF3F]/15 px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#D4FF3F]">
                   <Code2 size={13} aria-hidden="true" />
@@ -363,7 +488,7 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
                   {[
                     {
                       step: '01',
-                      title: 'Sesión Técnica de 30 min',
+                      title: 'Sesión Técnica de 45 min',
                       sub: 'Revisamos tu proceso manual en Excel, aduanas o facturación.',
                     },
                     {
@@ -410,6 +535,100 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
                   Contáctanos
                   <ArrowRight size={16} aria-hidden="true" />
                 </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== Sobre WiseShips · Historia y Origen Forwarder ===== */}
+      <section className="sec" id="about">
+        <div className="wrap story2">
+          <div className="story2__media reveal">
+            <img
+              src={IMAGES.controlTower}
+              alt="Equipo de coordinación multimodal en torre de control logística"
+              referrerPolicy="no-referrer"
+              loading="lazy"
+            />
+            <img
+              src={IMAGES.customsWarehouse}
+              alt="Centro de inspecciones y almacén fiscal para freight forwarders"
+              referrerPolicy="no-referrer"
+              loading="lazy"
+            />
+            <div className="story2__since">
+              <b>2019</b>Nacido dentro de operaciones reales de Freight Forwarders
+            </div>
+            <div className="story2__chip" aria-hidden="true">
+              <span className="ico">
+                <GitBranch size={18} />
+              </span>
+              <span>
+                <b>52 entregas</b>de mejora al año
+              </span>
+            </div>
+          </div>
+
+          <div className="reveal d-1">
+            <span className="eyebrow">
+              <Users size={14} aria-hidden="true" />
+              Sobre WiseShips · El CRM Logístico #1
+            </span>
+            <h2>
+              WiseShips nació de la necesidad real de los <span className="serif grad-text">Freight Forwarders</span>
+            </h2>
+            <p className="lead-text">
+              Las empresas forwarders y de inspecciones perdían clientes, tiempo y márgenes por operar entre hojas de
+              Excel, correos sueltos y seguimientos manuales de contenedores. Creamos un CRM logístico dedicado para
+              centralizar embarques, cotizaciones, clientes y CFDI 4.0 desde el día uno.
+            </p>
+            <p className="mt-3 text-[0.96rem] leading-relaxed text-[#55554F]">
+              Mientras otros sistemas genéricos tardan meses y no entienden un Master BL o un previo aduanal, nuestro
+              equipo propio de desarrolladores impulsa nuevas funciones cada semana para que tu forwarder crezca sin
+              fricción.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                className="btn-x btn-x--accent"
+                onClick={() => onOpenBooking('Agendar llamada: Conocer WiseShips CRM para mi Forwarder')}
+              >
+                Agendar Llamada
+                <span className="btn-x__icon">
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </span>
+              </button>
+              <button
+                type="button"
+                className="btn-x btn-x--ghost"
+                onClick={() => onNavigate('signup')}
+              >
+                Registrar mi Forwarder
+                <span className="btn-x__icon">
+                  <ArrowRight size={18} aria-hidden="true" />
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('about')}
+                className="inline-flex items-center gap-1.5 border-0 bg-transparent px-2 py-2 text-xs font-extrabold uppercase tracking-wider text-[#111111] underline decoration-[#D4FF3F] decoration-2 underline-offset-4 hover:opacity-75 cursor-pointer"
+              >
+                Historia completa
+                <ArrowRight size={13} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="story2__stats">
+              <div>
+                <b>200+</b>Forwarders activos
+              </div>
+              <div>
+                <b>100%</b>Libre de Excel
+              </div>
+              <div>
+                <b>52/año</b>Mejoras propias
               </div>
             </div>
           </div>
@@ -588,22 +807,22 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
                   <b>Sesión en vivo con David · Ingeniería &amp; CRM</b>Especialista en Freight Forwarders e Inspecciones
                 </span>
               </div>
-              <span className="cta__label">Qué revisaremos en tu reunión de 30 minutos</span>
+              <span className="cta__label">Qué revisaremos en tu reunión de 45 minutos</span>
               <ol className="cta__agenda">
                 <li>
-                  <span className="cta__time">10 min</span>
+                  <span className="cta__time">15 min</span>
                   <span>
                     <b>Diagnóstico de hojas de Excel</b>Detectamos las horas perdidas en seguimiento y recaptura
                   </span>
                 </li>
                 <li>
-                  <span className="cta__time">10 min</span>
+                  <span className="cta__time">15 min</span>
                   <span>
                     <b>Embarques, Contenedores e Inspecciones</b>Tracking ISO 6346 en vivo y enlaces sin contraseña
                   </span>
                 </li>
                 <li>
-                  <span className="cta__time">10 min</span>
+                  <span className="cta__time">15 min</span>
                   <span>
                     <b>Módulos a la Medida y Actualizaciones</b>Cómo nuestros devs adaptan e impulsan tu CRM semanalmente
                   </span>

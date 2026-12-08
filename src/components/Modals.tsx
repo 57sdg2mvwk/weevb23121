@@ -96,13 +96,13 @@ export function BookingModal({ open, topic, onClose }: BookingModalProps) {
         ) : (
           <>
             <span className="eyebrow" style={{ marginBottom: 12 }}>
-              Reunión operativa de 30 minutos
+              Sesión operativa aprox. 45 min · Lun–Vie 9:00 AM – 3:00 PM CDMX
             </span>
             <h3 id="booking-modal-title" className="text-2xl font-bold" style={{ color: 'var(--heading)' }}>
               Agenda tu reunión personalizada de WiseShips
             </h3>
             <p className="mt-1 mb-6 text-sm" style={{ color: 'var(--text)' }}>
-              Revisaremos tu operación actual (embarques, inspecciones, seguimiento y CFDI) para detectar cuántas horas recuperas al dejar atrás Excel.
+              Sesión de ~45 minutos de lunes a viernes (hora CDMX) para revisar tu operación actual (embarques, inspecciones, seguimiento y CFDI) y dejar atrás Excel.
             </p>
 
             <form onSubmit={handleSubmit} className="grid gap-4" noValidate>
@@ -171,7 +171,7 @@ export function BookingModal({ open, topic, onClose }: BookingModalProps) {
                 </p>
               )}
 
-              <div className="mt-2 flex items-center justify-between gap-4">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
                 <span className="text-xs" style={{ color: 'var(--muted)' }}>
                   Sin compromiso · Respuesta en menos de 24 h
                 </span>

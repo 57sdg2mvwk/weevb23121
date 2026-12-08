@@ -650,7 +650,7 @@ export function CaseStudiesPage({ onNavigate, onOpenBooking, onOpenDetail }: Cas
               </span>
               <h2>Tu empresa puede ser nuestro caso #201</h2>
               <p>
-                Agenda una reunión de 30 minutos. Identificamos cuántas horas pierde tu equipo usando Excel y te
+                Agenda una reunión de 45 minutos. Identificamos cuántas horas pierde tu equipo usando Excel y te
                 mostramos cómo digitalizar tu forwarder o empresa de inspecciones.
               </p>
               <div className="cta2__actions">
@@ -687,7 +687,7 @@ export function CaseStudiesPage({ onNavigate, onOpenBooking, onOpenDetail }: Cas
                 <ul>
                   <li className="is-done">
                     <CheckCircle2 size={14} />
-                    Reunión operativa 30 min
+                    Reunión operativa 45 min
                   </li>
                   <li className="is-done">
                     <CheckCircle2 size={14} />
@@ -707,7 +707,7 @@ export function CaseStudiesPage({ onNavigate, onOpenBooking, onOpenDetail }: Cas
         </div>
       </section>
 
-      <BigMarqueeBanner onClick={() => onOpenBooking('Reunión operativa de 30 minutos')} />
+      <BigMarqueeBanner onClick={() => onOpenBooking('Reunión operativa de 45 minutos')} />
     </>
   );
 }

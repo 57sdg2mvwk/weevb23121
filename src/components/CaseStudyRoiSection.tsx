@@ -86,10 +86,10 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
                 Cómo Vektor Cargo ahorró{' '}
                 <span className="serif scribble">
                   40 horas
-                  <svg viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true">
+                  <svg viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true">
                     <path
                       vectorEffect="non-scaling-stroke"
-                      d="M14 42 C 8 14, 186 4, 192 34 C 198 62, 36 72, 12 46 C 2 34, 44 12, 124 10"
+                      d="M4 18 Q 62 7, 118 14 T 216 10"
                     />
                   </svg>
                 </span>{' '}

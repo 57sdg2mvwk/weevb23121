@@ -372,93 +372,95 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
 
   return (
     <section id="top" className="hero-cc" ref={heroRef} onMouseMove={handleMouseMove}>
-      <span className="grid-bg" aria-hidden="true" />
+      <div className="grid-bg" aria-hidden="true" />
 
-      {/* Tarjetas decorativas flotantes */}
+      {/* Flotantes decorativos laterales del Hero */}
       <div className="hero-deco" aria-hidden="true">
-        <div className="hero-deco__apps hero-s__float">
-          <span className="hero-deco__app hero-deco__app--1">
-            <Mail size={22} />
-          </span>
-          <span className="hero-deco__app hero-deco__app--2">
-            <BookOpen size={22} />
-          </span>
-          <span className="hero-deco__app hero-deco__app--3">
-            <Calendar size={22} />
-          </span>
+        <div className="hero-deco__apps">
+          <div className="hero-deco__app hero-deco__app--1">
+            <Mail size={20} strokeWidth={1.8} />
+          </div>
+          <div className="hero-deco__app hero-deco__app--2">
+            <Calendar size={20} strokeWidth={1.8} />
+          </div>
+          <div className="hero-deco__app hero-deco__app--3">
+            <BookOpen size={20} strokeWidth={1.8} />
+          </div>
           <svg className="hero-deco__path" viewBox="0 0 200 90">
-            <path d="M10 20 C 80 20, 90 80, 190 70" />
+            <path d="M 18 24 C 72 68, 128 84, 194 46" />
           </svg>
         </div>
 
-        <div className="hero-deco__card hero-deco__card--lead hero-s__float">
+        <div className="hero-deco__card hero-deco__card--lead">
           <div className="hero-deco__row">
             <span className="person__av av-a">NV</span>
-            <span>
-              <b>Nueva RFQ cotizada</b>Navis Cargo · FCL 40HC
-            </span>
+            <div className="min-w-0">
+              <b className="truncate">Nueva RFQ cotizada</b>
+              <span className="hero-deco__label block truncate">Navis Cargo · FCL 40HC</span>
+            </div>
           </div>
           <div className="hero-deco__meter">
             <span />
           </div>
           <div className="hero-deco__row hero-deco__row--split">
-            <span>Margen 24.5%</span>
+            <span className="hero-deco__label">Margen 24.5%</span>
             <span className="hero-deco__hot">En vivo</span>
           </div>
         </div>
 
-        <div className="hero-deco__card hero-deco__card--hours hero-s__float">
+        <div className="hero-deco__card hero-deco__card--hours">
           <span className="hero-deco__label">Horas ahorradas</span>
-          <div className="hero-deco__row hero-deco__row--split">
+          <div className="hero-deco__row hero-deco__row--split mt-1">
             <b className="hero-deco__big">128 hrs</b>
             <span className="hero-deco__up">+18%</span>
           </div>
           <div className="hero-deco__bars">
+            <span className="h-20" />
             <span className="h-35" />
+            <span className="h-20" />
             <span className="h-50" />
             <span className="h-35" />
             <span className="h-65" />
-            <span className="h-50" />
-            <span className="h-80" />
             <span className="h-full" />
           </div>
         </div>
 
-        <div className="hero-deco__pill hero-s__float">
-          <CheckCircle2 size={18} className="ic-ok" />
-          CFDI #2231 timbrado
+        <div className="hero-deco__pill">
+          <CheckCircle2 size={15} className="ic-ok shrink-0" />
+          <span>CFDI #2231 timbrado</span>
         </div>
 
-        <div className="hero-deco__chip hero-s__float">
-          <Cpu size={26} />
+        <div className="hero-deco__chip">
+          <Cpu size={24} strokeWidth={1.8} />
         </div>
       </div>
 
+      {/* Contenido central del Hero */}
       <div className="wrap hero-cc__content">
-        <span className="eyebrow reveal is-visible">Plataforma Logística N.º 1 para Freight Forwarders y Empresas de Inspecciones</span>
-        <h1 aria-label="Control total de tus embarques. Deja atrás el Excel hoy.">
+        <span className="eyebrow">
+          Plataforma logística n.º 1 para freight forwarders y empresas de inspecciones
+        </span>
+
+        <h1 aria-label="Control total de tus cotizaciones. Deja atrás el Excel hoy.">
           Control total de tus{' '}
           <span className={`serif word-rotate${isFading ? ' is-out' : ''}`} aria-hidden="true">
             {ROTATE_WORDS[wordIdx]}
           </span>
           <br />
-          <span className="grad-text">Deja atrás el Excel hoy.</span>
+          <span className="serif">Deja atrás el Excel hoy.</span>
         </h1>
-        <p className="lead-text reveal is-visible d-1">
+
+        <p className="lead-text">
           Cada cotización lenta, contenedor sin visibilidad o BL capturado en Excel te hace perder clientes, margen y
           horas críticas de tráfico. Centraliza cotizador multimodal, embarques, inspecciones, bóveda S3 y CFDI 4.0 en
           un sistema vivo con desarrolladores propios y mejoras semanales.
         </p>
 
-        <div className="hero-cc__buttons reveal is-visible d-2">
-          <button
-            type="button"
-            className="btn-x btn-x--accent"
-            onClick={() => onNavigate('signup')}
-          >
+        <div className="hero-cc__buttons">
+          <button type="button" className="btn-x btn-x--accent" onClick={() => onNavigate('signup')}>
             Digitalizar mi Forwarder
             <span className="btn-x__icon">
-              <ArrowRight size={18} aria-hidden="true" />
+              <ArrowRight size={17} aria-hidden="true" />
             </span>
           </button>
           <button
@@ -468,19 +470,19 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
           >
             Agendar Diagnóstico
             <span className="btn-x__icon">
-              <ArrowUpRight size={18} aria-hidden="true" />
+              <ArrowUpRight size={17} aria-hidden="true" />
             </span>
           </button>
-          <span className="doodle" aria-hidden="true">
-            <svg viewBox="0 0 74 46">
-              <path d="M70 6 C 52 30, 30 40, 8 36" />
-              <path d="M18 28 L8 36 L19 42" />
+          <div className="doodle" aria-hidden="true">
+            <svg viewBox="0 0 80 50">
+              <path d="M 72 8 C 50 8, 34 20, 12 36" />
+              <path d="M 22 38 L 10 38 L 14 26" />
             </svg>
             <span>Activa tu operación sin Excel</span>
-          </span>
+          </div>
         </div>
 
-        <div className="hero-cc__trust reveal is-visible d-3">
+        <div className="hero-cc__trust">
           <span className="stars" aria-hidden="true">
             ★★★★★
           </span>
@@ -488,10 +490,13 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
             <strong>+200 forwarders y agencias</strong> que dejaron Excel para no perder más clientes ni demoras
           </span>
         </div>
+      </div>
 
-        {/* Módulos dedicados para Freight Forwarders en 4 segundos */}
+      {/* ===== Torre de Control CRM Interactiva y Módulos Operativos ===== */}
+      <div id="live-platform" className="wrap hero-cc__content mt-6 scroll-mt-24">
+        {/* Módulos dedicados para Freight Forwarders */}
         <div
-          className="reveal is-visible grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full mt-8 mb-0 text-left"
+          className="reveal is-visible grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full text-left"
           aria-label="Módulos operativos para Freight Forwarders en WiseShips"
         >
           {[
@@ -534,7 +539,7 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
         {/* ===== Clon 100% UI del CRM Forwarder WiseShips (5 Zonas) ===== */}
         <div
           className="console reveal is-visible bg-[#FFFFFF] text-[#0F172A] shadow-[0_24px_70px_-24px_rgba(15,23,42,0.22)]"
-          style={{ marginTop: 24 }}
+          style={{ marginTop: 18 }}
           role="region"
           aria-label="Vista previa interactiva de la plataforma WiseShips CRM: Operaciones y Contenedores ISO 6346"
         >
@@ -1624,8 +1629,8 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
                 )}
               </svg>
 
-              {/* Tarjeta flotante superior derecha (clon exacto de Imagen 1 / Imagen 2) */}
-              <div className="absolute right-3.5 top-3.5 z-10 w-[268px] sm:w-[292px] rounded-2xl border border-slate-200/90 bg-white/98 p-4 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.16)] backdrop-blur-xs">
+              {/* Tarjeta flotante superior derecha */}
+              <div className="absolute right-3.5 top-3.5 z-10 w-[min(268px,calc(100%-4.25rem))] sm:w-[292px] rounded-2xl border border-slate-200/90 bg-white/98 p-4 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.16)] backdrop-blur-xs">
                 {crmView === 'ops' ? (
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">

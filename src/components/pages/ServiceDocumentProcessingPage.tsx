@@ -209,7 +209,6 @@ export function ServiceDocumentProcessingPage({
                       <button
                         type="button"
                         className="w-full text-left border-0 bg-transparent cursor-pointer"
-                        style={{ padding: '12px 14px', fontWeight: 500, borderRadius: 10 }}
                         onClick={() =>
                           onOpenDetail({
                             tag: 'Módulo WiseShips',
@@ -634,7 +633,7 @@ export function ServiceDocumentProcessingPage({
         word="BÓVEDA"
         kicker="Desarrolladores propios disponibles esta semana"
         heading="¿Listo para ordenar todos tus expedientes?"
-        description="Agenda una reunión de 30 minutos o regístrate para probar la compresión PDF, inspecciones y el timbrado directo en vivo."
+        description="Agenda una reunión de 45 minutos o regístrate para probar la compresión PDF, inspecciones y el timbrado directo en vivo."
         primaryLabel="Agendar Reunión"
         onPrimaryClick={() => onOpenBooking('Reunión: Documentación y Bóveda S3')}
         secondaryMode="booking"
@@ -647,12 +646,12 @@ export function ServiceDocumentProcessingPage({
           status: 'En línea · responde en 2 h',
           msg1: '¡Hola! ¿Qué documentos siguen capturando en Excel hoy?',
           msgMe: 'BLs pesados, reportes de inspección y Carta Porte 4.0 😩',
-          msg2: 'WiseShips los comprime en S3 y timbra directo con FacturAPI. Lo vemos en 30 min.',
+          msg2: 'WiseShips los comprime en S3 y timbra directo con FacturAPI. Lo vemos en 45 min.',
         }}
         badgeText="AGENDA REUNIÓN • AGENDA REUNIÓN • "
       />
 
-      <BigMarqueeBanner onClick={() => onOpenBooking('Reunión operativa de 30 minutos')} />
+      <BigMarqueeBanner onClick={() => onOpenBooking('Reunión operativa de 45 minutos')} />
     </>
   );
 }

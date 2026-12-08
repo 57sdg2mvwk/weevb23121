@@ -17,6 +17,10 @@ import { ContactPage } from './components/pages/ContactPage';
 import { LoginPage } from './components/pages/LoginPage';
 import { ServiceDocumentProcessingPage } from './components/pages/ServiceDocumentProcessingPage';
 import { SignupPage } from './components/pages/SignupPage';
+import { ToolsCbmCalculatorPage } from './components/pages/ToolsCbmCalculatorPage';
+import { ToolsGlossaryPage } from './components/pages/ToolsGlossaryPage';
+import { ToolsHubPage } from './components/pages/ToolsHubPage';
+import { ToolsPdfCompressorPage } from './components/pages/ToolsPdfCompressorPage';
 import { UseCasesPage } from './components/pages/UseCasesPage';
 import {
   resolveRouteFromPath,
@@ -67,7 +71,7 @@ export function App() {
   );
   const [scheme, setScheme] = useState<SchemeId>('home-1');
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [bookingTopic, setBookingTopic] = useState('Reunión operativa de 30 minutos');
+  const [bookingTopic, setBookingTopic] = useState('Reunión operativa de 45 minutos');
   const [activeDetail, setActiveDetail] = useState<ArticleOrDetail | null>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
 
@@ -183,7 +187,7 @@ export function App() {
   }, [route]);
 
   const openBooking = useCallback((topic?: string) => {
-    setBookingTopic(topic || 'Reunión operativa de 30 minutos');
+    setBookingTopic(topic || 'Reunión operativa de 45 minutos');
     setBookingOpen(true);
   }, []);
 
@@ -257,6 +261,22 @@ export function App() {
             onNavigate={navigate}
             onOpenDetail={setActiveDetail}
           />
+        )}
+
+        {route === 'tools' && (
+          <ToolsHubPage onNavigate={navigate} onOpenBooking={openBooking} />
+        )}
+
+        {route === 'tools-glossary' && (
+          <ToolsGlossaryPage onNavigate={navigate} onOpenBooking={openBooking} />
+        )}
+
+        {route === 'tools-cbm-calculator' && (
+          <ToolsCbmCalculatorPage onNavigate={navigate} onOpenBooking={openBooking} />
+        )}
+
+        {route === 'tools-pdf-compressor' && (
+          <ToolsPdfCompressorPage onNavigate={navigate} onOpenBooking={openBooking} />
         )}
 
         {route === 'login' && (

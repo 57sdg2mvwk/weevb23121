@@ -185,7 +185,7 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
         secondaryButton={{
           label: 'Agendar Reunión',
           icon: <Calendar size={18} aria-hidden="true" />,
-          onClick: () => onOpenBooking('Reunión operativa de 30 minutos'),
+          onClick: () => onOpenBooking('Reunión operativa de 45 minutos'),
         }}
         trustHighlight="2h 14m"
         trustText="respuesta promedio"
@@ -280,13 +280,13 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
                   <button
                     type="button"
                     className="w-full text-left cursor-pointer border-0"
-                    onClick={() => onOpenBooking('Videollamada operativa de 30 min')}
+                    onClick={() => onOpenBooking('Videollamada operativa de 45 min')}
                   >
                     <span className="reach__ico">
                       <Video size={18} aria-hidden="true" />
                     </span>
                     <span>
-                      <small>Videollamada, 30 min</small>
+                      <small>Videollamada, 45 min · Lun–Vie CDMX</small>
                       <b>Agendar reunión operativa</b>
                     </span>
                     <ArrowUpRight size={18} className="reach__go" aria-hidden="true" />
@@ -634,14 +634,14 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
         pt0
         word="HABLEMOS"
         kicker="¿Prefieres verlo en vivo?"
-        heading="Agenda una reunión de 30 minutos"
-        description="Elige el día que te convenga. Revisamos juntos tu flujo actual y configuramos una prueba para que dejes atrás Excel."
+        heading="Agenda una reunión de 45 minutos"
+        description="Elige el día que te convenga (Lun–Vie 9:00 AM – 3:00 PM CDMX). Revisamos juntos tu flujo actual y configuramos una prueba para que dejes atrás Excel."
         primaryLabel="Agendar Reunión"
-        onPrimaryClick={() => onOpenBooking('Reunión operativa de 30 minutos')}
+        onPrimaryClick={() => onOpenBooking('Reunión operativa de 45 minutos')}
         secondaryMode="booking"
         secondaryLabel="Probar Plataforma"
         onSecondaryClick={() => onNavigate('signup')}
-        perks={['Videollamada 30 min', 'Diagnóstico de horas en Excel', 'Módulos a la medida']}
+        perks={['Videollamada 45 min', 'Diagnóstico de horas en Excel', 'Módulos a la medida']}
         chat={{
           avatar: 'SL',
           name: 'Sofía Martínez · Especialista WiseShips',
@@ -655,7 +655,7 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
 
       <BigMarqueeBanner
         items={['Centraliza tu Freight Forwarder e Inspecciones', 'CDMX · Monterrey · Manzanillo', 'Actualizaciones cada semana']}
-        onClick={() => onOpenBooking('Reunión operativa de 30 minutos')}
+        onClick={() => onOpenBooking('Reunión operativa de 45 minutos')}
       />
     </>
   );

@@ -39,50 +39,50 @@ interface AboutPageProps {
 const TIMELINE = [
   {
     year: '2019',
-    stat: '3 especialistas',
-    desc: 'Nacimos como estudio de software logístico y comercio exterior',
+    stat: 'Origen en puerto',
+    desc: 'Nacimos dentro de operaciones forwarders viendo equipos perder horas valiosas en hojas de Excel',
     icon: Users,
   },
   {
     year: '2021',
-    stat: '1er Cotizador',
-    desc: 'Lanzamos el motor de cotizaciones multimodales y enlaces públicos',
+    stat: '1er Cotizador CRM',
+    desc: 'Lanzamos el motor de cotizaciones multimodales y conversión directa a embarque en 1 clic',
     icon: MessageSquareMore,
   },
   {
     year: '2023',
     stat: '100 forwarders',
-    desc: 'Alcanzamos 100 clientes y sumamos timbrado FacturAPI CFDI 4.0',
+    desc: 'Alcanzamos 100 agencias activas y conectamos timbrado nativo FacturAPI CFDI 4.0',
     icon: Building2,
   },
   {
     year: '2025',
     stat: 'Carta Porte & S3',
-    desc: 'Incorporamos rastreo geoespacial, Carta Porte y compresión PDF en S3',
+    desc: 'Sumamos tracking ISO 6346 en vivo, actas de inspección, Carta Porte y compresión VUCEM en S3',
     icon: Mic,
   },
   {
     year: '2026',
-    stat: '200+ empresas',
-    desc: 'Más de 200 operadores y 350+ flujos logísticos activos en producción',
+    stat: 'CRM #1 Forwarders',
+    desc: 'Más de 200 forwarders y empresas de inspecciones operando con mejoras semanales propias',
     icon: Rocket,
   },
 ];
 
 const VALUES = [
-  { num: '01', title: 'Rentabilidad Primero', desc: 'Medimos cada módulo por horas liberadas y control por carga.', icon: TrendingUp },
-  { num: '02', title: 'Mejora Semanal', desc: 'Actualizaciones cada semana hechas por desarrolladores propios.', icon: CheckCheck },
-  { num: '03', title: 'Tecnología Logística', desc: 'Arquitectura en tiempo real diseñada para carga e inspecciones.', icon: Lightbulb },
-  { num: '04', title: 'Seguridad de Datos', desc: 'Bóvedas aisladas AWS S3 para tus clientes, tarifas y pedimentos.', icon: ShieldCheck },
-  { num: '05', title: 'Módulos a la Medida', desc: 'Desarrollamos funciones específicas para tu operación sin fricción.', icon: Users },
-  { num: '06', title: 'Cero Excel', desc: 'Hacemos intuitivo lo complejo del despacho, inspecciones y CFDI.', icon: Wand2 },
+  { num: '01', title: 'Creado para Forwarders', desc: 'Cada pantalla responde a embarques, contenedores, BLs e inspecciones reales.', icon: TrendingUp },
+  { num: '02', title: 'Mejora Semanal Propia', desc: 'Actualizaciones cada semana escritas por nuestros desarrolladores in-house.', icon: CheckCheck },
+  { num: '03', title: 'Velocidad Comercial', desc: 'Cotiza en segundos con tarifa bloqueada para no perder clientes frente a otros forwarders.', icon: Lightbulb },
+  { num: '04', title: 'Seguridad en AWS S3', desc: 'Bóvedas aisladas para tarifas confidenciales, pedimentos, BLs y facturas.', icon: ShieldCheck },
+  { num: '05', title: 'Módulos a la Medida', desc: '¿Tu operación requiere una regla única o reporte? Nuestro equipo lo construye.', icon: Users },
+  { num: '06', title: 'Cero Dependencia de Excel', desc: 'Eliminamos la recaptura manual entre tráfico, aduanas, inspecciones y finanzas.', icon: Wand2 },
 ];
 
 const TEAM = [
-  { name: 'David Chen', role: 'Fundador y CEO', img: IMAGES.team1 },
+  { name: 'David Chen', role: 'Fundador y Arquitecto Logístico', img: IMAGES.team1 },
   { name: 'Sofía Martínez', role: 'Directora de Ingeniería Propia', img: IMAGES.team2 },
   { name: 'Ethan Ross', role: 'Líder de Módulos a la Medida', img: IMAGES.team3 },
-  { name: 'Emma Rodríguez', role: 'Directora de Éxito al Cliente', img: IMAGES.team4 },
+  { name: 'Emma Rodríguez', role: 'Directora de Éxito Forwarder', img: IMAGES.team4 },
 ];
 
 export function AboutPage({ onNavigate, onOpenBooking, onOpenDetail }: AboutPageProps) {
@@ -91,31 +91,31 @@ export function AboutPage({ onNavigate, onOpenBooking, onOpenDetail }: AboutPage
       <PageBanner
         word="NOSOTROS"
         crumbs={[{ label: 'Inicio', route: 'home-1' }, { label: 'Sobre WiseShips' }]}
-        titleLead="Sobre"
-        titleScribble="WiseShips"
-        lead="Ayudamos a freight forwarders, empresas de inspecciones, importadores y agentes aduanales a dejar atrás Excel con un CRM propio y vivo."
+        titleLead="Nacimos para el"
+        titleScribble="Freight Forwarder"
+        lead="WiseShips nació de la necesidad urgente de las empresas forwarders y de inspecciones por controlar sus operaciones, contenedores, clientes y rentabilidad sin vivir atrapados en Excel."
         primaryButton={{
-          label: 'Agendar Reunión',
-          onClick: () => onOpenBooking('Reunión operativa sobre WiseShips CRM'),
+          label: 'Agendar Llamada',
+          onClick: () => onOpenBooking('Agendar llamada estratégica: Conocer WiseShips CRM'),
         }}
         secondaryButton={{
-          label: 'Ver Casos de Éxito',
-          route: 'case-studies',
+          label: 'Activar Plataforma',
+          route: 'signup',
         }}
         onNavigate={onNavigate}
         visual={
           <div className="pbv pbv--album reveal d-2" aria-hidden="true">
             <figure className="album__pic album__pic--a">
               <img src={IMAGES.portTerminal} alt="Terminal marítima internacional operando buques portacontenedores" referrerPolicy="no-referrer" />
-              <figcaption>Carga Marítima · 2019</figcaption>
+              <figcaption>Manzanillo · 2019</figcaption>
             </figure>
             <figure className="album__pic album__pic--b">
               <img src={IMAGES.controlTower} alt="Torre de control de tráfico logístico en tiempo real" referrerPolicy="no-referrer" />
-              <figcaption>Cliente #100 · 2022</figcaption>
+              <figcaption>100 Forwarders · 2023</figcaption>
             </figure>
             <figure className="album__pic album__pic--c">
               <img src={IMAGES.airFreight} alt="Operación de carga aérea internacional en pista" referrerPolicy="no-referrer" />
-              <figcaption>Multimodal · 2026</figcaption>
+              <figcaption>CRM #1 · 2026</figcaption>
             </figure>
             <span className="album__stamp">
               <svg viewBox="0 0 120 120">
@@ -123,14 +123,14 @@ export function AboutPage({ onNavigate, onOpenBooking, onOpenDetail }: AboutPage
                   <path id="albumRing" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
                 </defs>
                 <text>
-                  <textPath href="#albumRing">DESDE 2019 • +200 CLIENTES • </textPath>
+                  <textPath href="#albumRing">DESDE 2019 • WISESHIPS CRM • FORWARDERS • </textPath>
                 </text>
               </svg>
               <b>7</b>
               <small>años</small>
             </span>
             <div className="album__note">
-              <b>+25,000</b>horas devueltas a equipos de tráfico
+              <b>+25,000</b>horas devueltas a mesas de tráfico
             </div>
             <span className="pbv__note pbv__note--album">
               <svg viewBox="0 0 60 40">
@@ -150,14 +150,14 @@ export function AboutPage({ onNavigate, onOpenBooking, onOpenDetail }: AboutPage
             <img src={IMAGES.controlTower} alt="Equipo de coordinación multimodal en torre de control" referrerPolicy="no-referrer" loading="lazy" />
             <img src={IMAGES.customsWarehouse} alt="Almacén fiscal y centro de distribución 3PL" referrerPolicy="no-referrer" loading="lazy" />
             <div className="story2__since">
-              <b>2019</b>Fundada por especialistas en comercio exterior y software
+              <b>2019</b>Nacido dentro de operaciones reales de carga y aduana
             </div>
             <div className="story2__chip" aria-hidden="true">
               <span className="ico">
                 <GitBranch size={18} />
               </span>
               <span>
-                <b>350+ flujos</b>activos en tiempo real
+                <b>52 entregas</b>de mejora al año
               </span>
             </div>
           </div>
@@ -165,29 +165,58 @@ export function AboutPage({ onNavigate, onOpenBooking, onOpenDetail }: AboutPage
           <div className="reveal d-1">
             <span className="eyebrow">
               <Users size={14} aria-hidden="true" />
-              Quiénes Somos
+              Por qué nació WiseShips
             </span>
             <h2>
-              Creado para que el forwarder <span className="serif">opere sin fricción</span>
-              <HeadNote text="desde el día uno" />
+              El mejor CRM logístico nacido de la <span className="serif">necesidad del forwarder</span>
+              <HeadNote text="cero excel" />
             </h2>
             <p className="lead-text">
-              WiseShips nació en 2019 con una convicción clara: ningún coordinador de tráfico debería perder horas
-              copiando BLs, persiguiendo navieras o recapturando facturas CFDI a mano. Hoy acompañamos a más de 200
-              empresas logísticas en 15 países.
+              WiseShips nació al observar cómo las empresas freight forwarders perdían clientes valiosos, margen por
+              demoras y decenas de horas cada semana operando entre hojas de Excel desconectadas, correos interminables
+              y WhatsApp sin trazabilidad.
             </p>
+            <p className="mt-3 text-[0.98rem] leading-relaxed text-[#5C5C56]">
+              Decidimos crear un CRM 100% dedicado al negocio forwarder e inspecciones: cotizaciones multimodales con
+              link compartible, seguimiento de contenedores ISO 6346 en vivo, expediente en AWS S3 y timbrado CFDI 4.0,
+              respaldado por desarrolladores propios que mejoran la plataforma cada semana.
+            </p>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                className="btn-x btn-x--accent"
+                onClick={() => onOpenBooking('Agendar llamada: Diagnóstico para dejar Excel en mi Forwarder')}
+              >
+                Agendar Llamada
+                <span className="btn-x__icon">
+                  <ArrowRight size={18} aria-hidden="true" />
+                </span>
+              </button>
+              <button
+                type="button"
+                className="btn-x btn-x--ghost"
+                onClick={() => onNavigate('signup')}
+              >
+                Registrar mi Forwarder
+                <span className="btn-x__icon">
+                  <ArrowRight size={18} aria-hidden="true" />
+                </span>
+              </button>
+            </div>
+
             <div className="story2__stats">
               <div>
                 <span className="ic" aria-hidden="true">
                   <Calendar size={20} />
                 </span>
-                <b>7+</b>Años de experiencia
+                <b>7+</b>Años en logística
               </div>
               <div>
                 <span className="ic" aria-hidden="true">
                   <Users size={20} />
                 </span>
-                <b>200+</b>Empresas activas
+                <b>200+</b>Forwarders activos
               </div>
               <div>
                 <span className="ic" aria-hidden="true">
@@ -317,7 +346,7 @@ export function AboutPage({ onNavigate, onOpenBooking, onOpenDetail }: AboutPage
                 <HeadNote text="y creciendo" />
               </h2>
             </div>
-            <p className="reveal d-1">Siete años construyendo tecnología dedicada al comercio exterior y carga multimodal.</p>
+            <p className="reveal d-1">Siete años resolviendo los cuellos de botella reales del Freight Forwarder y empresas de inspecciones.</p>
           </div>
 
           <ol className="growth reveal">
@@ -423,7 +452,7 @@ export function AboutPage({ onNavigate, onOpenBooking, onOpenDetail }: AboutPage
                 Nuestro Equipo
               </span>
               <h2>
-                Las personas detrás de <span className="serif">tu plataforma</span>
+                Desarrolladores propios y <span className="serif">expertos en tráfico</span>
               </h2>
             </div>
             <div className="reveal d-1">
@@ -432,15 +461,15 @@ export function AboutPage({ onNavigate, onOpenBooking, onOpenDetail }: AboutPage
                 className="btn-x btn-x--ghost"
                 onClick={() =>
                   onOpenDetail({
-                    tag: 'Equipo de Ingeniería y Logística',
-                    title: '18 ingenieros, arquitectos fiscales y especialistas Forwarder',
-                    meta: 'CDMX · San Francisco · Londres',
+                    tag: 'Ingeniería Propia y Comercio Exterior',
+                    title: 'Equipo in-house dedicado 100% a Freight Forwarders',
+                    meta: 'CDMX · Manzanillo · Veracruz · Monterrey',
                     summary:
-                      'Cada implementación en WiseShips cuenta con un líder operativo y un ingeniero dedicado para migrar tarifas, configurar FacturAPI 4.0 y conectar tus carriers.',
+                      'Cada implementación en WiseShips cuenta con un líder operativo y desarrolladores propios para migrar tus hojas de Excel, configurar FacturAPI 4.0 y adaptar módulos a tu medida.',
                     bullets: [
-                      'Especialistas senior con más de 6 años en TMS, comercio exterior y APIs bancarias',
-                      'Cobertura operativa y soporte continuo en horarios clave de aduana y puerto',
-                      'Canal directo con el equipo técnico que configura tu instancia',
+                      'Actualizaciones semanales construidas por ingenieros propios sin terceros',
+                      'Cobertura operativa alineada a horarios clave de aduana, puerto y despacho',
+                      'Canal directo con el equipo técnico que construye e impulsa tu CRM',
                     ],
                   })
                 }
@@ -476,55 +505,55 @@ export function AboutPage({ onNavigate, onOpenBooking, onOpenDetail }: AboutPage
         </div>
       </section>
 
-      {/* ===== Reconocimientos ===== */}
+      {/* ===== Estándar Operativo ===== */}
       <section className="sec pt-0" id="awards">
         <div className="wrap">
           <div className="sec-head">
             <div className="reveal">
               <span className="eyebrow">
                 <Trophy size={14} aria-hidden="true" />
-                Reconocimientos
+                Por qué nos eligen
               </span>
               <h2>
-                Reconocidos por <span className="serif">resultados medibles</span>
+                El CRM #1 elegido por <span className="serif">mesas de tráfico</span>
               </h2>
             </div>
-            <p className="reveal d-1">Premios de la industria y calificaciones reales de operadores logísticos.</p>
+            <p className="reveal d-1">Resultados comprobados en agencias marítimas, aéreas, terrestres y de inspecciones.</p>
           </div>
 
           <div className="seals">
             <article className="seal reveal">
               <span className="seal__ribbon" aria-hidden="true">
-                Ganador
+                #1 CRM
               </span>
               <div className="seal__badge" aria-hidden="true">
                 <span className="seal__inner">
                   <span className="ic">
                     <Trophy size={26} />
                   </span>
-                  <b>2025</b>
+                  <b>2026</b>
                 </span>
               </div>
-              <h3>Top LogiTech CRM 2025</h3>
-              <p>Premios de Supply Chain</p>
-              <span className="seal__meta">Plataforma del año</span>
+              <h3>Especializado en Forwarders</h3>
+              <p>Arquitectura Multimodal</p>
+              <span className="seal__meta">Master BL · House BL · Inspecciones</span>
             </article>
 
             <article className="seal reveal d-1">
               <span className="seal__ribbon" aria-hidden="true">
-                Ganador
+                Nativo
               </span>
               <div className="seal__badge" aria-hidden="true">
                 <span className="seal__inner">
                   <span className="ic">
                     <Award size={26} />
                   </span>
-                  <b>2025</b>
+                  <b>CFDI 4.0</b>
                 </span>
               </div>
-              <h3>Mejor Partner Aduanal</h3>
-              <p>Red de Comercio Exterior</p>
-              <span className="seal__meta">Integración FacturAPI</span>
+              <h3>Carta Porte y FacturAPI</h3>
+              <p>Cumplimiento SAT y VUCEM</p>
+              <span className="seal__meta">Compresión PDF + AWS S3</span>
             </article>
 
             <article className="seal reveal d-2">
@@ -539,13 +568,13 @@ export function AboutPage({ onNavigate, onOpenBooking, onOpenDetail }: AboutPage
                   <b>4.9/5</b>
                 </span>
               </div>
-              <h3>Calificación 5 Estrellas</h3>
-              <p>Evaluado por clientes</p>
+              <h3>52 Mejoras Semanales</h3>
+              <p>Evaluado por operadores</p>
               <span className="seal__meta">
                 <span className="stars" aria-hidden="true">
                   ★★★★★
                 </span>
-                +200 reseñas
+                +200 empresas activas
               </span>
             </article>
           </div>
@@ -554,28 +583,28 @@ export function AboutPage({ onNavigate, onOpenBooking, onOpenDetail }: AboutPage
 
       <Cta2Banner
         pt0
-        word="JUNTOS"
-        kicker="Equipo propio de ingeniería disponible esta semana"
-        heading="Construyamos tu operación ideal juntos"
-        description="Cuéntanos dónde pierde más horas tu equipo con Excel y te mostraremos el CRM y los módulos a la medida que podemos activar."
-        primaryLabel="Agendar Reunión"
-        onPrimaryClick={() => onOpenBooking('Reunión estratégica sobre WiseShips')}
+        word="WISESHIPS"
+        kicker="No pierdas más clientes ni horas operando en Excel"
+        heading="Agenda tu llamada y digitaliza tu forwarder esta semana"
+        description="Revisa en vivo cómo gestionar embarques, contenedores, cotizaciones y CFDI 4.0 en un solo CRM, o solicita tus módulos a la medida."
+        primaryLabel="Agendar Llamada"
+        onPrimaryClick={() => onOpenBooking('Agendar llamada estratégica: WiseShips CRM')}
         secondaryMode="booking"
-        secondaryLabel="Probar Plataforma"
+        secondaryLabel="Registrar mi Empresa"
         onSecondaryClick={() => onNavigate('signup')}
-        perks={['Desarrolladores propios', 'Actualizaciones semanales', 'Módulos a la medida']}
+        perks={['Desarrolladores propios', 'Actualizaciones cada semana', 'Módulos a la medida']}
         chat={{
           avatar: 'DC',
           name: 'David · Especialista Logístico',
           status: 'En línea · responde en 2 h',
           msg1: '¡Hola! ¿En qué parte de tus embarques o inspecciones pierdes más tiempo en Excel hoy?',
           msgMe: 'Cotizando FCL, siguiendo contenedores y timbrando Carta Porte a mano 😩',
-          msg2: 'Podemos automatizar ambos y adaptar módulos a tu medida. Lo revisamos en una reunión de 30 min.',
+          msg2: 'En 45 minutos te mostramos cómo automatizar todo y qué módulos adaptar a tu operación.',
         }}
-        badgeText="AGENDA REUNIÓN • AGENDA REUNIÓN • "
+        badgeText="AGENDAR LLAMADA • DEJAR EXCEL • "
       />
 
-      <BigMarqueeBanner onClick={() => onOpenBooking('Reunión operativa de 30 minutos')} />
+      <BigMarqueeBanner onClick={() => onOpenBooking('Agendar llamada operativa de 45 minutos')} />
     </>
   );
 }

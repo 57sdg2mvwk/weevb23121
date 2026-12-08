@@ -7,6 +7,10 @@ export type RouteId =
   | 'service-document-processing'
   | 'blog'
   | 'blog-ai-agents-vs-chatbots'
+  | 'tools'
+  | 'tools-glossary'
+  | 'tools-cbm-calculator'
+  | 'tools-pdf-compressor'
   | 'login'
   | 'signup'
   | 'book-call';
@@ -20,6 +24,10 @@ export const ROUTE_TO_PATH: Record<RouteId, string> = {
   'service-document-processing': '/service-document-processing',
   blog: '/blog',
   'blog-ai-agents-vs-chatbots': '/blog-ai-agents-vs-chatbots',
+  tools: '/tools',
+  'tools-glossary': '/tools/glossary',
+  'tools-cbm-calculator': '/tools/cbm-calculator',
+  'tools-pdf-compressor': '/tools/pdf-compressor',
   login: '/login',
   signup: '/signup',
   'book-call': '/book-call',
@@ -34,9 +42,13 @@ export const ROUTE_TITLES: Record<RouteId, string> = {
   'service-document-processing': 'Gestión Documental Aduanal e Inspecciones en S3 | WiseShips',
   blog: 'Blog y Guías — Digitalización Freight Forwarder e Inspecciones | WiseShips',
   'blog-ai-agents-vs-chatbots': 'CRM Especializado vs Excel y TMS Heredados | WiseShips',
+  tools: 'Tools Logísticas para Freight Forwarders | WiseShips',
+  'tools-glossary': 'Glosario Logístico y Aduanal para Forwarders | WiseShips Tools',
+  'tools-cbm-calculator': 'Calculadora CBM y Cubicación de Contenedores | WiseShips Tools',
+  'tools-pdf-compressor': 'Compresor PDF VUCEM para Expedientes Aduanales | WiseShips Tools',
   login: 'Iniciar Sesión — Portal de Clientes WiseShips',
   signup: 'Probar Plataforma — Activa tu CRM WiseShips Forwarder',
-  'book-call': 'Agendar Reunión — Sesión Operativa de 30 Minutos | WiseShips',
+  'book-call': 'Agendar Reunión — Sesión Operativa de 45 Minutos (Lun–Vie CDMX) | WiseShips',
 };
 
 export function resolveRouteFromPath(pathname: string): RouteId {
@@ -56,6 +68,14 @@ export function resolveRouteFromPath(pathname: string): RouteId {
       return 'blog';
     case '/blog-ai-agents-vs-chatbots':
       return 'blog-ai-agents-vs-chatbots';
+    case '/tools':
+      return 'tools';
+    case '/tools/glossary':
+      return 'tools-glossary';
+    case '/tools/cbm-calculator':
+      return 'tools-cbm-calculator';
+    case '/tools/pdf-compressor':
+      return 'tools-pdf-compressor';
     case '/login':
       return 'login';
     case '/signup':
