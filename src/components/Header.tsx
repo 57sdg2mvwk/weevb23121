@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   BookOpen,
   Box,
+  Briefcase,
   ChevronDown,
   Clock,
   Cpu,
@@ -14,6 +15,7 @@ import {
   LogIn,
   Menu,
   MessageSquare,
+  PackageCheck,
   Plug,
   TrendingUp,
   Users,
@@ -96,8 +98,16 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
 
             <li className="menu__drop">
               <a
-                aria-current={currentRoute === 'service-document-processing' ? 'page' : undefined}
-                className={`menu__link${currentRoute === 'service-document-processing' ? ' is-active' : ''}`}
+                aria-current={
+                  currentRoute === 'service-document-processing' || currentRoute === 'service-parcel-shipping'
+                    ? 'page'
+                    : undefined
+                }
+                className={`menu__link${
+                  currentRoute === 'service-document-processing' || currentRoute === 'service-parcel-shipping'
+                    ? ' is-active'
+                    : ''
+                }`}
                 href="/home-1#services"
                 onClick={(e) => {
                   e.preventDefault();
@@ -124,6 +134,16 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
                   <span><b>Flujo y Tracking en Vivo</b>Rastreo geoespacial y enlaces públicos</span>
                 </a>
                 <a
+                  href={ROUTE_TO_PATH['service-parcel-shipping']}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go('service-parcel-shipping');
+                  }}
+                >
+                  <span className="menu__ico"><PackageCheck size={18} aria-hidden="true" /></span>
+                  <span><b>Guías FedEx, Estafeta y DHL</b>Nuevo módulo de guías y recolección de paquetes</span>
+                </a>
+                <a
                   href={ROUTE_TO_PATH['service-document-processing']}
                   onClick={(e) => {
                     e.preventDefault();
@@ -148,6 +168,10 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
                 <a href="/home-1#problem" onClick={(e) => { e.preventDefault(); go('home-1', 'problem'); }}>
                   <span className="menu__ico"><Layers size={18} aria-hidden="true" /></span>
                   <span><b>Excel vs WiseShips</b>Digitaliza tu forwarder o empresa de inspecciones</span>
+                </a>
+                <a href={ROUTE_TO_PATH['use-cases']} onClick={(e) => { e.preventDefault(); go('use-cases'); }}>
+                  <span className="menu__ico"><PackageCheck size={18} aria-hidden="true" /></span>
+                  <span><b>Casos de Uso</b>Flujos reales para forwarders, inspecciones y 3PL</span>
                 </a>
               </div>
             </li>
@@ -200,34 +224,6 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
 
             <li>
               <a
-                aria-current={currentRoute === 'about' ? 'page' : undefined}
-                className={`menu__link${currentRoute === 'about' ? ' is-active' : ''}`}
-                href={ROUTE_TO_PATH.about}
-                onClick={(e) => {
-                  e.preventDefault();
-                  go('about');
-                }}
-              >
-                Nosotros
-              </a>
-            </li>
-
-            <li>
-              <a
-                aria-current={currentRoute === 'use-cases' ? 'page' : undefined}
-                className={`menu__link${currentRoute === 'use-cases' ? ' is-active' : ''}`}
-                href={ROUTE_TO_PATH['use-cases']}
-                onClick={(e) => {
-                  e.preventDefault();
-                  go('use-cases');
-                }}
-              >
-                Casos de Uso
-              </a>
-            </li>
-
-            <li>
-              <a
                 aria-current={currentRoute === 'case-studies' ? 'page' : undefined}
                 className={`menu__link${currentRoute === 'case-studies' ? ' is-active' : ''}`}
                 href={ROUTE_TO_PATH['case-studies']}
@@ -243,20 +239,26 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
             <li className="menu__drop">
               <a
                 aria-current={
+                  currentRoute === 'about' ||
+                  currentRoute === 'use-cases' ||
                   currentRoute === 'blog' ||
                   currentRoute === 'blog-ai-agents-vs-chatbots' ||
                   currentRoute === 'contact' ||
                   currentRoute === 'book-call' ||
-                  currentRoute === 'signup'
+                  currentRoute === 'signup' ||
+                  currentRoute === 'careers'
                     ? 'page'
                     : undefined
                 }
                 className={`menu__link${
+                  currentRoute === 'about' ||
+                  currentRoute === 'use-cases' ||
                   currentRoute === 'blog' ||
                   currentRoute === 'blog-ai-agents-vs-chatbots' ||
                   currentRoute === 'contact' ||
                   currentRoute === 'book-call' ||
-                  currentRoute === 'signup'
+                  currentRoute === 'signup' ||
+                  currentRoute === 'careers'
                     ? ' is-active'
                     : ''
                 }`}
@@ -271,7 +273,11 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
               <div className="menu__sub menu__sub--list">
                 <a href={ROUTE_TO_PATH.about} onClick={(e) => { e.preventDefault(); go('about'); }}>
                   <span className="menu__ico"><Users size={18} aria-hidden="true" /></span>
-                  <span><b>Sobre WiseShips</b>Historia, misión y por qué somos el CRM #1</span>
+                  <span><b>Sobre Nosotros</b>Enfoque para freight forwarders y operaciones</span>
+                </a>
+                <a href={ROUTE_TO_PATH['use-cases']} onClick={(e) => { e.preventDefault(); go('use-cases'); }}>
+                  <span className="menu__ico"><Layers size={18} aria-hidden="true" /></span>
+                  <span><b>Casos de Uso</b>Operaciones multimodales sin hojas de cálculo</span>
                 </a>
                 <a href={ROUTE_TO_PATH.blog} onClick={(e) => { e.preventDefault(); go('blog'); }}>
                   <span className="menu__ico"><FileText size={18} aria-hidden="true" /></span>
@@ -296,6 +302,10 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
                 <a href={ROUTE_TO_PATH['book-call']} onClick={(e) => { e.preventDefault(); go('book-call'); }}>
                   <span className="menu__ico"><ArrowUpRight size={18} aria-hidden="true" /></span>
                   <span><b>Agendar Reunión</b>Recorrido en vivo y diagnóstico sin costo</span>
+                </a>
+                <a href={ROUTE_TO_PATH.careers} onClick={(e) => { e.preventDefault(); go('careers'); }}>
+                  <span className="menu__ico"><Briefcase size={18} aria-hidden="true" /></span>
+                  <span><b>Empleo / Careers</b>Únete al equipo WiseShips · jobs@wiseships.com</span>
                 </a>
                 <a href={ROUTE_TO_PATH.signup} onClick={(e) => { e.preventDefault(); go('signup'); }}>
                   <span className="menu__ico"><Users size={18} aria-hidden="true" /></span>
@@ -325,7 +335,7 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
               className="btn-x btn-x--accent"
               onClick={() => go('signup')}
             >
-              Activar Plataforma
+              Acceso Inmediato
               <span className="btn-x__icon">
                 <ArrowRight size={18} aria-hidden="true" />
               </span>
@@ -336,7 +346,7 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
         <div className="site-header__actions">
           <a
             href={ROUTE_TO_PATH.login}
-            className="menu__link hidden sm:inline-flex items-center gap-1.5"
+            className={`site-header__login${currentRoute === 'login' ? ' is-active' : ''}`}
             aria-current={currentRoute === 'login' ? 'page' : undefined}
             onClick={(e) => {
               e.preventDefault();
@@ -352,7 +362,7 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
             className="btn-x btn-x--accent site-header__cta"
             onClick={() => go('signup')}
           >
-            Activar Plataforma
+            Acceso Inmediato
             <span className="btn-x__icon">
               <ArrowRight size={18} aria-hidden="true" />
             </span>

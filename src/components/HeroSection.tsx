@@ -86,7 +86,7 @@ interface ContainerItem {
   status: 'EN RUTA' | 'EN ADUANA' | 'REGISTRADO';
 }
 
-const ROTATE_WORDS = ['embarques.', 'cotizaciones.', 'contenedores.', 'facturación.'];
+const ROTATE_WORDS = ['embarques.', 'cotizaciones.', 'contenedores.', 'facturas.'];
 
 const INITIAL_SHIPMENTS: ShipmentItem[] = [
   {
@@ -232,7 +232,7 @@ function WiseShipsPolygonEmblem({ className = 'h-7 w-7' }: { className?: string 
   );
 }
 
-export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
+export function HeroSection({ onNavigate }: HeroSectionProps) {
   const [wordIdx, setWordIdx] = useState(0);
   const [isFading, setIsFading] = useState(false);
   const [crmView, setCrmView] = useState<CrmView>('ops');
@@ -367,7 +367,7 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
   };
 
   const handleAddShipmentPrompt = () => {
-    onOpenBooking('Alta y demostración en vivo de CRM WiseShips');
+    onNavigate('signup');
   };
 
   return (
@@ -438,27 +438,27 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
       {/* Contenido central del Hero */}
       <div className="wrap hero-cc__content">
         <span className="eyebrow">
-          Plataforma logística n.º 1 para freight forwarders y empresas de inspecciones
+          Software CRM Logístico en la Nube · Freight Forwarders, Aduanas e Inspectores
         </span>
 
-        <h1 aria-label="Control total de tus cotizaciones. Deja atrás el Excel hoy.">
+        <h1 aria-label="Control total de tus cotizaciones. Deja de perder clientes en Excel.">
           Control total de tus{' '}
           <span className={`serif word-rotate${isFading ? ' is-out' : ''}`} aria-hidden="true">
             {ROTATE_WORDS[wordIdx]}
           </span>
           <br />
-          <span className="serif">Deja atrás el Excel hoy.</span>
+          <span className="serif">Deja de perder clientes en Excel.</span>
         </h1>
 
         <p className="lead-text">
-          Cada cotización lenta, contenedor sin visibilidad o BL capturado en Excel te hace perder clientes, margen y
-          horas críticas de tráfico. Centraliza cotizador multimodal, embarques, inspecciones, bóveda S3 y CFDI 4.0 en
-          un sistema vivo con desarrolladores propios y mejoras semanales.
+          WiseShips es la plataforma SaaS para agencias de carga, aduanas e inspectores: cotiza fletes en 10 segundos,
+          controla Master/House BL y contenedores ISO 6346, comprime expedientes VUCEM en AWS S3 y timbra CFDI 4.0 + Carta
+          Porte desde un solo panel web.
         </p>
 
         <div className="hero-cc__buttons">
           <button type="button" className="btn-x btn-x--accent" onClick={() => onNavigate('signup')}>
-            Digitalizar mi Forwarder
+            Generar Acceso Inmediato
             <span className="btn-x__icon">
               <ArrowRight size={17} aria-hidden="true" />
             </span>
@@ -466,7 +466,7 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
           <button
             type="button"
             className="btn-x btn-x--ghost"
-            onClick={() => onOpenBooking('Diagnóstico operativo para dejar Excel — WiseShips')}
+            onClick={() => onNavigate('book-call')}
           >
             Agendar Diagnóstico
             <span className="btn-x__icon">
@@ -478,7 +478,7 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
               <path d="M 72 8 C 50 8, 34 20, 12 36" />
               <path d="M 22 38 L 10 38 L 14 26" />
             </svg>
-            <span>Activa tu operación sin Excel</span>
+            <span>Panel activo en 2 min</span>
           </div>
         </div>
 
@@ -487,16 +487,29 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
             ★★★★★
           </span>
           <span>
-            <strong>+200 forwarders y agencias</strong> que dejaron Excel para no perder más clientes ni demoras
+            <strong>+200 empresas y forwarders</strong> · Plataforma 100% digital en la nube (no somos transportista)
           </span>
         </div>
       </div>
 
       {/* ===== Torre de Control CRM Interactiva y Módulos Operativos ===== */}
-      <div id="live-platform" className="wrap hero-cc__content mt-6 scroll-mt-24">
+      <div id="live-platform" className="wrap hero-cc__content mt-12 scroll-mt-24">
+        {/* Resumen ejecutivo rápido antes de las tarjetas y demo interactiva */}
+        <div className="reveal is-visible mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left border-b border-[#E5E5E0] pb-3.5">
+          <p className="m-0 text-[13px] sm:text-[13.5px] font-semibold text-[#111111]">
+            ¿Qué automatiza WiseShips?{' '}
+            <span className="font-normal text-[#5C5C56]">
+              Cotizaciones · Torre de Control BL · Enlaces para clientes · Bóveda S3 · Facturación SAT
+            </span>
+          </p>
+          <span className="text-[11.5px] font-bold text-[#6A8F00] shrink-0">
+            Vista previa interactiva del panel abajo ↓
+          </span>
+        </div>
+
         {/* Módulos dedicados para Freight Forwarders */}
         <div
-          className="reveal is-visible grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full text-left"
+          className="reveal is-visible grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full text-left"
           aria-label="Módulos operativos para Freight Forwarders en WiseShips"
         >
           {[
@@ -523,15 +536,15 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
           ].map((pillar) => (
             <div
               key={pillar.num}
-              className="rounded-2xl border border-[#E5E5E0] bg-white px-4 py-3 shadow-[0_2px_10px_-6px_rgba(17,17,17,0.08)]"
+              className="rounded-2xl border border-[#E5E5E0] bg-white px-5 py-4.5 shadow-[0_2px_10px_-6px_rgba(17,17,17,0.08)]"
             >
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <strong className="text-[12.5px] font-bold text-[#111111] tracking-tight">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <strong className="text-[13.5px] font-bold text-[#111111] tracking-normal">
                   {pillar.title}
                 </strong>
-                <span className="text-[10px] font-extrabold text-[#6B6B65] tabular-nums">{pillar.num}</span>
+                <span className="text-[10.5px] font-extrabold text-[#6B6B65] tabular-nums">{pillar.num}</span>
               </div>
-              <p className="m-0 text-[11.5px] leading-snug text-[#5C5C56]">{pillar.desc}</p>
+              <p className="m-0 text-[12.5px] leading-relaxed text-[#5C5C56]">{pillar.desc}</p>
             </div>
           ))}
         </div>
@@ -539,7 +552,7 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
         {/* ===== Clon 100% UI del CRM Forwarder WiseShips (5 Zonas) ===== */}
         <div
           className="console reveal is-visible bg-[#FFFFFF] text-[#0F172A] shadow-[0_24px_70px_-24px_rgba(15,23,42,0.22)]"
-          style={{ marginTop: 18 }}
+          style={{ marginTop: 32 }}
           role="region"
           aria-label="Vista previa interactiva de la plataforma WiseShips CRM: Operaciones y Contenedores ISO 6346"
         >
@@ -564,7 +577,7 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
                 <ChevronDown size={12} className="text-slate-400 shrink-0 ml-0.5" aria-hidden="true" />
               </div>
 
-              {/* Switcher rápido Operaciones / Contenedores ISO 6346 */}
+              {/* Switcher rápido Operaciones / Contenedores ISO 6346 (Desktop) */}
               <div className="hidden md:flex items-center gap-1 ml-1 p-0.5 rounded-lg bg-slate-100/90 border border-slate-200/80">
                 <button
                   type="button"
@@ -628,6 +641,34 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
                 className="px-3 py-1 rounded-full border border-slate-900 bg-[#0B1220] text-[9.5px] font-bold tracking-wider text-[#D4FF3F] hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
               >
                 PROBAR CRM
+              </button>
+            </div>
+          </div>
+
+          {/* Barra secundaria móvil para alternar entre Operaciones y Contenedores ISO 6346 */}
+          <div className="flex md:hidden items-center justify-between gap-2 px-3 py-2 bg-[#FAFBFD] border-b border-slate-200/90">
+            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-100/90 border border-slate-200/80 w-full">
+              <button
+                type="button"
+                onClick={() => switchView('ops')}
+                className={`flex-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  crmView === 'ops'
+                    ? 'bg-[#0B1220] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Operaciones
+              </button>
+              <button
+                type="button"
+                onClick={() => switchView('containers')}
+                className={`flex-1 px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  crmView === 'containers'
+                    ? 'bg-[#0B1220] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Contenedores ISO 6346
               </button>
             </div>
           </div>
@@ -1051,11 +1092,15 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
                           ? 'bg-[#F59E0B]'
                           : 'bg-[#10B981]';
                       const badgeStyle = isCritical
-                        ? 'bg-amber-50 text-amber-700 border-amber-200/70'
+                        ? 'bg-rose-50 text-rose-700 border-rose-200/70'
                         : isAttention
                           ? 'bg-amber-50 text-amber-700 border-amber-200/70'
-                          : 'bg-rose-50 text-rose-600 border-rose-200/70';
-                      const dotColor = isCritical || isAttention ? 'bg-amber-500' : 'bg-rose-500';
+                          : 'bg-emerald-50 text-emerald-700 border-emerald-200/70';
+                      const dotColor = isCritical
+                        ? 'bg-rose-500'
+                        : isAttention
+                          ? 'bg-amber-500'
+                          : 'bg-emerald-500';
                       const ModeIcon = item.mode === 'AIR' ? Plane : item.mode === 'LAND' ? Truck : Anchor;
 
                       return (
@@ -1470,167 +1515,180 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
             </div>
 
             {/* ZONA 5: Mapa Geoespacial Carto/Mapbox Light con Tarjeta Flotante */}
-            <div className="relative bg-[#EDEFF3] min-h-[380px] lg:min-h-[550px] overflow-hidden">
-              {/* Controles de zoom + / - */}
-              <div className="absolute left-3.5 top-3.5 z-10 flex flex-col rounded-xl border border-slate-200/90 bg-white shadow-sm overflow-hidden">
+            <div className="relative flex flex-col bg-[#EDEFF3] min-h-[380px] lg:min-h-[550px] overflow-hidden">
+              <div className="relative flex-1 min-h-[260px] sm:min-h-0 overflow-hidden">
+                {/* Controles de zoom + / - */}
+                <div className="absolute left-3.5 top-3.5 z-10 flex flex-col rounded-xl border border-slate-200/90 bg-white shadow-sm overflow-hidden">
+                  <button
+                    type="button"
+                    aria-label="Acercar mapa"
+                    onClick={() => setMapZoom((z) => Math.min(1.25, Number((z + 0.1).toFixed(2))))}
+                    className="flex h-7 w-7 items-center justify-center border-b border-slate-200/80 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  >
+                    <Plus size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Alejar mapa"
+                    onClick={() => setMapZoom((z) => Math.max(0.92, Number((z - 0.1).toFixed(2))))}
+                    className="flex h-7 w-7 items-center justify-center text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  >
+                    <Minus size={13} />
+                  </button>
+                </div>
+
+                {/* Mapa Vectorial Estilo Carto Light de las capturas */}
+                <svg
+                  viewBox="0 0 920 500"
+                  className="h-full w-full object-cover transition-transform duration-300"
+                  style={{ transform: `scale(${mapZoom})` }}
+                  role="img"
+                  aria-label="Mapa mundial geoespacial de embarques y contenedores WiseShips"
+                >
+                  <rect width="920" height="500" fill="#ECEFF3" />
+
+                  {/* Continentes detallados con bordes suaves estilo Mapbox Positron */}
+                  <g fill="#FFFFFF" stroke="#D8DDE6" strokeWidth="0.9">
+                    {/* Groenlandia & Islandia */}
+                    <path d="M295,22 L370,18 L395,45 L350,82 L308,78 L285,48 Z" />
+                    <path d="M398,74 L424,72 L428,84 L402,86 Z" />
+
+                    {/* Norteamérica, México & Centroamérica */}
+                    <path d="M40,56 L175,45 L258,52 L288,92 L248,136 L262,162 L218,195 L208,225 L224,242 L202,248 L175,216 L152,182 L108,148 L52,102 Z" />
+                    {/* Fronteras internas sutiles US/MX/CA */}
+                    <path d="M98,125 L245,125 M155,182 L212,190" fill="none" stroke="#E5E9F0" strokeWidth="0.7" />
+
+                    {/* Caribe */}
+                    <path d="M225,215 L252,218 L248,225 L224,222 Z" />
+
+                    {/* Sudamérica */}
+                    <path d="M214,254 L268,264 L318,302 L305,358 L266,408 L236,462 L216,456 L208,382 L198,312 Z" />
+                    <path
+                      d="M220,305 L286,315 M218,365 L278,370 M228,412 L255,418"
+                      fill="none"
+                      stroke="#E5E9F0"
+                      strokeWidth="0.7"
+                    />
+
+                    {/* Reino Unido e Irlanda */}
+                    <path d="M432,105 L446,102 L450,124 L434,126 Z" />
+                    <path d="M418,112 L427,112 L427,122 L418,122 Z" />
+
+                    {/* Europa Continental & Escandinavia */}
+                    <path d="M465,68 L525,52 L548,74 L518,96 L486,98 Z" />
+                    <path d="M446,132 L498,118 L552,106 L582,135 L556,166 L512,168 L482,158 L442,165 L436,146 Z" />
+                    {/* Italia */}
+                    <path d="M498,158 L508,162 L516,184 L506,186 Z" />
+                    <path
+                      d="M468,136 L535,136 M495,118 L495,158 M522,115 L528,162"
+                      fill="none"
+                      stroke="#E5E9F0"
+                      strokeWidth="0.7"
+                    />
+
+                    {/* África */}
+                    <path d="M438,184 L518,178 L558,196 L586,244 L568,308 L538,372 L495,392 L478,342 L456,282 L422,248 L418,212 Z" />
+                    {/* Madagascar */}
+                    <path d="M584,335 L594,330 L592,358 L582,358 Z" />
+                    <path
+                      d="M425,232 L565,232 M465,184 L478,285 M482,315 L548,315"
+                      fill="none"
+                      stroke="#E5E9F0"
+                      strokeWidth="0.7"
+                    />
+
+                    {/* Medio Oriente & Asia */}
+                    <path d="M558,176 L615,172 L636,204 L592,226 L562,205 Z" />
+                    <path d="M562,88 L792,68 L858,114 L824,185 L778,215 L738,242 L686,258 L645,234 L598,188 L555,148 Z" />
+                    {/* Japón e Islas Sudeste Asiático */}
+                    <path d="M824,148 L836,142 L834,168 L820,172 Z" />
+                    <path d="M748,256 L776,262 L772,275 L744,270 Z" />
+                    <path
+                      d="M625,142 L785,142 M675,92 L675,235 M725,125 L790,192"
+                      fill="none"
+                      stroke="#E5E9F0"
+                      strokeWidth="0.7"
+                    />
+
+                    {/* Oceanía */}
+                    <path d="M735,322 L818,312 L842,368 L798,392 L742,374 Z" />
+                    <path d="M862,386 L876,378 L874,404 L858,408 Z" />
+                  </g>
+
+                  {/* Etiquetas geográficas discretas iguales a Carto Light */}
+                  <g fill="#94A3B8" fontSize="8.5" fontWeight="600" letterSpacing="1.1">
+                    <text x="396" y="70">ICELAND</text>
+                    <text x="150" y="142">UNITED STATES</text>
+                    <text x="174" y="218">MÉXICO</text>
+                    <text x="242" y="335">BRAZIL</text>
+                    <text x="218" y="405">ARGENTINA</text>
+                    <text x="415" y="102">UNITED</text>
+                    <text x="412" y="111">KINGDOM</text>
+                    <text x="452" y="138">FRANCE</text>
+                    <text x="442" y="160">SPAIN</text>
+                    <text x="488" y="128">GERMANY</text>
+                    <text x="446" y="206">ALGERIA</text>
+                    <text x="498" y="212">LIBYA</text>
+                    <text x="530" y="214">EGYPT</text>
+                    <text x="572" y="205">SAUDI</text>
+                    <text x="568" y="215">ARABIA</text>
+                    <text x="498" y="365">SOUTH</text>
+                    <text x="498" y="375">AFRICA</text>
+                    <text x="720" y="165">CHINA</text>
+                    <text x="766" y="356">AUSTRALIA</text>
+                  </g>
+
+                  {/* Ruta geoespacial activa en Operaciones */}
+                  {crmView === 'ops' && activeShipment && (
+                    <>
+                      <path
+                        d={`M ${activeShipment.mapCoords.x1} ${activeShipment.mapCoords.y1} Q 490 92 ${activeShipment.mapCoords.x2} ${activeShipment.mapCoords.y2}`}
+                        fill="none"
+                        stroke="#0B1220"
+                        strokeWidth="2.1"
+                        strokeDasharray="6 4"
+                      />
+                      <circle
+                        cx={activeShipment.mapCoords.x1}
+                        cy={activeShipment.mapCoords.y1}
+                        r="5"
+                        fill="#FFFFFF"
+                        stroke="#0B1220"
+                        strokeWidth="2.2"
+                      />
+                      <circle
+                        cx={activeShipment.mapCoords.x2}
+                        cy={activeShipment.mapCoords.y2}
+                        r="11"
+                        fill="#10B981"
+                        fillOpacity="0.24"
+                      />
+                      <circle
+                        cx={activeShipment.mapCoords.x2}
+                        cy={activeShipment.mapCoords.y2}
+                        r="5"
+                        fill="#0B1220"
+                        stroke="#10B981"
+                        strokeWidth="2.2"
+                      />
+                    </>
+                  )}
+                </svg>
+
+                {/* Botón flotante de chat asistente abajo derecha */}
                 <button
                   type="button"
-                  aria-label="Acercar mapa"
-                  onClick={() => setMapZoom((z) => Math.min(1.25, Number((z + 0.1).toFixed(2))))}
-                  className="flex h-7 w-7 items-center justify-center border-b border-slate-200/80 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  aria-label="Agendar diagnóstico operativo WiseShips"
+                  onClick={() => onNavigate('book-call')}
+                  className="absolute right-3.5 bottom-3.5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#0B1220] text-white shadow-lg hover:bg-slate-800 transition-transform hover:scale-105 cursor-pointer"
                 >
-                  <Plus size={13} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Alejar mapa"
-                  onClick={() => setMapZoom((z) => Math.max(0.92, Number((z - 0.1).toFixed(2))))}
-                  className="flex h-7 w-7 items-center justify-center text-slate-700 hover:bg-slate-50 cursor-pointer"
-                >
-                  <Minus size={13} />
+                  <MessageSquare size={14} />
+                  <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-emerald-400 border border-[#0B1220]" />
                 </button>
               </div>
 
-              {/* Mapa Vectorial Estilo Carto Light de las capturas */}
-              <svg
-                viewBox="0 0 920 500"
-                className="h-full w-full object-cover transition-transform duration-300"
-                style={{ transform: `scale(${mapZoom})` }}
-                role="img"
-                aria-label="Mapa mundial geoespacial de embarques y contenedores WiseShips"
-              >
-                <rect width="920" height="500" fill="#ECEFF3" />
-
-                {/* Continentes detallados con bordes suaves estilo Mapbox Positron */}
-                <g fill="#FFFFFF" stroke="#D8DDE6" strokeWidth="0.9">
-                  {/* Groenlandia & Islandia */}
-                  <path d="M295,22 L370,18 L395,45 L350,82 L308,78 L285,48 Z" />
-                  <path d="M398,74 L424,72 L428,84 L402,86 Z" />
-
-                  {/* Norteamérica, México & Centroamérica */}
-                  <path d="M40,56 L175,45 L258,52 L288,92 L248,136 L262,162 L218,195 L208,225 L224,242 L202,248 L175,216 L152,182 L108,148 L52,102 Z" />
-                  {/* Fronteras internas sutiles US/MX/CA */}
-                  <path d="M98,125 L245,125 M155,182 L212,190" fill="none" stroke="#E5E9F0" strokeWidth="0.7" />
-
-                  {/* Caribe */}
-                  <path d="M225,215 L252,218 L248,225 L224,222 Z" />
-
-                  {/* Sudamérica */}
-                  <path d="M214,254 L268,264 L318,302 L305,358 L266,408 L236,462 L216,456 L208,382 L198,312 Z" />
-                  <path
-                    d="M220,305 L286,315 M218,365 L278,370 M228,412 L255,418"
-                    fill="none"
-                    stroke="#E5E9F0"
-                    strokeWidth="0.7"
-                  />
-
-                  {/* Reino Unido e Irlanda */}
-                  <path d="M432,105 L446,102 L450,124 L434,126 Z" />
-                  <path d="M418,112 L427,112 L427,122 L418,122 Z" />
-
-                  {/* Europa Continental & Escandinavia */}
-                  <path d="M465,68 L525,52 L548,74 L518,96 L486,98 Z" />
-                  <path d="M446,132 L498,118 L552,106 L582,135 L556,166 L512,168 L482,158 L442,165 L436,146 Z" />
-                  {/* Italia */}
-                  <path d="M498,158 L508,162 L516,184 L506,186 Z" />
-                  <path
-                    d="M468,136 L535,136 M495,118 L495,158 M522,115 L528,162"
-                    fill="none"
-                    stroke="#E5E9F0"
-                    strokeWidth="0.7"
-                  />
-
-                  {/* África */}
-                  <path d="M438,184 L518,178 L558,196 L586,244 L568,308 L538,372 L495,392 L478,342 L456,282 L422,248 L418,212 Z" />
-                  {/* Madagascar */}
-                  <path d="M584,335 L594,330 L592,358 L582,358 Z" />
-                  <path
-                    d="M425,232 L565,232 M465,184 L478,285 M482,315 L548,315"
-                    fill="none"
-                    stroke="#E5E9F0"
-                    strokeWidth="0.7"
-                  />
-
-                  {/* Medio Oriente & Asia */}
-                  <path d="M558,176 L615,172 L636,204 L592,226 L562,205 Z" />
-                  <path d="M562,88 L792,68 L858,114 L824,185 L778,215 L738,242 L686,258 L645,234 L598,188 L555,148 Z" />
-                  {/* Japón e Islas Sudeste Asiático */}
-                  <path d="M824,148 L836,142 L834,168 L820,172 Z" />
-                  <path d="M748,256 L776,262 L772,275 L744,270 Z" />
-                  <path
-                    d="M625,142 L785,142 M675,92 L675,235 M725,125 L790,192"
-                    fill="none"
-                    stroke="#E5E9F0"
-                    strokeWidth="0.7"
-                  />
-
-                  {/* Oceanía */}
-                  <path d="M735,322 L818,312 L842,368 L798,392 L742,374 Z" />
-                  <path d="M862,386 L876,378 L874,404 L858,408 Z" />
-                </g>
-
-                {/* Etiquetas geográficas discretas iguales a Carto Light */}
-                <g fill="#94A3B8" fontSize="8.5" fontWeight="600" letterSpacing="1.1">
-                  <text x="396" y="70">ICELAND</text>
-                  <text x="150" y="142">UNITED STATES</text>
-                  <text x="174" y="218">MÉXICO</text>
-                  <text x="242" y="335">BRAZIL</text>
-                  <text x="218" y="405">ARGENTINA</text>
-                  <text x="415" y="102">UNITED</text>
-                  <text x="412" y="111">KINGDOM</text>
-                  <text x="452" y="138">FRANCE</text>
-                  <text x="442" y="160">SPAIN</text>
-                  <text x="488" y="128">GERMANY</text>
-                  <text x="446" y="206">ALGERIA</text>
-                  <text x="498" y="212">LIBYA</text>
-                  <text x="530" y="214">EGYPT</text>
-                  <text x="572" y="205">SAUDI</text>
-                  <text x="568" y="215">ARABIA</text>
-                  <text x="498" y="365">SOUTH</text>
-                  <text x="498" y="375">AFRICA</text>
-                  <text x="720" y="165">CHINA</text>
-                  <text x="766" y="356">AUSTRALIA</text>
-                </g>
-
-                {/* Ruta geoespacial activa en Operaciones */}
-                {crmView === 'ops' && activeShipment && (
-                  <>
-                    <path
-                      d={`M ${activeShipment.mapCoords.x1} ${activeShipment.mapCoords.y1} Q 490 92 ${activeShipment.mapCoords.x2} ${activeShipment.mapCoords.y2}`}
-                      fill="none"
-                      stroke="#0B1220"
-                      strokeWidth="2.1"
-                      strokeDasharray="6 4"
-                    />
-                    <circle
-                      cx={activeShipment.mapCoords.x1}
-                      cy={activeShipment.mapCoords.y1}
-                      r="5"
-                      fill="#FFFFFF"
-                      stroke="#0B1220"
-                      strokeWidth="2.2"
-                    />
-                    <circle
-                      cx={activeShipment.mapCoords.x2}
-                      cy={activeShipment.mapCoords.y2}
-                      r="11"
-                      fill="#10B981"
-                      fillOpacity="0.24"
-                    />
-                    <circle
-                      cx={activeShipment.mapCoords.x2}
-                      cy={activeShipment.mapCoords.y2}
-                      r="5"
-                      fill="#0B1220"
-                      stroke="#10B981"
-                      strokeWidth="2.2"
-                    />
-                  </>
-                )}
-              </svg>
-
-              {/* Tarjeta flotante superior derecha */}
-              <div className="absolute right-3.5 top-3.5 z-10 w-[min(268px,calc(100%-4.25rem))] sm:w-[292px] rounded-2xl border border-slate-200/90 bg-white/98 p-4 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.16)] backdrop-blur-xs">
+              {/* Tarjeta flotante en desktop/tablet, apilada limpiamente debajo del mapa en móviles pequeños */}
+              <div className="relative sm:absolute sm:right-3.5 sm:top-3.5 z-10 m-3 sm:m-0 sm:w-[292px] rounded-2xl border border-slate-200/90 bg-white/98 p-4 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.16)] backdrop-blur-xs">
                 {crmView === 'ops' ? (
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">
@@ -1665,10 +1723,10 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
                           </span>
                           <button
                             type="button"
-                            onClick={() => onOpenBooking(`Seguimiento en vivo de ${activeShipment.id}`)}
+                            onClick={() => onNavigate('signup')}
                             className="font-bold text-slate-900 hover:underline cursor-pointer"
                           >
-                            Ver tracking →
+                            Activar tracking real →
                           </button>
                         </div>
                       </>
@@ -1737,17 +1795,6 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
                   </form>
                 )}
               </div>
-
-              {/* Botón flotante de chat asistente abajo derecha */}
-              <button
-                type="button"
-                aria-label="Asistente operativo WiseShips"
-                onClick={() => onOpenBooking('Demo guiada del CRM WiseShips')}
-                className="absolute right-3.5 bottom-3.5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#0B1220] text-white shadow-lg hover:bg-slate-800 transition-transform hover:scale-105 cursor-pointer"
-              >
-                <MessageSquare size={14} />
-                <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-emerald-400 border border-[#0B1220]" />
-              </button>
             </div>
           </div>
 
@@ -1781,10 +1828,10 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
         <div className="reveal is-visible mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-[#111111] bg-[#111111] px-5 py-3.5 text-left text-white shadow-[0_14px_34px_-16px_rgba(17,17,17,0.38)]">
           <div className="min-w-0">
             <strong className="block text-sm font-bold text-white">
-              Cada día en Excel te cuesta cotizaciones perdidas, demoras y horas de tráfico.
+              Cada embarque capturado en Excel es margen perdido, demoras evitables y clientes que esperan respuesta.
             </strong>
             <span className="block text-xs text-white/75 mt-0.5">
-              Activa tu plataforma WiseShips hoy mismo y centraliza tu operación forwarder desde el primer embarque.
+              Genera tu registro inmediato al panel hoy o agenda un diagnóstico 1-a-1 para migrar tu operación sin frenar cargas.
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -1793,12 +1840,12 @@ export function HeroSection({ onOpenBooking, onNavigate }: HeroSectionProps) {
               onClick={() => onNavigate('signup')}
               className="inline-flex items-center gap-2 rounded-full bg-[#D4FF3F] px-4 py-2 text-xs font-extrabold text-[#111111] hover:brightness-95 transition cursor-pointer whitespace-nowrap"
             >
-              Activar Plataforma Hoy
+              Generar Acceso al Panel
               <ArrowRight size={14} aria-hidden="true" />
             </button>
             <button
               type="button"
-              onClick={() => onOpenBooking('Diagnóstico operativo para Freight Forwarder — WiseShips')}
+              onClick={() => onNavigate('book-call')}
               className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10 transition cursor-pointer whitespace-nowrap"
             >
               Agendar Diagnóstico

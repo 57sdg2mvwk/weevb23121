@@ -1,6 +1,11 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { ArrowRight, ArrowUp, Instagram, Linkedin, Twitter, Youtube } from 'lucide-react';
-import { ROUTE_TO_PATH, type RouteId } from '../data/assets';
+import { ArrowRight, ArrowUp, Instagram, Linkedin, MessageCircle, Twitter, Youtube } from 'lucide-react';
+import {
+  ROUTE_TO_PATH,
+  WHATSAPP_SUPPORT_DISPLAY,
+  WHATSAPP_SUPPORT_URL,
+  type RouteId,
+} from '../data/assets';
 import { BrandLogoMark } from './Header';
 import type { ArticleOrDetail } from './Modals';
 
@@ -67,6 +72,14 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                 <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
                   <Youtube size={18} aria-hidden="true" />
                 </a>
+                <a
+                  href={WHATSAPP_SUPPORT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`WhatsApp Soporte ${WHATSAPP_SUPPORT_DISPLAY}`}
+                >
+                  <MessageCircle size={18} aria-hidden="true" />
+                </a>
               </div>
             </div>
 
@@ -108,6 +121,17 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                 </li>
                 <li>
                   <a
+                    href={ROUTE_TO_PATH.careers}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('careers');
+                    }}
+                  >
+                    Empleo / Careers
+                  </a>
+                </li>
+                <li>
+                  <a
                     href={ROUTE_TO_PATH.contact}
                     onClick={(e) => {
                       e.preventDefault();
@@ -115,6 +139,11 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                     }}
                   >
                     Contacto
+                  </a>
+                </li>
+                <li>
+                  <a href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+                    WhatsApp {WHATSAPP_SUPPORT_DISPLAY}
                   </a>
                 </li>
               </ul>
@@ -132,6 +161,17 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                     }}
                   >
                     CRM Forwarder
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={ROUTE_TO_PATH['service-parcel-shipping']}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('service-parcel-shipping');
+                    }}
+                  >
+                    Guías FedEx, Estafeta y DHL
                   </a>
                 </li>
                 <li>
@@ -339,6 +379,20 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
       >
         <ArrowUp size={20} aria-hidden="true" />
       </button>
+
+      <a
+        className="wa-support-fab"
+        href={WHATSAPP_SUPPORT_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Soporte por WhatsApp ${WHATSAPP_SUPPORT_DISPLAY}`}
+      >
+        <span className="wa-support-fab__dot" aria-hidden="true">
+          <MessageCircle size={16} />
+        </span>
+        <span className="wa-support-fab__label">Soporte WhatsApp</span>
+        <span className="wa-support-fab__num">{WHATSAPP_SUPPORT_DISPLAY}</span>
+      </a>
     </>
   );
 }

@@ -1,6 +1,12 @@
 import { ReactNode, useEffect, useId, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, CheckCircle2, Phone, Sparkles } from 'lucide-react';
-import { IMAGES, ROUTE_TO_PATH, type RouteId } from '../../data/assets';
+import { ArrowRight, ArrowUpRight, CheckCircle2, MessageCircle, Sparkles } from 'lucide-react';
+import {
+  IMAGES,
+  ROUTE_TO_PATH,
+  WHATSAPP_SUPPORT_DISPLAY,
+  WHATSAPP_SUPPORT_URL,
+  type RouteId,
+} from '../../data/assets';
 
 export function AnimatedCounter({ target }: { target: number }) {
   const [display, setDisplay] = useState<string>('0');
@@ -253,7 +259,7 @@ export function Cta2Banner({
   primaryLabel,
   onPrimaryClick,
   secondaryMode = 'phone',
-  secondaryLabel = '+52 55 4162 8890',
+  secondaryLabel = `WhatsApp ${WHATSAPP_SUPPORT_DISPLAY}`,
   onSecondaryClick,
   perks,
   chat,
@@ -286,9 +292,9 @@ export function Cta2Banner({
               </button>
 
               {secondaryMode === 'phone' ? (
-                <a className="cta2__link" href="tel:+525541628890">
+                <a className="cta2__link" href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer">
                   <span className="ic" aria-hidden="true">
-                    <Phone size={16} />
+                    <MessageCircle size={16} />
                   </span>
                   {secondaryLabel}
                 </a>

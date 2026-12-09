@@ -13,12 +13,19 @@ import {
   Globe,
   Headphones,
   Mail,
+  MessageCircle,
   ShieldCheck,
   User,
   UserPlus,
   Wallet,
 } from 'lucide-react';
-import { IMAGES, ROUTE_TO_PATH, type RouteId } from '../../data/assets';
+import {
+  IMAGES,
+  ROUTE_TO_PATH,
+  WHATSAPP_SUPPORT_DISPLAY,
+  WHATSAPP_SUPPORT_URL,
+  type RouteId,
+} from '../../data/assets';
 import { BigMarqueeBanner } from './SharedPageSections';
 
 interface BookCallPageProps {
@@ -338,18 +345,18 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 sm:gap-6 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[#ECECE7] lg:pl-7 tabular-nums shrink-0">
+            <div className="grid grid-cols-3 gap-3 sm:gap-6 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[#ECECE7] lg:pl-7 tabular-nums shrink-0">
               <div>
-                <strong className="block text-[17px] font-extrabold text-[#111111]">~45 min</strong>
-                <span className="text-[11.5px] text-[#6B6B65]">Duración aprox.</span>
+                <strong className="block text-[15px] sm:text-[17px] font-extrabold text-[#111111]">~45 min</strong>
+                <span className="text-[11px] sm:text-[11.5px] text-[#6B6B65]">Duración aprox.</span>
               </div>
               <div>
-                <strong className="block text-[17px] font-extrabold text-[#111111]">Lun – Vie</strong>
-                <span className="text-[11.5px] text-[#6B6B65]">9:00 AM – 3:00 PM</span>
+                <strong className="block text-[15px] sm:text-[17px] font-extrabold text-[#111111]">Lun – Vie</strong>
+                <span className="text-[11px] sm:text-[11.5px] text-[#6B6B65]">9:00 AM – 3:00 PM</span>
               </div>
               <div>
-                <strong className="block text-[17px] font-extrabold text-[#5B7A00]">CDMX</strong>
-                <span className="text-[11.5px] text-[#6B6B65]">Hora Centro</span>
+                <strong className="block text-[15px] sm:text-[17px] font-extrabold text-[#5B7A00]">CDMX</strong>
+                <span className="text-[11px] sm:text-[11.5px] text-[#6B6B65]">Hora Centro</span>
               </div>
             </div>
           </div>
@@ -481,6 +488,26 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                     </span>
                   </figcaption>
                 </figure>
+
+                <a
+                  href={WHATSAPP_SUPPORT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/15 px-3.5 py-2.5 transition"
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-[#0B141A]">
+                      <MessageCircle size={14} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[11px] text-slate-300 leading-tight">¿Dudas antes de agendar?</span>
+                      <strong className="block text-[12.5px] font-bold text-[#D4FF3F] tabular-nums">
+                        WhatsApp Soporte {WHATSAPP_SUPPORT_DISPLAY}
+                      </strong>
+                    </span>
+                  </span>
+                  <ArrowUpRight size={15} className="text-slate-300 shrink-0" aria-hidden="true" />
+                </a>
               </div>
             </aside>
 

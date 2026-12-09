@@ -7,11 +7,16 @@ import {
   ChevronRight,
   Clock,
   FileText,
+  MessageCircle,
   Mic,
-  Phone,
   Trophy,
 } from 'lucide-react';
-import { IMAGES, type RouteId } from '../../data/assets';
+import {
+  IMAGES,
+  WHATSAPP_SUPPORT_DISPLAY,
+  WHATSAPP_SUPPORT_URL,
+  type RouteId,
+} from '../../data/assets';
 import type { ArticleOrDetail } from '../Modals';
 import {
   AnimatedCounter,
@@ -664,11 +669,16 @@ export function CaseStudiesPage({ onNavigate, onOpenBooking, onOpenDetail }: Cas
                     <ArrowUpRight size={18} aria-hidden="true" />
                   </span>
                 </button>
-                <a className="cta2__link" href="tel:+525541628890">
+                <a
+                  className="cta2__link"
+                  href={WHATSAPP_SUPPORT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   <span className="ic" aria-hidden="true">
-                    <Phone size={16} />
+                    <MessageCircle size={16} />
                   </span>
-                  +52 55 4162 8890
+                  WhatsApp {WHATSAPP_SUPPORT_DISPLAY}
                 </a>
               </div>
             </div>

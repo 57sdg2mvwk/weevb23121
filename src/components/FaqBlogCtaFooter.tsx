@@ -332,7 +332,7 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
                 className="btn-x btn-x--accent shrink-0"
                 onClick={() => onNavigate('signup')}
               >
-                Digitalizar mi Forwarder
+                Acceso Inmediato al Panel
                 <span className="btn-x__icon">
                   <ArrowRight size={18} aria-hidden="true" />
                 </span>
@@ -440,7 +440,7 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
                     <button
                       key={mod.title}
                       type="button"
-                      onClick={() => onOpenBooking(mod.topic)}
+                      onClick={() => onNavigate('book-call')}
                       className="group rounded-2xl border border-[rgba(17,17,17,0.1)] bg-white p-4 text-left transition hover:border-[#111111] hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between shadow-[0_2px_10px_-6px_rgba(17,17,17,0.08)]"
                     >
                       <div>
@@ -521,10 +521,10 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => onOpenBooking('Reunión técnica: Módulo o automatización a la medida — WiseShips')}
+                  onClick={() => onNavigate('book-call')}
                   className="inline-flex items-center gap-2.5 rounded-full bg-[#D4FF3F] px-5 py-3 text-sm font-extrabold text-[#111111] hover:brightness-95 transition cursor-pointer whitespace-nowrap"
                 >
-                  Agendar Reunión
+                  Agendar Diagnóstico
                   <ArrowUpRight size={17} aria-hidden="true" />
                 </button>
                 <button
@@ -593,21 +593,21 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
               <button
                 type="button"
                 className="btn-x btn-x--accent"
-                onClick={() => onOpenBooking('Agendar llamada: Conocer WiseShips CRM para mi Forwarder')}
+                onClick={() => onNavigate('signup')}
               >
-                Agendar Llamada
+                Generar Acceso Inmediato
                 <span className="btn-x__icon">
-                  <ArrowUpRight size={18} aria-hidden="true" />
+                  <ArrowRight size={18} aria-hidden="true" />
                 </span>
               </button>
               <button
                 type="button"
                 className="btn-x btn-x--ghost"
-                onClick={() => onNavigate('signup')}
+                onClick={() => onNavigate('book-call')}
               >
-                Registrar mi Forwarder
+                Agendar Diagnóstico
                 <span className="btn-x__icon">
-                  <ArrowRight size={18} aria-hidden="true" />
+                  <ArrowUpRight size={18} aria-hidden="true" />
                 </span>
               </button>
               <button
@@ -663,9 +663,9 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
                 <button
                   type="button"
                   className="btn-x btn-x--accent"
-                  onClick={() => onOpenBooking('Consulta técnica sobre CRM Forwarder WiseShips')}
+                  onClick={() => onNavigate('book-call')}
                 >
-                  Hablar con Especialista
+                  Agendar Diagnóstico
                   <span className="btn-x__icon">
                     <ArrowUpRight size={18} aria-hidden="true" />
                   </span>
@@ -725,19 +725,64 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
       {/* ===== CTA Final Dedicado al CRM Forwarder ===== */}
       <section className="sec sec--surface" id="cta-crm">
         <div className="wrap">
+          {/* Bloque de Urgencia Operativa (Neuroventa: Efecto antes/después inmediato) */}
+          <div className="mb-8 md:mb-10 grid grid-cols-1 md:grid-cols-3 gap-4 reveal">
+            {[
+              {
+                step: '01 · Hoy en minutos',
+                title: 'Registro inmediato al panel',
+                desc: 'Creas tu cuenta con tu empresa o RFC y emites tu primera cotización con link compartible en segundos.',
+              },
+              {
+                step: '02 · Primeros 7 días',
+                title: 'Cero carpetas y cero recaptura',
+                desc: 'Centralizas BLs, alertas de días libres, bóveda AWS S3 y guías FedEx/Estafeta/DHL sin perseguir chats.',
+              },
+              {
+                step: '03 · Cada semana',
+                title: 'Tu ventaja competitiva crece',
+                desc: 'Nuestro equipo propio libera mejoras semanales y construye módulos a tu medida sin frenar tu tráfico.',
+              },
+            ].map((item, idx) => (
+              <div
+                key={item.step}
+                className={`rounded-2xl border p-5 ${
+                  idx === 0
+                    ? 'border-[#111111] bg-[#111111] text-white'
+                    : 'border-[#E2E2DA] bg-white text-[#111111]'
+                }`}
+              >
+                <span
+                  className={`block text-xs font-bold mb-1.5 ${
+                    idx === 0 ? 'text-[#D4FF3F]' : 'text-[#6A8F00]'
+                  }`}
+                >
+                  {item.step}
+                </span>
+                <strong className={`block text-base font-bold mb-1.5 ${idx === 0 ? 'text-white' : 'text-[#111111]'}`}>
+                  {item.title}
+                </strong>
+                <p className={`m-0 text-xs leading-relaxed ${idx === 0 ? 'text-white/75' : 'text-[#55554F]'}`}>
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+
           <div className="cta reveal">
             <span className="cta__word" aria-hidden="true">
               WISESHIPS
             </span>
 
             <div className="cta__main">
-              <span className="eyebrow">WiseShips · Plataforma Logística para Forwarders e Inspecciones</span>
+              <span className="eyebrow">Decisión Hoy · Registro Inmediato o Diagnóstico 1-a-1</span>
               <h2>
-                No pierdas un cliente más por <span className="serif">operar en Excel</span>
+                No regales un cliente más por <span className="serif">seguir en Excel</span>
               </h2>
               <p>
-                Tu competencia ya cotiza en segundos y entrega tracking en vivo. Activa tu cuenta hoy para centralizar
-                embarques, contenedores, inspecciones y CFDI 4.0 con desarrolladores propios y mejoras semanales.
+                Tu competencia ya cotiza en 10 segundos y entrega tracking en vivo sin contraseña. Genera tu acceso
+                inmediato al panel hoy o agenda tu diagnóstico operativo para dejar atrás las hojas de cálculo esta
+                misma semana.
               </p>
               <div className="cta__actions">
                 <button
@@ -745,7 +790,7 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
                   className="btn-x btn-x--accent"
                   onClick={() => onNavigate('signup')}
                 >
-                  Digitalizar mi Forwarder
+                  Generar Acceso Inmediato
                   <span className="btn-x__icon">
                     <ArrowRight size={18} aria-hidden="true" />
                   </span>
@@ -754,7 +799,7 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
                 <button
                   type="button"
                   className="btn-x btn-x--ghost"
-                  onClick={() => onOpenBooking('Diagnóstico operativo para Freight Forwarders e Inspecciones')}
+                  onClick={() => onNavigate('book-call')}
                 >
                   Agendar Diagnóstico
                   <span className="btn-x__icon">
@@ -764,7 +809,7 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
 
                 <button
                   type="button"
-                  aria-label="Activar cuenta en WiseShips"
+                  aria-label="Generar registro inmediato en WiseShips"
                   className="spin-badge cursor-pointer border-0"
                   onClick={() => onNavigate('signup')}
                 >
@@ -773,7 +818,7 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
                       <path id="ctaBadge" d="M64,64 m-48,0 a48,48 0 1,1 96,0 a48,48 0 1,1 -96,0" />
                     </defs>
                     <text>
-                      <textPath href="#ctaBadge">WISESHIPS CRM • DEJA EL EXCEL HOY • </textPath>
+                      <textPath href="#ctaBadge">ACCESO INMEDIATO • DEJA EL EXCEL HOY • </textPath>
                     </text>
                   </svg>
                   <span>
@@ -785,15 +830,15 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
               <ul className="cta__perks">
                 <li>
                   <CheckCircle2 size={16} aria-hidden="true" />
+                  Registro inmediato al panel · listo en minutos
+                </li>
+                <li>
+                  <CheckCircle2 size={16} aria-hidden="true" />
                   Desarrolladores propios · mejoras cada semana
                 </li>
                 <li>
                   <CheckCircle2 size={16} aria-hidden="true" />
-                  Módulos desarrollados a tu medida
-                </li>
-                <li>
-                  <CheckCircle2 size={16} aria-hidden="true" />
-                  Migración guiada desde Excel
+                  Migración guiada desde hojas de cálculo
                 </li>
               </ul>
             </div>
@@ -804,27 +849,27 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
                   DC
                 </span>
                 <span>
-                  <b>Sesión en vivo con David · Ingeniería &amp; CRM</b>Especialista en Freight Forwarders e Inspecciones
+                  <b>Diagnóstico en vivo · Ingeniería &amp; CRM</b>Especialista en Freight Forwarders e Inspecciones
                 </span>
               </div>
-              <span className="cta__label">Qué revisaremos en tu reunión de 45 minutos</span>
+              <span className="cta__label">Qué resolveremos en tu diagnóstico de 45 minutos</span>
               <ol className="cta__agenda">
                 <li>
                   <span className="cta__time">15 min</span>
                   <span>
-                    <b>Diagnóstico de hojas de Excel</b>Detectamos las horas perdidas en seguimiento y recaptura
+                    <b>Auditoría de fugas en Excel</b>Detectamos dónde pierdes clientes, horas y demoras portuarias
                   </span>
                 </li>
                 <li>
                   <span className="cta__time">15 min</span>
                   <span>
-                    <b>Embarques, Contenedores e Inspecciones</b>Tracking ISO 6346 en vivo y enlaces sin contraseña
+                    <b>Cotizador, Tracking e Inspecciones</b>Plan en vivo para responder cotizaciones en 10 segundos
                   </span>
                 </li>
                 <li>
                   <span className="cta__time">15 min</span>
                   <span>
-                    <b>Módulos a la Medida y Actualizaciones</b>Cómo nuestros devs adaptan e impulsan tu CRM semanalmente
+                    <b>Módulos a la Medida y Migración</b>Ruta exacta para activar tu operación sin frenar tus cargas
                   </span>
                 </li>
               </ol>
@@ -833,11 +878,11 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
                   <FileText size={18} aria-hidden="true" />
                 </span>
                 <span>
-                  <b>Entregable directo al terminar</b>Hoja de ruta para dejar Excel + acceso de prueba al CRM
+                  <b>Acceso directo incluido</b>Hoja de ruta para dejar Excel + activación de cuenta empresarial
                 </span>
               </div>
               <div className="cta__avail">
-                <span className="dot" />Agenda abierta · Actualizaciones semanales y soporte propio
+                <span className="dot" />Horarios abiertos esta semana · Respuesta inmediata
               </div>
             </div>
           </div>
@@ -847,16 +892,16 @@ export function FaqBlogCtaFooter({ onOpenBooking, onOpenDetail, onNavigate }: Fa
       {/* ===== Marquee Final ===== */}
       <button
         type="button"
-        aria-label="Agendar una reunión operativa de WiseShips CRM"
+        aria-label="Generar registro inmediato al panel WiseShips"
         className="big-marquee w-full border-0 bg-transparent text-left cursor-pointer"
-        onClick={() => onOpenBooking('Reunión operativa CRM Forwarder e Inspecciones')}
+        onClick={() => onNavigate('signup')}
       >
         <span className="marquee" aria-hidden="true">
           {[0, 1].map((loop) => (
             <span className="marquee__track" key={loop}>
-              <span>Deja atrás el Excel · Desarrolladores Propios</span>
+              <span>Deja atrás el Excel · Genera tu Acceso Hoy</span>
               <Sparkles size={44} className="big-star" />
-              <span>Agenda tu reunión o prueba hoy</span>
+              <span>Registro Inmediato al Panel WiseShips</span>
               <Sparkles size={44} className="big-star" />
             </span>
           ))}

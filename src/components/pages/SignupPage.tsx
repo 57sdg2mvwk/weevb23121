@@ -4,20 +4,32 @@ import {
   ArrowLeft,
   ArrowRight,
   Building2,
+  Check,
   CheckCircle2,
+  Circle,
   Compass,
   Eye,
   EyeOff,
-  FileCheck2,
-  Globe2,
+  FileBadge2,
   LockKeyhole,
   Mail,
   ShieldCheck,
   User,
 } from 'lucide-react';
-import { IMAGES, ROUTE_TO_PATH, type RouteId } from '../../data/assets';
+import {
+  ROUTE_TO_PATH,
+  WHATSAPP_SUPPORT_DISPLAY,
+  WHATSAPP_SUPPORT_URL,
+  type RouteId,
+} from '../../data/assets';
+import {
+  sanitizeRfcInput,
+  validateRfcRealtime,
+  type TaxPersonType,
+} from '../../utils/rfcValidator';
 import { BrandLogoMark } from '../Header';
 import type { ArticleOrDetail } from '../Modals';
+import { AuthKeypassPanel } from './AuthKeypassPanel';
 
 interface SignupPageProps {
   onNavigate: (route: RouteId, hash?: string) => void;
@@ -25,24 +37,19 @@ interface SignupPageProps {
 }
 
 const STRENGTH_NAMES = ['Muy corta', 'Débil', 'Regular', 'Buena', 'Fuerte'];
-const STRENGTH_BAR_COLORS = [
-  'bg-[#E5E5DF]',
-  'bg-rose-500',
-  'bg-amber-500',
-  'bg-[#6A8F00]',
-  'bg-emerald-600',
-];
 
 const OPERATION_PROFILES = [
-  'Freight Forwarder / NVOCC',
+  'Freight Forwarder',
   'Empresa de Inspecciones',
   'Agencia Aduanal',
-  'Importador / Operador 3PL',
+  'Operador 3PL',
 ];
 
 export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
+  const [taxType, setTaxType] = useState<TaxPersonType>('moral');
+  const [rfc, setRfc] = useState('');
   const [email, setEmail] = useState('');
   const [profile, setProfile] = useState(OPERATION_PROFILES[0]);
   const [password, setPassword] = useState('');
@@ -50,6 +57,8 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
   const [terms, setTerms] = useState(false);
   const [granted, setGranted] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+
+  const rfcResult = useMemo(() => validateRfcRealtime(rfc, taxType), [rfc, taxType]);
 
   const strengthScore = useMemo(() => {
     if (password.length < 8) return password.length > 0 ? 1 : 0;
@@ -68,20 +77,71 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
       : clean.slice(0, 2).toUpperCase();
   }, [name]);
 
-  const isFormReady =
+  const cleanEmail = email.trim();
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail);
+  const isFilled =
+    name.trim().length > 0 ||
+    company.trim().length > 0 ||
+    cleanEmail.length > 0 ||
+    rfcResult.normalized.length > 0;
+  const isReady =
     name.trim().length > 1 &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) &&
+    rfcResult.isValidStructure &&
+    isEmailValid &&
     password.length >= 8;
+
+  const hasRfcFailure =
+    rfcResult.normalized.length > 0 &&
+    (rfcResult.checks.some((c) => c.state === 'fail') || rfcResult.isGenericSat) &&
+    !rfcResult.isValidStructure;
+
+  const handleTaxTypeChange = (nextType: TaxPersonType) => {
+    setTaxType(nextType);
+    const maxLen = nextType === 'moral' ? 12 : 13;
+    setRfc((prev) => sanitizeRfcInput(prev, maxLen));
+    if (granted) setGranted(false);
+    if (feedback) setFeedback(null);
+  };
+
+  const handleRfcChange = (value: string) => {
+    const maxLen = taxType === 'moral' ? 12 : 13;
+    setRfc(sanitizeRfcInput(value, maxLen));
+    if (granted) setGranted(false);
+    if (feedback) setFeedback(null);
+  };
+
+  const handleFillSampleRfc = () => {
+    setRfc(taxType === 'moral' ? 'VCA190415K86' : 'MORA910824H45');
+    if (granted) setGranted(false);
+    if (feedback) setFeedback(null);
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
       setGranted(false);
-      setFeedback({ text: 'Ingresa tu nombre completo para preparar el espacio.', type: 'error' });
+      setFeedback({ text: 'Ingresa tu nombre completo para preparar tu espacio.', type: 'error' });
       return;
     }
-    const cleanEmail = email.trim();
-    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    if (taxType === 'moral' && !company.trim()) {
+      setGranted(false);
+      setFeedback({ text: 'Ingresa la razón social o empresa para Persona Moral.', type: 'error' });
+      return;
+    }
+    if (!rfcResult.normalized) {
+      setGranted(false);
+      setFeedback({
+        text: `Ingresa el RFC de ${taxType === 'moral' ? 'tu empresa (12 caracteres)' : 'contribuyente (13 caracteres)'}.`,
+        type: 'error',
+      });
+      return;
+    }
+    if (!rfcResult.isValidStructure) {
+      setGranted(false);
+      setFeedback({ text: `RFC inválido: ${rfcResult.helperMessage}`, type: 'error' });
+      return;
+    }
+    if (!cleanEmail || !isEmailValid) {
       setGranted(false);
       setFeedback({ text: 'Ingresa un correo corporativo válido.', type: 'error' });
       return;
@@ -98,23 +158,15 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
     }
     setGranted(true);
     setFeedback({
-      text: `Bienvenido a WiseShips, ${name.trim()}. Tu entorno para ${company.trim() || cleanEmail} está activado.`,
+      text: `¡Cuenta creada, ${name.trim()}! Espacio activo con RFC ${rfcResult.normalized} (${taxType === 'moral' ? 'Persona Moral' : 'Persona Física'}).`,
       type: 'success',
     });
   };
 
-  const statusLabel = granted
-    ? 'Espacio Activado'
-    : isFormReady
-      ? 'Listo para activar'
-      : 'Configuración inicial';
-
   return (
-    <section className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#FFFFFF]">
-      {/* Columna Izquierda: Registro Operativo */}
-      <div className="lg:col-span-6 xl:col-span-5 flex flex-col justify-between px-5 sm:px-10 lg:px-12 xl:px-14 py-6 sm:py-8">
-        {/* Cabecera Superior Alineada */}
-        <div className="flex items-center justify-between gap-4">
+    <section className="auth">
+      <div className="auth__side">
+        <div className="auth__top">
           <a
             aria-label="Inicio de WiseShips"
             className="brand whitespace-nowrap shrink-0"
@@ -129,135 +181,242 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
           </a>
 
           <a
-            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#5C5C56] hover:text-[#111111] transition whitespace-nowrap shrink-0"
+            className="link-x whitespace-nowrap shrink-0"
             href={ROUTE_TO_PATH['home-1']}
             onClick={(e) => {
               e.preventDefault();
               onNavigate('home-1');
             }}
           >
-            <ArrowLeft size={15} aria-hidden="true" />
-            Volver al sitio
+            <ArrowLeft size={16} aria-hidden="true" />
+            Volver al inicio
           </a>
         </div>
 
-        {/* Bloque Central del Formulario */}
-        <div className="w-full max-w-[460px] mx-auto my-auto py-7">
-          {/* Selector de Pestañas Login / Registro */}
-          <div
-            className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F3F3EE] border border-[#E5E5E0] mb-6"
-            role="tablist"
-            aria-label="Cambiar entre acceso y registro"
-          >
+        <div className="auth__box">
+          <div className="auth__tabs" role="tablist" aria-label="Cambiar entre iniciar sesión y crear cuenta">
             <button
               type="button"
               role="tab"
               aria-selected="false"
+              className="auth__tab"
               onClick={() => onNavigate('login')}
-              className="h-10 rounded-lg text-[#5C5C56] hover:text-[#111111] text-[13px] font-semibold transition cursor-pointer whitespace-nowrap"
             >
-              Iniciar Sesión
+              Iniciar sesión
             </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected="true"
-              className="h-10 rounded-lg bg-[#FFFFFF] text-[#111111] text-[13px] font-bold shadow-[0_1px_3px_rgba(17,17,17,0.08)] cursor-pointer whitespace-nowrap"
-            >
-              Crear Cuenta
+            <button type="button" role="tab" aria-selected="true" className="auth__tab is-active">
+              Crear cuenta
             </button>
           </div>
 
-          <p className="m-0 mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#5B7A00]">
-            Alta Directa · Sin Hojas de Excel
-          </p>
-          <h1 className="m-0 mb-2 text-[1.8rem] sm:text-[2.1rem] font-extrabold tracking-[-0.03em] leading-[1.1] text-[#111111]">
-            Digitaliza tu Forwarder
-          </h1>
-          <p className="m-0 mb-5 text-[14px] leading-relaxed text-[#5C5C56]">
-            Activa tu espacio en 30 segundos para cotizar fletes multimodales, controlar BLs e integrar bóveda S3.
+          <span className="eyebrow">Alta Directa · Validación SAT</span>
+          <h1>Digitaliza tu Forwarder</h1>
+          <p className="auth__lead">
+            Valida el RFC de tu empresa o persona física para activar cotizador, bóveda S3 y CFDI 4.0.
           </p>
 
-          <form id="signupForm" onSubmit={handleSubmit} noValidate className="space-y-3.5">
-            {/* Nombre y Empresa alineados en 2 columnas */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label htmlFor="signName" className="block text-[13px] font-bold text-[#111111] mb-1.5">
-                  Nombre completo
-                </label>
-                <div className="flex items-center gap-2 h-11 px-3 rounded-xl border border-[#DFDFD8] bg-[#F8F8F5] focus-within:bg-[#FFFFFF] focus-within:border-[#111111] focus-within:ring-2 focus-within:ring-[#111111]/10 transition">
-                  <User size={16} className="text-[#787870] shrink-0" aria-hidden="true" />
+          <form id="signupForm" onSubmit={handleSubmit} noValidate>
+            <div className="auth__row">
+              <div className="auth__field">
+                <label htmlFor="signName">Nombre completo</label>
+                <div className="auth__input">
+                  <span className="ic" aria-hidden="true">
+                    <User size={16} />
+                  </span>
                   <input
                     type="text"
                     id="signName"
                     value={name}
                     onChange={(e) => {
                       setName(e.target.value);
+                      if (granted) setGranted(false);
                       if (feedback) setFeedback(null);
                     }}
                     placeholder="Alejandro Morales"
                     autoComplete="name"
                     required
-                    className="w-full h-full bg-transparent border-0 text-[13.5px] font-medium text-[#111111] placeholder:text-[#9A9A90] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="signCompany" className="block text-[13px] font-bold text-[#111111] mb-1.5">
-                  Empresa
+              <div className="auth__field">
+                <label htmlFor="signCompany">
+                  {taxType === 'moral' ? 'Razón social / Empresa' : 'Empresa o despacho'}
                 </label>
-                <div className="flex items-center gap-2 h-11 px-3 rounded-xl border border-[#DFDFD8] bg-[#F8F8F5] focus-within:bg-[#FFFFFF] focus-within:border-[#111111] focus-within:ring-2 focus-within:ring-[#111111]/10 transition">
-                  <Building2 size={16} className="text-[#787870] shrink-0" aria-hidden="true" />
+                <div className="auth__input">
+                  <span className="ic" aria-hidden="true">
+                    <Building2 size={16} />
+                  </span>
                   <input
                     type="text"
                     id="signCompany"
                     value={company}
-                    onChange={(e) => setCompany(e.target.value)}
-                    placeholder="Navis Cargo S.A."
+                    onChange={(e) => {
+                      setCompany(e.target.value);
+                      if (granted) setGranted(false);
+                      if (feedback) setFeedback(null);
+                    }}
+                    placeholder={taxType === 'moral' ? 'Vektor Cargo S.A. de C.V.' : 'Consultoría Logística'}
                     autoComplete="organization"
-                    className="w-full h-full bg-transparent border-0 text-[13.5px] font-medium text-[#111111] placeholder:text-[#9A9A90] focus:outline-none"
+                    required={taxType === 'moral'}
                   />
                 </div>
               </div>
             </div>
 
-            {/* Correo Corporativo y Perfil Operativo alineados */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label htmlFor="signEmail" className="block text-[13px] font-bold text-[#111111] mb-1.5">
-                  Correo corporativo
-                </label>
-                <div className="flex items-center gap-2 h-11 px-3 rounded-xl border border-[#DFDFD8] bg-[#F8F8F5] focus-within:bg-[#FFFFFF] focus-within:border-[#111111] focus-within:ring-2 focus-within:ring-[#111111]/10 transition">
-                  <Mail size={16} className="text-[#787870] shrink-0" aria-hidden="true" />
+            {/* Bloque Pro Dedicado: Tipo de Persona + Verificador RFC SAT en Tiempo Real */}
+            <div
+              className={`auth__rfc-panel${rfcResult.isValidStructure ? ' is-verified' : ''}${
+                hasRfcFailure ? ' is-error' : ''
+              }`}
+            >
+              <div className="auth__rfc-head">
+                <label htmlFor="signRfc">Régimen y RFC (SAT México)</label>
+                <span
+                  className={`rfc-status-badge${rfcResult.isValidStructure ? ' is-pass' : ''}${
+                    hasRfcFailure ? ' is-fail' : ''
+                  }`}
+                  aria-live="polite"
+                >
+                  {rfcResult.isValidStructure ? (
+                    <ShieldCheck size={12} aria-hidden="true" />
+                  ) : hasRfcFailure ? (
+                    <AlertCircle size={12} aria-hidden="true" />
+                  ) : (
+                    <FileBadge2 size={12} aria-hidden="true" />
+                  )}
+                  {rfcResult.statusLabel}
+                </span>
+              </div>
+
+              {/* UI Checks Selector: Persona Moral vs Persona Física */}
+              <div className="auth__tax-grid" role="radiogroup" aria-label="Tipo de contribuyente ante el SAT">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={taxType === 'moral'}
+                  onClick={() => handleTaxTypeChange('moral')}
+                  className={`auth__tax-opt${taxType === 'moral' ? ' is-selected' : ''}`}
+                >
+                  <span className="auth__tax-check" aria-hidden="true">
+                    {taxType === 'moral' && <Check size={12} strokeWidth={3} />}
+                  </span>
+                  <span className="auth__tax-text">
+                    <strong>Persona Moral</strong>
+                    <small>Empresa · 12 caracteres</small>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={taxType === 'fisica'}
+                  onClick={() => handleTaxTypeChange('fisica')}
+                  className={`auth__tax-opt${taxType === 'fisica' ? ' is-selected' : ''}`}
+                >
+                  <span className="auth__tax-check" aria-hidden="true">
+                    {taxType === 'fisica' && <Check size={12} strokeWidth={3} />}
+                  </span>
+                  <span className="auth__tax-text">
+                    <strong>Persona Física</strong>
+                    <small>Individual · 13 caracteres</small>
+                  </span>
+                </button>
+              </div>
+
+              {/* Input RFC con contador en tiempo real */}
+              <div className="auth__input rfc-input">
+                <span className="ic" aria-hidden="true">
+                  <FileBadge2 size={16} />
+                </span>
+                <input
+                  type="text"
+                  id="signRfc"
+                  value={rfc}
+                  onChange={(e) => handleRfcChange(e.target.value)}
+                  placeholder={taxType === 'moral' ? 'VCA190415K86' : 'MORA910824H45'}
+                  maxLength={rfcResult.expectedLength}
+                  spellCheck={false}
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  aria-describedby="rfcVerifierPanel"
+                  required
+                />
+                <span
+                  className={`rfc-counter${rfcResult.isValidStructure ? ' is-pass' : ''}${
+                    hasRfcFailure ? ' is-fail' : ''
+                  }`}
+                >
+                  {rfcResult.normalized.length}/{rfcResult.expectedLength}
+                </span>
+              </div>
+
+              {/* Verificador SAT Realtime de 4 Reglas */}
+              <div className="rfc-verifier" id="rfcVerifierPanel">
+                <div className="rfc-checks">
+                  {rfcResult.checks.map((item) => (
+                    <div
+                      key={item.id}
+                      className={`rfc-check${item.state !== 'idle' ? ` is-${item.state}` : ''}`}
+                    >
+                      <span className="rfc-check__left">
+                        {item.state === 'pass' ? (
+                          <CheckCircle2 size={12} aria-hidden="true" />
+                        ) : item.state === 'fail' ? (
+                          <AlertCircle size={12} aria-hidden="true" />
+                        ) : (
+                          <Circle size={11} aria-hidden="true" />
+                        )}
+                        <span>{item.label}</span>
+                      </span>
+                      <span className="rfc-check__val">{item.detail}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div
+                  className={`rfc-helper${rfcResult.isValidStructure ? ' is-pass' : ''}${
+                    hasRfcFailure ? ' is-fail' : ''
+                  }`}
+                >
+                  <span>{rfcResult.helperMessage}</span>
+                  <button type="button" className="rfc-demo-btn" onClick={handleFillSampleRfc}>
+                    Probar RFC {taxType === 'moral' ? 'Moral' : 'Físico'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="auth__row">
+              <div className="auth__field">
+                <label htmlFor="signEmail">Correo corporativo</label>
+                <div className="auth__input">
+                  <span className="ic" aria-hidden="true">
+                    <Mail size={16} />
+                  </span>
                   <input
                     type="email"
                     id="signEmail"
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
+                      if (granted) setGranted(false);
                       if (feedback) setFeedback(null);
                     }}
                     placeholder="nombre@empresa.com"
                     autoComplete="email"
                     required
-                    className="w-full h-full bg-transparent border-0 text-[13.5px] font-medium text-[#111111] placeholder:text-[#9A9A90] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="signProfile" className="block text-[13px] font-bold text-[#111111] mb-1.5">
-                  Perfil operativo
-                </label>
-                <div className="flex items-center gap-2 h-11 px-3 rounded-xl border border-[#DFDFD8] bg-[#F8F8F5] focus-within:bg-[#FFFFFF] focus-within:border-[#111111] focus-within:ring-2 focus-within:ring-[#111111]/10 transition">
-                  <Compass size={16} className="text-[#787870] shrink-0" aria-hidden="true" />
-                  <select
-                    id="signProfile"
-                    value={profile}
-                    onChange={(e) => setProfile(e.target.value)}
-                    className="w-full h-full bg-transparent border-0 text-[13px] font-semibold text-[#111111] focus:outline-none cursor-pointer"
-                  >
+              <div className="auth__field">
+                <label htmlFor="signProfile">Perfil operativo</label>
+                <div className="auth__input">
+                  <span className="ic" aria-hidden="true">
+                    <Compass size={16} />
+                  </span>
+                  <select id="signProfile" value={profile} onChange={(e) => setProfile(e.target.value)}>
                     {OPERATION_PROFILES.map((item) => (
                       <option key={item} value={item}>
                         {item}
@@ -268,19 +427,19 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
               </div>
             </div>
 
-            {/* Contraseña e Indicador de Fortaleza */}
-            <div>
-              <label htmlFor="signPassword" className="block text-[13px] font-bold text-[#111111] mb-1.5">
-                Contraseña
-              </label>
-              <div className="flex items-center gap-2.5 h-11 pl-3.5 pr-1.5 rounded-xl border border-[#DFDFD8] bg-[#F8F8F5] focus-within:bg-[#FFFFFF] focus-within:border-[#111111] focus-within:ring-2 focus-within:ring-[#111111]/10 transition">
-                <LockKeyhole size={16} className="text-[#787870] shrink-0" aria-hidden="true" />
+            <div className="auth__field">
+              <label htmlFor="signPassword">Contraseña</label>
+              <div className="auth__input">
+                <span className="ic" aria-hidden="true">
+                  <LockKeyhole size={16} />
+                </span>
                 <input
                   type={showPassword ? 'text' : 'password'}
                   id="signPassword"
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
+                    if (granted) setGranted(false);
                     if (feedback) setFeedback(null);
                   }}
                   placeholder="Mínimo 8 caracteres"
@@ -288,42 +447,36 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                   minLength={8}
                   required
                   aria-describedby="signStrength"
-                  className="w-full h-full bg-transparent border-0 text-[13.5px] font-medium text-[#111111] placeholder:text-[#9A9A90] focus:outline-none"
                 />
                 <button
                   type="button"
+                  className="auth__eye"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-controls="signPassword"
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   aria-pressed={showPassword}
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#6B6B65] hover:bg-[#ECECE6] hover:text-[#111111] transition cursor-pointer"
                 >
                   {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                 </button>
               </div>
 
-              <div className="mt-2 flex items-center gap-3" id="signStrength">
-                <div className="grid grid-cols-4 gap-1.5 flex-1" aria-hidden="true">
-                  {[1, 2, 3, 4].map((step) => (
-                    <span
-                      key={step}
-                      className={`h-1.5 rounded-full transition-colors ${
-                        strengthScore >= step ? STRENGTH_BAR_COLORS[strengthScore] : 'bg-[#E5E5DF]'
-                      }`}
-                    />
-                  ))}
+              <div
+                className={`auth__strength${strengthScore > 0 ? ` is-${strengthScore}` : ''}`}
+                id="signStrength"
+              >
+                <div className="auth__bars" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
                 </div>
-                <small className="min-w-[66px] text-right text-[11.5px] font-bold text-[#6B6B65]" aria-live="polite">
+                <small aria-live="polite">
                   {password.length > 0 ? STRENGTH_NAMES[strengthScore] : 'Mín. 8 chars'}
                 </small>
               </div>
             </div>
 
-            {/* Términos y Condiciones */}
-            <label
-              htmlFor="signTerms"
-              className="flex items-start gap-2.5 pt-1 text-[12.5px] leading-snug text-[#5C5C56] cursor-pointer"
-            >
+            <div className="form-check auth__check">
               <input
                 type="checkbox"
                 id="signTerms"
@@ -333,9 +486,8 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                   if (feedback) setFeedback(null);
                 }}
                 required
-                className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#CCCCCC] accent-[#111111] cursor-pointer"
               />
-              <span>
+              <label htmlFor="signTerms">
                 Acepto los{' '}
                 <button
                   type="button"
@@ -351,7 +503,6 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                       ],
                     })
                   }
-                  className="font-bold text-[#111111] underline bg-transparent border-0 p-0 cursor-pointer"
                 >
                   Términos
                 </button>{' '}
@@ -366,57 +517,37 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                       bullets: ['Cifrado AES-256 en reposo', 'Controles de auditoría y permisos por rol'],
                     })
                   }
-                  className="font-bold text-[#111111] underline bg-transparent border-0 p-0 cursor-pointer"
                 >
                   Aviso de Privacidad
                 </button>
                 .
-              </span>
-            </label>
+              </label>
+            </div>
 
-            {/* Botón Principal */}
-            <button
-              type="submit"
-              className="w-full h-12 rounded-xl bg-[#111111] hover:bg-[#1F1F1F] text-white font-bold text-[14px] pl-5 pr-2 flex items-center justify-between transition shadow-[0_10px_24px_-12px_rgba(17,17,17,0.45)] cursor-pointer"
-            >
-              <span>Activar mi Plataforma Hoy</span>
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#D4FF3F] text-[#111111]">
-                <ArrowRight size={17} aria-hidden="true" />
+            <button className="btn-x btn-x--accent auth__submit cursor-pointer" type="submit">
+              <span>Activar mi Plataforma</span>
+              <span className="btn-x__icon">
+                <ArrowRight size={18} aria-hidden="true" />
               </span>
             </button>
 
-            {/* Feedback de Registro */}
             {feedback && (
-              <div
-                aria-live="polite"
-                className={`rounded-xl border px-3.5 py-3 text-[13px] leading-snug flex items-start gap-2.5 ${
-                  feedback.type === 'success'
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-950'
-                    : 'border-rose-200 bg-rose-50 text-rose-900'
-                }`}
-              >
-                {feedback.type === 'success' ? (
-                  <CheckCircle2 size={17} className="text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
-                ) : (
-                  <AlertCircle size={17} className="text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className={`form-msg is-${feedback.type}`} aria-live="polite">
+                <p className="m-0">{feedback.text}</p>
+                {granted && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('book-call')}
+                    className="mt-2 inline-flex items-center gap-1 text-[12px] font-extrabold text-[#111111] underline bg-transparent border-0 p-0 cursor-pointer"
+                  >
+                    Agendar migración guiada desde Excel (45 min) →
+                  </button>
                 )}
-                <div className="min-w-0 flex-1">
-                  <p className="m-0 font-semibold">{feedback.text}</p>
-                  {granted && (
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('book-call')}
-                      className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-extrabold text-[#111111] underline bg-transparent border-0 p-0 cursor-pointer"
-                    >
-                      Agendar migración guiada desde Excel (45 min) →
-                    </button>
-                  )}
-                </div>
               </div>
             )}
           </form>
 
-          <p className="m-0 mt-5 text-center text-[13.5px] text-[#5C5C56]">
+          <p className="auth__switch">
             ¿Ya tienes una cuenta activa?{' '}
             <a
               href={ROUTE_TO_PATH.login}
@@ -424,26 +555,18 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                 e.preventDefault();
                 onNavigate('login');
               }}
-              className="font-bold text-[#111111] border-b-2 border-[#D4FF3F] hover:opacity-80 transition"
             >
               Iniciar sesión
             </a>
           </p>
-
-          {/* Resumen compacto de beneficios visible en móvil/tablet */}
-          <div className="mt-5 pt-4 border-t border-[#ECECE7] flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11.5px] text-[#6B6B65] lg:hidden">
-            <span>Onboarding asistido</span>
-            <span aria-hidden="true">·</span>
-            <span>Control multimodal</span>
-            <span aria-hidden="true">·</span>
-            <span>Mejoras semanales</span>
-          </div>
         </div>
 
-        {/* Footer Legal Alineado */}
-        <div className="pt-4 border-t border-[#ECECE7] flex flex-wrap items-center justify-between gap-3 text-[12px] text-[#6B6B65]">
+        <div className="auth__foot">
           <span>© 2026 WiseShips</span>
-          <nav className="flex items-center gap-5" aria-label="Legal">
+          <nav aria-label="Legal y soporte">
+            <a href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+              WhatsApp {WHATSAPP_SUPPORT_DISPLAY}
+            </a>
             <button
               type="button"
               onClick={() =>
@@ -454,7 +577,7 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                   bullets: ['Almacenamiento cifrado', 'Cero uso comercial de tus tarifas'],
                 })
               }
-              className="hover:text-[#111111] transition bg-transparent border-0 p-0 cursor-pointer text-[12px] text-[#6B6B65]"
+              className="bg-transparent border-0 p-0 cursor-pointer text-[inherit] text-[var(--muted)]"
             >
               Privacidad
             </button>
@@ -468,7 +591,7 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                   bullets: ['Desarrolladores propios en casa', 'SLA de disponibilidad del 99.9%'],
                 })
               }
-              className="hover:text-[#111111] transition bg-transparent border-0 p-0 cursor-pointer text-[12px] text-[#6B6B65]"
+              className="bg-transparent border-0 p-0 cursor-pointer text-[inherit] text-[var(--muted)]"
             >
               Términos
             </button>
@@ -476,104 +599,22 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
         </div>
       </div>
 
-      {/* Columna Derecha: Vista Previa del Nuevo Espacio Logístico */}
-      <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 p-4 bg-[#FFFFFF]">
-        <div className="relative w-full rounded-[24px] overflow-hidden bg-[#0B0E14] text-white border border-slate-800/80 flex flex-col justify-between p-9 xl:p-12 shadow-[0_24px_70px_-28px_rgba(11,14,20,0.45)]">
-          <img
-            src={IMAGES.controlTower}
-            alt="Torre de control operativa WiseShips para monitoreo logístico multimodal"
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover object-center"
-          />
-          <div
-            className="absolute inset-0 bg-gradient-to-t from-[#0B0E14]/96 via-[#0B0E14]/80 to-[#0B0E14]/52"
-            aria-hidden="true"
-          />
-
-          {/* Cabecera del Panel */}
-          <div className="relative z-10 flex items-center justify-between gap-4 border-b border-white/12 pb-4">
-            <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#D4FF3F]">
-              Nuevo Entorno · WiseShips Logistics CRM
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-300 tabular-nums">
-              <ShieldCheck size={14} className="text-[#D4FF3F]" aria-hidden="true" />
-              Migración Guiada Incluida
-            </span>
-          </div>
-
-          {/* Tarjeta Central de Configuración en Tiempo Real */}
-          <div className="relative z-10 my-auto py-8">
-            <div className="rounded-2xl border border-white/15 bg-[#0F141D]/92 backdrop-blur-md p-6 max-w-[540px] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.75)]">
-              <div className="flex items-center justify-between gap-4 pb-5 border-b border-white/10">
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#D4FF3F] text-[#111111] text-base font-extrabold tracking-tight tabular-nums">
-                    {initials}
-                  </span>
-                  <div className="min-w-0">
-                    <strong className="block text-[15px] font-bold text-white truncate">
-                      {company.trim() || name.trim() || 'Tu Espacio Forwarder'}
-                    </strong>
-                    <span className="block text-[12.5px] text-slate-300 truncate">{profile}</span>
-                  </div>
-                </div>
-
-                <span
-                  className={`shrink-0 inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-md border ${
-                    granted
-                      ? 'border-emerald-400/40 bg-emerald-400/15 text-emerald-300'
-                      : isFormReady
-                        ? 'border-[#D4FF3F]/40 bg-[#D4FF3F]/15 text-[#D4FF3F]'
-                        : 'border-white/15 bg-white/[0.05] text-slate-300'
-                  }`}
-                >
-                  <CheckCircle2 size={12} aria-hidden="true" />
-                  {statusLabel}
-                </span>
-              </div>
-
-              <div className="divide-y divide-white/10 pt-2">
-                <div className="py-3 flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2.5 text-[12.5px] font-semibold text-slate-200">
-                    <Globe2 size={15} className="text-[#D4FF3F] shrink-0" aria-hidden="true" />
-                    Tracking Link sin Contraseña
-                  </span>
-                  <span className="text-[12px] text-slate-400 tabular-nums">Marca de tu empresa 24/7</span>
-                </div>
-                <div className="py-3 flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2.5 text-[12.5px] font-semibold text-slate-200">
-                    <FileCheck2 size={15} className="text-sky-300 shrink-0" aria-hidden="true" />
-                    Cotizador y Expedientes S3
-                  </span>
-                  <span className="text-[12px] text-slate-400 tabular-nums">FCL · LCL · Aéreo · Terrestre</span>
-                </div>
-                <div className="pt-3 flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2.5 text-[12.5px] font-semibold text-slate-200">
-                    <CheckCircle2 size={15} className="text-emerald-300 shrink-0" aria-hidden="true" />
-                    Desarrolladores Propios
-                  </span>
-                  <span className="text-[12px] text-slate-400 tabular-nums">Actualizaciones semanales</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Métricas Operativas Verificadas */}
-          <div className="relative z-10 grid grid-cols-3 gap-6 pt-5 border-t border-white/12 tabular-nums">
-            <div>
-              <strong className="block text-[22px] font-extrabold text-white leading-none mb-1">+28 h</strong>
-              <span className="text-[12px] text-slate-300">Ahorro por coordinador</span>
-            </div>
-            <div>
-              <strong className="block text-[22px] font-extrabold text-[#D4FF3F] leading-none mb-1">100%</strong>
-              <span className="text-[12px] text-slate-300">Trazabilidad BL y CFDI</span>
-            </div>
-            <div>
-              <strong className="block text-[22px] font-extrabold text-white leading-none mb-1">30 seg</strong>
-              <span className="text-[12px] text-slate-300">Activación de cuenta</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AuthKeypassPanel
+        mode="signup"
+        initials={initials}
+        displayTitle={company.trim() || name.trim()}
+        placeholderTitle="Tu Espacio Forwarder"
+        displayEmail={cleanEmail}
+        rfcDisplay={rfcResult.normalized}
+        rfcVerified={rfcResult.isValidStructure}
+        metaLeftLabel="Contribuyente"
+        metaLeftValue={taxType === 'moral' ? 'Moral · 12' : 'Física · 13'}
+        metaRightLabel="Perfil"
+        metaRightValue={profile}
+        isFilled={isFilled}
+        isReady={isReady}
+        granted={granted}
+      />
     </section>
   );
 }

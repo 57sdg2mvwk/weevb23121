@@ -182,13 +182,13 @@ export function ProcessDemoSection({ onOpenBooking, onNavigate }: ProcessDemoPro
         <div className="wrap">
           <div className="sec-head">
             <div className="reveal">
-              <span className="eyebrow">Nuestro Proceso</span>
+              <span className="eyebrow">Velocidad de Implementación</span>
               <h2>
-                De hojas sueltas a control total en <span className="serif grad-text">4 pasos simples</span>
+                De hojas sueltas a control rentable en <span className="serif grad-text">días, no trimestres</span>
               </h2>
             </div>
             <p className="reveal d-1">
-              Una puesta en marcha clara y sin sorpresas. Verás resultados operativos en semanas, no en trimestres.
+              Sin proyectos eternos de TI. Activa tu panel hoy mismo y empieza a cotizar y controlar embarques en días.
             </p>
           </div>
 
@@ -358,7 +358,7 @@ export function ProcessDemoSection({ onOpenBooking, onNavigate }: ProcessDemoPro
               </ul>
               <div className="flex flex-wrap items-center gap-3">
                 <button className="btn-x btn-x--accent" type="button" onClick={() => onNavigate('signup')}>
-                  Digitalizar mi Forwarder
+                  Generar Acceso Inmediato
                   <span className="btn-x__icon">
                     <ArrowRight size={16} aria-hidden="true" />
                   </span>
@@ -444,10 +444,10 @@ export function ProcessDemoSection({ onOpenBooking, onNavigate }: ProcessDemoPro
                 </div>
                 <button
                   type="button"
-                  onClick={() => onOpenBooking('Demo guiada del flujo Forwarder en WiseShips')}
+                  onClick={() => onNavigate('book-call')}
                   className="mt-2 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50 transition cursor-pointer"
                 >
-                  Agendar recorrido con tus rutas
+                  Agendar Diagnóstico con tus Rutas
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </button>
               </div>

@@ -11,6 +11,7 @@ import {
   GitBranch,
   LayoutGrid,
   Mail,
+  MessageCircle,
   Paperclip,
   Phone,
   PieChart,
@@ -20,7 +21,11 @@ import {
   Timer,
   Zap,
 } from 'lucide-react';
-import type { RouteId } from '../../data/assets';
+import {
+  WHATSAPP_SUPPORT_DISPLAY,
+  WHATSAPP_SUPPORT_URL,
+  type RouteId,
+} from '../../data/assets';
 import type { ArticleOrDetail } from '../Modals';
 import {
   BigMarqueeBanner,
@@ -192,6 +197,17 @@ export function ServiceDocumentProcessingPage({
             <div className="side-box">
               <h2>Todos los Módulos</h2>
               <ul className="side-nav">
+                <li>
+                  <a
+                    href="/service-parcel-shipping"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('service-parcel-shipping');
+                    }}
+                  >
+                    Guías FedEx, Estafeta y DHL
+                  </a>
+                </li>
                 {ALL_SERVICES.map((svc) => (
                   <li key={svc.label}>
                     {svc.active ? (
@@ -230,6 +246,14 @@ export function ServiceDocumentProcessingPage({
               <h2>¿Necesitas ayuda?</h2>
               <p>Habla con un especialista logístico. Respondemos en menos de 24 horas.</p>
               <ul>
+                <li>
+                  <a href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+                    <span className="ic" aria-hidden="true">
+                      <MessageCircle size={15} />
+                    </span>
+                    WhatsApp {WHATSAPP_SUPPORT_DISPLAY}
+                  </a>
+                </li>
                 <li>
                   <a href="tel:+525541628890">
                     <span className="ic" aria-hidden="true">

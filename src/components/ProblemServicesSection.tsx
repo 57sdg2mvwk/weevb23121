@@ -264,11 +264,11 @@ export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate
         <div className="wrap">
           <div className="sec-head">
             <h2 className="reveal">
-              Seguir en Excel te hace <span className="serif grad-text">perder clientes y tiempo.</span>
+              Seguir en Excel le está <span className="serif grad-text">costando clientes y utilidad a tu operación.</span>
             </h2>
             <p className="reveal d-1">
-              Mientras tu mesa de tráfico busca archivos sueltos y responde estatus por WhatsApp, otros forwarders ya
-              cotizan en segundos y comparten tracking en vivo.
+              Mientras tu mesa de tráfico busca archivos sueltos y contesta estatus por WhatsApp, tus competidores ya
+              cotizan en 10 segundos y entregan tracking en vivo desde el primer embarque.
             </p>
           </div>
 
@@ -276,9 +276,9 @@ export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate
             <div className="versus__side versus__side--before reveal">
               <span className="versus__label">
                 <AlertCircle size={16} aria-hidden="true" />
-                Sin WiseShips
+                El costo oculto de seguir en Excel
               </span>
-              <h3>Cada hora en Excel cuesta clientes y demoras</h3>
+              <h3>Cada hora manual frena tu crecimiento</h3>
               <div className="chaos">
                 <div className="chaos__note">
                   <Copy size={20} aria-hidden="true" />
@@ -358,13 +358,13 @@ export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate
             </div>
           </div>
 
-          <div className="reveal mt-7 flex flex-col md:flex-row items-center justify-between gap-4 rounded-3xl border border-[#E5E5E0] bg-[#F5F5F0] px-6 py-5">
+          <div className="reveal mt-7 flex flex-col md:flex-row items-center justify-between gap-4 rounded-3xl border border-[#111111]/15 bg-[#F5F5F0] px-6 py-5">
             <div>
               <strong className="block text-base font-bold text-[#111111]">
-                No sigas perdiendo clientes ni horas operativas en Excel.
+                ¿Cuántos embarques y horas operativas vas a dejar ir esta semana por seguir en hojas de cálculo?
               </strong>
               <span className="block text-sm text-[#5C5C56] mt-0.5">
-                Activa tu plataforma WiseShips hoy mismo o agenda un diagnóstico para migrar tus embarques en días.
+                Genera tu acceso inmediato al panel ahora o agenda un diagnóstico para migrar tu operación en días.
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -373,7 +373,7 @@ export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate
                 className="btn-x btn-x--accent"
                 onClick={() => onNavigate('signup')}
               >
-                Activar Plataforma Hoy
+                Acceso Inmediato al Panel
                 <span className="btn-x__icon">
                   <ArrowRight size={18} aria-hidden="true" />
                 </span>
@@ -381,7 +381,7 @@ export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate
               <button
                 type="button"
                 className="btn-x btn-x--ghost"
-                onClick={() => onOpenBooking('Diagnóstico: Migrar operación de Excel a WiseShips')}
+                onClick={() => onNavigate('book-call')}
               >
                 Agendar Diagnóstico
                 <span className="btn-x__icon">
@@ -456,7 +456,7 @@ export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate
                       className="link-x"
                       onClick={() =>
                         card.isCustom
-                          ? onOpenBooking('Reunión: Desarrollo de módulos a la medida CRM WiseShips')
+                          ? onNavigate('book-call')
                           : onOpenDetail(SERVICE_DETAILS[card.id])
                       }
                     >

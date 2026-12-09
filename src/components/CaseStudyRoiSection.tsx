@@ -168,13 +168,13 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
       <section className="sec pt-0" style={{ paddingTop: 0 }} id="roi">
         <div className="wrap">
           <div className="sec-head sec-head--center reveal">
-            <span className="eyebrow">Impacto Real de Seguir en Excel</span>
+            <span className="eyebrow">El Precio Real de Postergar el Cambio</span>
             <h2>
-              Detecta cuántas <span className="serif">horas y clientes pierdes</span> en Excel
+              Calcula cuántas <span className="serif">horas y ventas pierdes</span> hoy en Excel
             </h2>
             <p>
-              Cada hora que tu equipo dedica a copiar BLs y estatus en hojas de cálculo es tiempo perdido frente a
-              forwarders que ya operan de forma digital en WiseShips.
+              Cada hora que tu equipo copia BLs y estatus en hojas de cálculo es un embarque que tu competencia cotiza
+              primero. Mira cuánto tiempo recuperas desde la primera semana.
             </p>
           </div>
 
@@ -360,7 +360,7 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
                   className="btn-x btn-x--accent"
                   onClick={() => onNavigate('signup')}
                 >
-                  Deja el Excel — Activar Hoy
+                  Generar Acceso Inmediato
                   <span className="btn-x__icon">
                     <ArrowRight size={18} aria-hidden="true" />
                   </span>
@@ -368,11 +368,7 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
                 <button
                   type="button"
                   className="border-0 bg-transparent p-0 text-left font-bold underline cursor-pointer text-inherit"
-                  onClick={() =>
-                    onOpenBooking(
-                      `Diagnóstico para recuperar ${recoveredHoursYear.toLocaleString('es-MX')} horas anuales al dejar Excel`
-                    )
-                  }
+                  onClick={() => onNavigate('book-call')}
                 >
                   Agendar Diagnóstico
                   <br />
@@ -381,7 +377,7 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
               </div>
               <p className="mt-4 mb-0 flex items-center gap-2 text-xs font-medium opacity-85">
                 <ShieldCheck size={14} aria-hidden="true" />
-                Cada semana en Excel son {recoveredHoursWeek} hrs que tu forwarder pierde frente a la competencia.
+                Cada semana en Excel son {recoveredHoursWeek} hrs perdidas frente a forwarders que ya operan en tiempo real.
               </p>
             </div>
           </div>

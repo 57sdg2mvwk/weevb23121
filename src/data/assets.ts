@@ -5,6 +5,7 @@ export type RouteId =
   | 'case-studies'
   | 'contact'
   | 'service-document-processing'
+  | 'service-parcel-shipping'
   | 'blog'
   | 'blog-ai-agents-vs-chatbots'
   | 'tools'
@@ -13,7 +14,8 @@ export type RouteId =
   | 'tools-pdf-compressor'
   | 'login'
   | 'signup'
-  | 'book-call';
+  | 'book-call'
+  | 'careers';
 
 export const ROUTE_TO_PATH: Record<RouteId, string> = {
   'home-1': '/home-1',
@@ -22,6 +24,7 @@ export const ROUTE_TO_PATH: Record<RouteId, string> = {
   'case-studies': '/case-studies',
   contact: '/contact',
   'service-document-processing': '/service-document-processing',
+  'service-parcel-shipping': '/service-parcel-shipping',
   blog: '/blog',
   'blog-ai-agents-vs-chatbots': '/blog-ai-agents-vs-chatbots',
   tools: '/tools',
@@ -31,15 +34,17 @@ export const ROUTE_TO_PATH: Record<RouteId, string> = {
   login: '/login',
   signup: '/signup',
   'book-call': '/book-call',
+  careers: '/careers',
 };
 
 export const ROUTE_TITLES: Record<RouteId, string> = {
   'home-1': 'WiseShips — CRM Logístico y Plataforma Multimodal para Freight Forwarders e Inspecciones',
-  about: 'Nosotros — WiseShips | Desarrolladores Propios y Mejoras Semanales',
+  about: 'Nosotros — WiseShips | Plataforma Logística para Freight Forwarders',
   'use-cases': 'Casos de Uso — Freight Forwarders, Inspecciones y 3PL | WiseShips',
   'case-studies': 'Casos de Éxito — Resultados Operativos y Cero Excel | WiseShips',
   contact: 'Contacto — Habla con Especialistas de WiseShips',
   'service-document-processing': 'Gestión Documental Aduanal e Inspecciones en S3 | WiseShips',
+  'service-parcel-shipping': 'Guías FedEx, Estafeta y DHL y Recolección de Paquetes | WiseShips',
   blog: 'Blog y Guías — Digitalización Freight Forwarder e Inspecciones | WiseShips',
   'blog-ai-agents-vs-chatbots': 'CRM Especializado vs Excel y TMS Heredados | WiseShips',
   tools: 'Tools Logísticas para Freight Forwarders | WiseShips',
@@ -49,6 +54,7 @@ export const ROUTE_TITLES: Record<RouteId, string> = {
   login: 'Iniciar Sesión — Portal de Clientes WiseShips',
   signup: 'Probar Plataforma — Activa tu CRM WiseShips Forwarder',
   'book-call': 'Agendar Reunión — Sesión Operativa de 45 Minutos (Lun–Vie CDMX) | WiseShips',
+  careers: 'Empleo y Carreras — Únete al Equipo WiseShips (jobs@wiseships.com)',
 };
 
 export function resolveRouteFromPath(pathname: string): RouteId {
@@ -64,6 +70,8 @@ export function resolveRouteFromPath(pathname: string): RouteId {
       return 'contact';
     case '/service-document-processing':
       return 'service-document-processing';
+    case '/service-parcel-shipping':
+      return 'service-parcel-shipping';
     case '/blog':
       return 'blog';
     case '/blog-ai-agents-vs-chatbots':
@@ -82,6 +90,8 @@ export function resolveRouteFromPath(pathname: string): RouteId {
       return 'signup';
     case '/book-call':
       return 'book-call';
+    case '/careers':
+      return 'careers';
     case '/':
     case '/home-1':
     default:
@@ -118,3 +128,9 @@ export const IMAGES = {
   aiData: '/src/assets/images/logistics_air_freight_1796631563308.jpg',
   aiNetwork: '/src/assets/images/logistics_port_terminal_1796631562113.jpg',
 };
+
+export const WHATSAPP_SUPPORT_DISPLAY = '+52 5653848838';
+export const WHATSAPP_SUPPORT_URL =
+  'https://wa.me/525653848838?text=Hola%20equipo%20WiseShips%2C%20necesito%20soporte%20o%20informaci%C3%B3n%20sobre%20la%20plataforma.';
+export const JOBS_EMAIL = 'jobs@wiseships.com';
+

@@ -915,9 +915,9 @@ export function CbmContainer3D({
 
   return (
     <div className="relative w-full min-w-0 overflow-hidden rounded-[24px] border border-[#E2E2DA] bg-[#EFEFE9] shadow-[0_20px_54px_-28px_rgba(17,17,17,0.18)]">
-      {/* Encabezado estático superior integrado al estilo WiseShips */}
-      <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 z-10 flex flex-wrap items-start justify-between gap-2">
-        <div className="pointer-events-auto rounded-2xl border border-[#E2E2DA] bg-white/95 px-3.5 py-2.5 text-[#111111] shadow-sm">
+      {/* Encabezado estático superior integrado al estilo WiseShips (apilado en móvil para evitar encimamiento) */}
+      <div className="relative sm:pointer-events-none sm:absolute sm:top-3.5 sm:left-3.5 sm:right-3.5 z-10 p-3 sm:p-0 flex flex-wrap items-start justify-between gap-2 bg-[#E9E9E2]/70 sm:bg-transparent border-b sm:border-b-0 border-[#DCDCD4]">
+        <div className="pointer-events-auto rounded-2xl border border-[#E2E2DA] bg-white/95 px-3.5 py-2.5 text-[#111111] shadow-sm w-full sm:w-auto">
           <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#111111]">
             <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-[#111111] text-[#D4FF3F]">
               <Box size={12} aria-hidden="true" />
@@ -965,12 +965,12 @@ export function CbmContainer3D({
       {/* Lienzo WebGL aislado y 100% responsivo */}
       <div
         ref={mountRef}
-        className="w-full min-w-0 h-[370px] sm:h-[430px] lg:h-[470px] cursor-grab active:cursor-grabbing"
+        className="w-full min-w-0 h-[300px] sm:h-[430px] lg:h-[470px] cursor-grab active:cursor-grabbing"
         aria-label={`Modelo 3D interactivo del contenedor ${spec.name} con cubicación física`}
       />
 
-      {/* Dock inferior colapsable alineado al diseño WiseShips */}
-      <div className="pointer-events-none absolute bottom-3 left-1/2 z-10 w-[min(94%,780px)] -translate-x-1/2 flex flex-col items-center">
+      {/* Dock inferior colapsable alineado al diseño WiseShips (apilado en móvil para cero traslapes) */}
+      <div className="relative sm:pointer-events-none sm:absolute sm:bottom-3 sm:left-1/2 sm:w-[min(94%,780px)] sm:-translate-x-1/2 z-10 p-3 sm:p-0 bg-[#E9E9E2]/70 sm:bg-transparent border-t sm:border-t-0 border-[#DCDCD4] flex flex-col items-center">
         <button
           type="button"
           onClick={() => setHudCollapsed((v) => !v)}

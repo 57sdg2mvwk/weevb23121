@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
-import { ArrowUpRight, CheckCircle2, X } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, MessageCircle, X } from 'lucide-react';
+import { WHATSAPP_SUPPORT_DISPLAY, WHATSAPP_SUPPORT_URL } from '../data/assets';
 
 export interface ArticleOrDetail {
   tag: string;
@@ -58,7 +59,7 @@ export function BookingModal({ open, topic, onClose }: BookingModalProps) {
       }}
     >
       <div
-        className="relative w-full max-w-lg rounded-[24px] p-7 md:p-9"
+        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[24px] p-6 sm:p-7 md:p-9"
         style={{ background: 'var(--card)', color: 'var(--text)', border: '1px solid var(--line-strong)', boxShadow: 'var(--shadow)' }}
       >
         <button
@@ -95,10 +96,10 @@ export function BookingModal({ open, topic, onClose }: BookingModalProps) {
           </div>
         ) : (
           <>
-            <span className="eyebrow" style={{ marginBottom: 12 }}>
+            <span className="eyebrow pr-12" style={{ marginBottom: 12 }}>
               Sesión operativa aprox. 45 min · Lun–Vie 9:00 AM – 3:00 PM CDMX
             </span>
-            <h3 id="booking-modal-title" className="text-2xl font-bold" style={{ color: 'var(--heading)' }}>
+            <h3 id="booking-modal-title" className="pr-12 text-xl sm:text-2xl font-bold" style={{ color: 'var(--heading)' }}>
               Agenda tu reunión personalizada de WiseShips
             </h3>
             <p className="mt-1 mb-6 text-sm" style={{ color: 'var(--text)' }}>
@@ -172,9 +173,16 @@ export function BookingModal({ open, topic, onClose }: BookingModalProps) {
               )}
 
               <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
-                <span className="text-xs" style={{ color: 'var(--muted)' }}>
-                  Sin compromiso · Respuesta en menos de 24 h
-                </span>
+                <a
+                  href={WHATSAPP_SUPPORT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold hover:underline"
+                  style={{ color: 'var(--heading)' }}
+                >
+                  <MessageCircle size={14} style={{ color: '#16A34A' }} aria-hidden="true" />
+                  WhatsApp Soporte: {WHATSAPP_SUPPORT_DISPLAY}
+                </a>
                 <button type="submit" className="btn-x btn-x--accent">
                   Agendar Reunión
                   <span className="btn-x__icon">
@@ -224,13 +232,13 @@ export function DetailModal({ detail, onClose, onBook }: DetailModalProps) {
           <X size={18} />
         </button>
 
-        <span className="pill mb-4">{detail.tag}</span>
+        <span className="pill mb-4 pr-3">{detail.tag}</span>
         {detail.meta && (
-          <p className="mb-2 text-xs font-medium" style={{ color: 'var(--muted)' }}>
+          <p className="mb-2 pr-12 text-xs font-medium" style={{ color: 'var(--muted)' }}>
             {detail.meta}
           </p>
         )}
-        <h3 id="detail-modal-title" className="text-2xl md:text-3xl font-bold" style={{ color: 'var(--heading)' }}>
+        <h3 id="detail-modal-title" className="pr-12 text-xl sm:text-2xl md:text-3xl font-bold" style={{ color: 'var(--heading)' }}>
           {detail.title}
         </h3>
 

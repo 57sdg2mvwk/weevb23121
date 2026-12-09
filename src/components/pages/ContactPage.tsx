@@ -8,6 +8,7 @@ import {
   Handshake,
   Headphones,
   Mail,
+  MessageCircle,
   Mic,
   Paperclip,
   PhoneCall,
@@ -15,7 +16,12 @@ import {
   Video,
   Wand2,
 } from 'lucide-react';
-import { IMAGES, type RouteId } from '../../data/assets';
+import {
+  IMAGES,
+  WHATSAPP_SUPPORT_DISPLAY,
+  WHATSAPP_SUPPORT_URL,
+  type RouteId,
+} from '../../data/assets';
 import type { ArticleOrDetail } from '../Modals';
 import { BigMarqueeBanner, Cta2Banner, PageBanner } from './SharedPageSections';
 
@@ -260,6 +266,18 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
                     <span>
                       <small>Escríbenos</small>
                       <b>hola@wiseships.com</b>
+                    </span>
+                    <ArrowUpRight size={18} className="reach__go" aria-hidden="true" />
+                  </a>
+                </li>
+                <li>
+                  <a href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+                    <span className="reach__ico">
+                      <MessageCircle size={18} aria-hidden="true" />
+                    </span>
+                    <span>
+                      <small>Soporte WhatsApp · Atención directa</small>
+                      <b>{WHATSAPP_SUPPORT_DISPLAY}</b>
                     </span>
                     <ArrowUpRight size={18} className="reach__go" aria-hidden="true" />
                   </a>

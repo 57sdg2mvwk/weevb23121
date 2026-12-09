@@ -12,10 +12,12 @@ import { AboutPage } from './components/pages/AboutPage';
 import { BlogArticlePage } from './components/pages/BlogArticlePage';
 import { BlogPage } from './components/pages/BlogPage';
 import { BookCallPage } from './components/pages/BookCallPage';
+import { CareersPage } from './components/pages/CareersPage';
 import { CaseStudiesPage } from './components/pages/CaseStudiesPage';
 import { ContactPage } from './components/pages/ContactPage';
 import { LoginPage } from './components/pages/LoginPage';
 import { ServiceDocumentProcessingPage } from './components/pages/ServiceDocumentProcessingPage';
+import { ServiceParcelShippingPage } from './components/pages/ServiceParcelShippingPage';
 import { SignupPage } from './components/pages/SignupPage';
 import { ToolsCbmCalculatorPage } from './components/pages/ToolsCbmCalculatorPage';
 import { ToolsGlossaryPage } from './components/pages/ToolsGlossaryPage';
@@ -219,7 +221,10 @@ export function App() {
       <main id="main" style={{ overflowX: 'clip' }}>
         {route === 'home-1' && (
           <>
-            <HeroSection onOpenBooking={openBooking} onNavigate={navigate} />
+            <HeroSection
+              onOpenBooking={openBooking}
+              onNavigate={navigate}
+            />
             <ProblemServicesSection onOpenDetail={setActiveDetail} onOpenBooking={openBooking} onNavigate={navigate} />
             <ProcessDemoSection onOpenBooking={openBooking} onNavigate={navigate} />
             <CaseStudyRoiSection onOpenDetail={setActiveDetail} onOpenBooking={openBooking} onNavigate={navigate} />
@@ -246,6 +251,14 @@ export function App() {
 
         {route === 'service-document-processing' && (
           <ServiceDocumentProcessingPage
+            onNavigate={navigate}
+            onOpenBooking={openBooking}
+            onOpenDetail={setActiveDetail}
+          />
+        )}
+
+        {route === 'service-parcel-shipping' && (
+          <ServiceParcelShippingPage
             onNavigate={navigate}
             onOpenBooking={openBooking}
             onOpenDetail={setActiveDetail}
@@ -288,6 +301,8 @@ export function App() {
         )}
 
         {route === 'book-call' && <BookCallPage onNavigate={navigate} />}
+
+        {route === 'careers' && <CareersPage onNavigate={navigate} onOpenDetail={setActiveDetail} />}
       </main>
 
       {!isAuthRoute && <SiteFooter onNavigate={navigate} onOpenDetail={setActiveDetail} />}

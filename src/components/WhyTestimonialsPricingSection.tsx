@@ -221,21 +221,21 @@ export function WhyTestimonialsPricingSection({ onOpenBooking, onNavigate }: Why
               </div>
               <div className="why3__promise-text">
                 <span className="why3__note" aria-hidden="true">
-                  digitaliza hoy
+                  actúa hoy
                   <svg viewBox="0 0 60 40">
                     <path d="M4 8 C 24 4, 44 12, 52 32" />
                     <path d="M42 28 L52 33 L56 22" />
                   </svg>
                 </span>
-                <h3>Deja de perder clientes y horas en Excel: profesionaliza tu forwarder.</h3>
+                <h3>Tu competencia ya cotiza en 10 segundos. Es momento de tomar ventaja hoy.</h3>
                 <p>
-                  Activa tu plataforma operativa hoy mismo para controlar cada embarque, o agenda una sesión para diseñar
-                  módulos a la medida con nuestros desarrolladores.
+                  Genera tu registro inmediato al panel para centralizar tus primeros embarques en minutos, o agenda un
+                  diagnóstico operativo para diseñar módulos a tu medida.
                 </p>
                 <ul className="why3__terms">
                   <li>
                     <CheckCircle2 size={15} aria-hidden="true" />
-                    Desarrolladores propios
+                    Alta inmediata al panel
                   </li>
                   <li>
                     <CheckCircle2 size={15} aria-hidden="true" />
@@ -253,7 +253,7 @@ export function WhyTestimonialsPricingSection({ onOpenBooking, onNavigate }: Why
                   className="btn-x btn-x--accent"
                   onClick={() => onNavigate('signup')}
                 >
-                  Activar Plataforma Hoy
+                  Generar Acceso Inmediato
                   <span className="btn-x__icon">
                     <ArrowRight size={18} aria-hidden="true" />
                   </span>
@@ -261,7 +261,7 @@ export function WhyTestimonialsPricingSection({ onOpenBooking, onNavigate }: Why
                 <button
                   type="button"
                   className="btn-x btn-x--ghost"
-                  onClick={() => onOpenBooking('Reunión: Digitalizar empresa y módulos a medida')}
+                  onClick={() => onNavigate('book-call')}
                 >
                   Agendar Diagnóstico
                   <span className="btn-x__icon">
