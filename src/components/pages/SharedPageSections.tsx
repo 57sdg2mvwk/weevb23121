@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, CheckCircle2, MessageCircle, Sparkles } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import {
-  IMAGES,
   ROUTE_TO_PATH,
   WHATSAPP_SUPPORT_DISPLAY,
   WHATSAPP_SUPPORT_URL,
@@ -9,6 +9,7 @@ import {
 } from '../../data/assets';
 
 export function AnimatedCounter({ target }: { target: number }) {
+  const { lang } = useLanguage();
   const [display, setDisplay] = useState<string>('0');
   const ref = useRef<HTMLSpanElement | null>(null);
   const hasAnimated = useRef(false);
@@ -19,9 +20,14 @@ export function AnimatedCounter({ target }: { target: number }) {
     const isFloat = target % 1 !== 0;
 
     const format = (val: number) =>
-      isFloat ? val.toFixed(1) : Math.round(val).toLocaleString('es-MX');
+      isFloat ? val.toFixed(1) : Math.round(val).toLocaleString(lang === 'en' ? 'en-US' : 'es-MX');
 
     if (!('IntersectionObserver' in window)) {
+      setDisplay(format(target));
+      return;
+    }
+
+    if (hasAnimated.current) {
       setDisplay(format(target));
       return;
     }
@@ -50,7 +56,7 @@ export function AnimatedCounter({ target }: { target: number }) {
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, [target]);
+  }, [target, lang]);
 
   return <span ref={ref}>{display}</span>;
 }
@@ -128,11 +134,15 @@ export function PageBanner({
   lead,
   primaryButton,
   secondaryButton,
-  trustHighlight = '4.9/5',
-  trustText = 'en +200 operadores y forwarders',
+  trustHighlight,
+  trustText,
   visual,
   onNavigate,
 }: PageBannerProps) {
+  const { tr } = useLanguage();
+  const resolvedTrustHighlight = trustHighlight ?? tr('Plataforma B2B Logística', 'B2B Logistics Platform');
+  const resolvedTrustText = trustText ?? tr('Marítimo · Aéreo · Terrestre · CFDI 4.0 · AWS S3', 'Ocean · Air · Road · Customs Vault · AWS S3');
+
   return (
     <section className="pb2">
       <div className="pb2__frame">
@@ -208,16 +218,8 @@ export function PageBanner({
           </div>
 
           <div className="pb2__trust reveal d-3">
-            <span className="hero-s__faces" aria-hidden="true">
-              <img src={IMAGES.team2} alt="Especialista en operaciones WiseShips" referrerPolicy="no-referrer" />
-              <img src={IMAGES.team3} alt="Arquitecto de integraciones WiseShips" referrerPolicy="no-referrer" />
-              <img src={IMAGES.team4} alt="Líder de éxito al cliente WiseShips" referrerPolicy="no-referrer" />
-            </span>
             <span>
-              <span className="stars" aria-hidden="true">
-                ★★★★★
-              </span>
-              <b>{trustHighlight}</b> {trustText}
+              <b>{resolvedTrustHighlight}</b> · {resolvedTrustText}
             </span>
           </div>
         </div>
@@ -278,7 +280,6 @@ export function Cta2Banner({
 
           <div className="cta2__main">
             <span className="cta2__kicker">
-              <span className="dot" aria-hidden="true" />
               {kicker}
             </span>
             <h2>{heading}</h2>
@@ -328,7 +329,6 @@ export function Cta2Banner({
                 <span>
                   <b>{chat.name}</b>
                   <span className="cta2__online">
-                    <span className="dot" />
                     {chat.status}
                   </span>
                 </span>
@@ -372,20 +372,26 @@ interface BigMarqueeBannerProps {
 }
 
 export function BigMarqueeBanner({
-  items = ['Deja atrás el Excel en tu Forwarder', 'Agenda una Reunión'],
+  items,
   onClick,
 }: BigMarqueeBannerProps) {
+  const { tr } = useLanguage();
+  const resolvedItems = items ?? [
+    tr('Deja atrás el Excel en tu Forwarder', 'Leave Spreadsheets Behind in Your Forwarder'),
+    tr('Agenda una Reunión', 'Book a Technical Call'),
+  ];
+
   return (
     <button
       type="button"
-      aria-label="Agendar una reunión operativa"
+      aria-label={tr('Agendar una reunión operativa', 'Schedule an operational call')}
       className="big-marquee w-full border-0 bg-transparent text-left cursor-pointer"
       onClick={onClick}
     >
       <span className="marquee" aria-hidden="true">
         {[0, 1].map((loop) => (
           <span className="marquee__track" key={loop}>
-            {items.map((txt, idx) => (
+            {resolvedItems.map((txt, idx) => (
               <span className="contents" key={idx}>
                 <span>{txt}</span>
                 <Sparkles size={44} className="big-star" />

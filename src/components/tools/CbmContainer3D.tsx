@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { AlertTriangle, Box, ChevronDown, ChevronUp, Eye, EyeOff, RotateCcw } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 
-export type ContainerTypeId = '20dry' | '40dry' | '40hc';
+export type ContainerTypeId = '20dry' | '40dry' | '40hc' | '45hc';
 
 export interface ContainerSpec {
   id: ContainerTypeId;
@@ -24,7 +25,7 @@ export const CONTAINER_SPECS: Record<ContainerTypeId, ContainerSpec> = {
   '20dry': {
     id: '20dry',
     name: "20' Dry Standard",
-    shortName: "20' Dry",
+    shortName: "20' DC",
     lengthM: 5.9,
     widthM: 2.35,
     heightM: 2.39,
@@ -37,7 +38,7 @@ export const CONTAINER_SPECS: Record<ContainerTypeId, ContainerSpec> = {
   '40dry': {
     id: '40dry',
     name: "40' Dry Standard",
-    shortName: "40' Dry",
+    shortName: "40' DC",
     lengthM: 12.03,
     widthM: 2.35,
     heightM: 2.39,
@@ -45,7 +46,7 @@ export const CONTAINER_SPECS: Record<ContainerTypeId, ContainerSpec> = {
     doorHeightM: 2.28,
     maxCbm: 67.7,
     usableCbm: 58,
-    maxKg: 28750,
+    maxKg: 26600,
   },
   '40hc': {
     id: '40hc',
@@ -58,7 +59,20 @@ export const CONTAINER_SPECS: Record<ContainerTypeId, ContainerSpec> = {
     doorHeightM: 2.58,
     maxCbm: 76.3,
     usableCbm: 68,
-    maxKg: 28560,
+    maxKg: 26500,
+  },
+  '45hc': {
+    id: '45hc',
+    name: "45' High Cube (45HC)",
+    shortName: "45' HC",
+    lengthM: 13.56,
+    widthM: 2.35,
+    heightM: 2.69,
+    doorWidthM: 2.34,
+    doorHeightM: 2.58,
+    maxCbm: 86.0,
+    usableCbm: 76,
+    maxKg: 27860,
   },
 };
 
@@ -70,6 +84,8 @@ export interface CargoPackInput {
   heightM: number;
   qty: number;
   color: string;
+  stackable?: boolean;
+  allowRotate?: boolean;
 }
 
 interface CbmContainer3DProps {
@@ -116,9 +132,19 @@ function packCargoPhysical3D(
   const nx = Math.max(1, Math.floor(spec.lengthM / GRID_CELL));
   const nz = Math.max(1, Math.floor(spec.widthM / GRID_CELL));
   const heightmap = new Float32Array(nx * nz); // all 0 = floor deck
+  const nonStackableMask = new Uint8Array(nx * nz); // 1 = top surface locked (non-stackable)
   const maxHeight = spec.heightM - 0.025;
 
-  const units: Array<{ l: number; w: number; h: number; color: string; area: number; oversized: boolean }> = [];
+  const units: Array<{
+    l: number;
+    w: number;
+    h: number;
+    color: string;
+    area: number;
+    oversized: boolean;
+    stackable: boolean;
+    allowRotate: boolean;
+  }> = [];
   let totalCount = 0;
 
   for (const item of items) {
@@ -128,19 +154,21 @@ function packCargoPhysical3D(
     const l = Math.max(0.08, item.lengthM || 0.4);
     const w = Math.max(0.08, item.widthM || 0.4);
     const h = Math.max(0.08, item.heightM || 0.4);
+    const stackable = item.stackable !== false;
+    const allowRotate = item.allowRotate !== false;
     const fitsNormal = l <= spec.lengthM && w <= spec.widthM;
-    const fitsRotated = w <= spec.lengthM && l <= spec.widthM;
+    const fitsRotated = allowRotate && w <= spec.lengthM && l <= spec.widthM;
     const oversized = h > maxHeight || (!fitsNormal && !fitsRotated);
     const area = l * w;
     for (let i = 0; i < qty; i++) {
       if (units.length < MAX_RENDERED_BOXES) {
-        units.push({ l, w, h, color: item.color, area, oversized });
+        units.push({ l, w, h, color: item.color, area, oversized, stackable, allowRotate });
       }
     }
   }
 
-  // Sort by tallest / largest footprint first so heavy pallets form the stable base
-  units.sort((a, b) => b.area - a.area || b.h - a.h);
+  // Sort stackable base / largest footprint items first so non-stackables don't prematurely lock floor unnecessarily
+  units.sort((a, b) => Number(b.stackable) - Number(a.stackable) || b.area - a.area || b.h - a.h);
 
   const placements: PackedPlacement[] = [];
   let packedVisual = 0;
@@ -156,7 +184,7 @@ function packCargoPhysical3D(
     }
 
     const orientations: Array<[number, number]> = [[unit.l, unit.w]];
-    if (Math.abs(unit.l - unit.w) > 0.02) {
+    if (unit.allowRotate && Math.abs(unit.l - unit.w) > 0.02) {
       orientations.push([unit.w, unit.l]);
     }
 
@@ -181,15 +209,22 @@ function packCargoPhysical3D(
       for (let ix = 0; ix <= nx - cx; ix++) {
         for (let iz = 0; iz <= nz - cz; iz++) {
           let maxY = 0;
+          let hasBlockedSupport = false;
           for (let dx = 0; dx < cx; dx++) {
             const rowOffset = (ix + dx) * nz + iz;
             for (let dz = 0; dz < cz; dz++) {
-              const cellH = heightmap[rowOffset + dz];
+              const idx = rowOffset + dz;
+              if (nonStackableMask[idx] === 1) {
+                hasBlockedSupport = true;
+                break;
+              }
+              const cellH = heightmap[idx];
               if (cellH > maxY) maxY = cellH;
             }
+            if (hasBlockedSupport) break;
           }
 
-          if (maxY + unit.h > maxHeight) continue;
+          if (hasBlockedSupport || maxY + unit.h > maxHeight) continue;
 
           // Verify flat physical support when stacking above floor (y > 0)
           if (maxY > 0.01) {
@@ -205,7 +240,6 @@ function packCargoPhysical3D(
             if (supportedCells / totalCells < 0.88) continue;
           }
 
-          // Score strongly prioritizes lowest elevation first, then back-to-doors, then side-to-side
           const score = maxY * 10000 + ix * 10 + iz * 0.1;
           if (score < bestScore) {
             bestScore = score;
@@ -228,11 +262,14 @@ function packCargoPhysical3D(
     for (let dx = 0; dx < cx; dx++) {
       const rowOffset = (ix + dx) * nz + iz;
       for (let dz = 0; dz < cz; dz++) {
-        heightmap[rowOffset + dz] = topY;
+        const idx = rowOffset + dz;
+        heightmap[idx] = topY;
+        if (!unit.stackable) {
+          nonStackableMask[idx] = 1;
+        }
       }
     }
 
-    // Actual world footprint inside container bounds
     const actualL = Math.min(ol, spec.lengthM - ix * GRID_CELL);
     const actualW = Math.min(ow, spec.widthM - iz * GRID_CELL);
 
@@ -352,10 +389,12 @@ export function CbmContainer3D({
   totalCbm,
   totalKg,
 }: CbmContainer3DProps) {
+  const { lang, tr } = useLanguage();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [xrayMode, setXrayMode] = useState(true);
   const [hudCollapsed, setHudCollapsed] = useState(false);
   const [cameraPreset, setCameraPreset] = useState<CameraPresetId>('iso');
+  const [webglLost, setWebglLost] = useState(false);
 
   const spec = CONTAINER_SPECS[containerType];
 
@@ -370,8 +409,9 @@ export function CbmContainer3D({
   // Suggest next fitting container when cargo overflows current container
   const suggestedUpgrade: ContainerTypeId | null = useMemo(() => {
     if (packResult.overflowCount === 0 && totalCbm <= spec.usableCbm) return null;
-    if (containerType === '20dry') return totalCbm <= 58 ? '40dry' : '40hc';
-    if (containerType === '40dry') return '40hc';
+    if (containerType === '20dry') return totalCbm <= 58 ? '40dry' : totalCbm <= 68 ? '40hc' : '45hc';
+    if (containerType === '40dry') return totalCbm <= 68 ? '40hc' : '45hc';
+    if (containerType === '40hc') return '45hc';
     return null;
   }, [packResult.overflowCount, totalCbm, spec.usableCbm, containerType]);
 
@@ -428,6 +468,17 @@ export function CbmContainer3D({
     renderer.domElement.style.display = 'block';
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const handleContextLost = (ev: Event) => {
+      ev.preventDefault();
+      setWebglLost(true);
+    };
+    const handleContextRestored = () => {
+      setWebglLost(false);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
+
     mountEl.appendChild(renderer.domElement);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -886,6 +937,8 @@ export function CbmContainer3D({
       woodTex.dispose();
       corrugateTex.dispose();
       roomEnvTexture.dispose();
+      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
       renderer.dispose();
       if (renderer.domElement.parentNode === mountEl) {
         mountEl.removeChild(renderer.domElement);
@@ -914,85 +967,113 @@ export function CbmContainer3D({
   };
 
   return (
-    <div className="relative w-full min-w-0 overflow-hidden rounded-[24px] border border-[#E2E2DA] bg-[#EFEFE9] shadow-[0_20px_54px_-28px_rgba(17,17,17,0.18)]">
-      {/* Encabezado estático superior integrado al estilo WiseShips (apilado en móvil para evitar encimamiento) */}
-      <div className="relative sm:pointer-events-none sm:absolute sm:top-3.5 sm:left-3.5 sm:right-3.5 z-10 p-3 sm:p-0 flex flex-wrap items-start justify-between gap-2 bg-[#E9E9E2]/70 sm:bg-transparent border-b sm:border-b-0 border-[#DCDCD4]">
-        <div className="pointer-events-auto rounded-2xl border border-[#E2E2DA] bg-white/95 px-3.5 py-2.5 text-[#111111] shadow-sm w-full sm:w-auto">
+    <div className="relative w-full min-w-0 overflow-hidden rounded-2xl border border-[#DCDCD4] bg-[#EFEFE9]">
+      {/* Encabezado CAD superior */}
+      <div className="relative sm:pointer-events-none sm:absolute sm:top-3.5 sm:left-3.5 sm:right-3.5 z-10 p-3 sm:p-0 flex flex-wrap items-start justify-between gap-2 bg-[#E9E9E2]/80 sm:bg-transparent border-b sm:border-b-0 border-[#DCDCD4]">
+        <div className="pointer-events-auto rounded-xl border border-[#DCDCD4] bg-white/95 px-3.5 py-2.5 text-[#111111] w-full sm:w-auto">
           <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#111111]">
             <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-[#111111] text-[#D4FF3F]">
               <Box size={12} aria-hidden="true" />
             </span>
-            <span>Modelo 3D ISO · {spec.name}</span>
+            <span>{tr('Modelo 3D ISO 6346', '3D Model ISO 6346')} · {spec.name}</span>
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#55554F] tabular-nums">
             <span>
-              Medidas: <strong className="text-[#111111]">{spec.lengthM.toFixed(2)} × {spec.widthM.toFixed(2)} × {spec.heightM.toFixed(2)} m</strong>
+              {tr('Internas:', 'Internal:')}{' '}
+              <strong className="text-[#111111]">
+                {spec.lengthM.toFixed(2)} × {spec.widthM.toFixed(2)} × {spec.heightM.toFixed(2)} m
+              </strong>
             </span>
             <span>
-              Ocupación: <strong className="text-[#111111]">{fillPct}% ({totalCbm.toFixed(2)} m³)</strong>
+              {tr('Uso:', 'Used:')}{' '}
+              <strong className="text-[#111111]">
+                {fillPct}% ({totalCbm.toFixed(2)} / {spec.usableCbm} m³)
+              </strong>
             </span>
             <span>
-              Dentro del equipo: <strong className="text-[#111111]">{packResult.packedCount} bultos</strong>
+              {tr('Estibados:', 'Packed:')}{' '}
+              <strong className="text-[#111111]">
+                {packResult.packedCount} {tr('bultos', 'pkgs')}
+              </strong>
             </span>
           </div>
         </div>
 
         {(packResult.overflowCount > 0 || weightOver) && (
-          <div className="pointer-events-auto rounded-2xl border border-[#FCA5A5] bg-white px-3.5 py-2.5 text-[#991B1B] shadow-sm flex flex-wrap items-center gap-2.5">
+          <div className="pointer-events-auto rounded-xl border border-[#FCA5A5] bg-white px-3.5 py-2.5 text-[#991B1B] flex flex-wrap items-center gap-2.5">
             <div className="flex items-center gap-1.5 text-[11px] font-extrabold">
               <AlertTriangle size={14} className="text-[#D92D20] shrink-0" aria-hidden="true" />
               <span>
                 {packResult.oversizeCount > 0
-                  ? `${packResult.oversizeCount} bultos superan dimensiones físicas del ${spec.shortName}`
+                  ? `${packResult.oversizeCount} ${tr('bultos superan dimensiones de', 'pkgs exceed dimensions of')} ${spec.shortName}`
                   : packResult.overflowCount > 0
-                    ? `${packResult.overflowCount} bultos exceden capacidad física de ${spec.shortName}`
-                    : `Excede peso máximo (${spec.maxKg.toLocaleString('es-MX')} kg)`}
+                    ? `${packResult.overflowCount} ${tr('bultos exceden capacidad de', 'pkgs exceed capacity of')} ${spec.shortName}`
+                    : `${tr('Excede carga útil máxima', 'Exceeds max payload')} (${spec.maxKg.toLocaleString(lang === 'en' ? 'en-US' : 'es-MX')} kg)`}
               </span>
             </div>
             {suggestedUpgrade && (
               <button
                 type="button"
                 onClick={() => handleContainerChange(suggestedUpgrade)}
-                className="rounded-full bg-[#111111] px-3 py-1 text-[10.5px] font-extrabold text-[#D4FF3F] hover:brightness-110 cursor-pointer border-0"
+                className="rounded-lg bg-[#111111] px-3 py-1.5 text-[10.5px] font-extrabold text-[#D4FF3F] hover:brightness-110 cursor-pointer border-0 whitespace-nowrap"
               >
-                Cambiar a {CONTAINER_SPECS[suggestedUpgrade].shortName} →
+                {tr('Cambiar a', 'Switch to')} {CONTAINER_SPECS[suggestedUpgrade].shortName} →
               </button>
             )}
           </div>
         )}
       </div>
 
-      {/* Lienzo WebGL aislado y 100% responsivo */}
-      <div
-        ref={mountRef}
-        className="w-full min-w-0 h-[300px] sm:h-[430px] lg:h-[470px] cursor-grab active:cursor-grabbing"
-        aria-label={`Modelo 3D interactivo del contenedor ${spec.name} con cubicación física`}
-      />
+      {/* Lienzo WebGL aislado con fallback si el contexto se suspende */}
+      <div className="relative w-full min-w-0 h-[340px] sm:h-[460px] lg:h-[520px]">
+        {webglLost && (
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#EFEFE9] p-6 text-center">
+            <Box size={32} className="mb-2 text-[#111111]" aria-hidden="true" />
+            <strong className="text-sm font-bold text-[#111111]">
+              {tr('Vista 3D en espera', '3D View Paused')} · {spec.name}
+            </strong>
+            <p className="mt-1 text-xs text-[#55554F] max-w-sm">
+              {tr(
+                'El navegador suspendió temporalmente el contexto gráfico WebGL. Tus cálculos matemáticos de CBM y W/M siguen actualizándose en tiempo real.',
+                'The browser temporarily paused the WebGL graphics context. Your CBM and W/M calculations continue updating live.'
+              )}
+            </p>
+          </div>
+        )}
+        <div
+          ref={mountRef}
+          className="h-full w-full min-w-0 cursor-grab active:cursor-grabbing"
+          aria-label={tr(
+            `Modelo 3D interactivo del contenedor ${spec.name} con cubicación física`,
+            `Interactive 3D container load model for ${spec.name}`
+          )}
+        />
+      </div>
 
-      {/* Dock inferior colapsable alineado al diseño WiseShips (apilado en móvil para cero traslapes) */}
-      <div className="relative sm:pointer-events-none sm:absolute sm:bottom-3 sm:left-1/2 sm:w-[min(94%,780px)] sm:-translate-x-1/2 z-10 p-3 sm:p-0 bg-[#E9E9E2]/70 sm:bg-transparent border-t sm:border-t-0 border-[#DCDCD4] flex flex-col items-center">
+      {/* Dock inferior colapsable */}
+      <div className="relative sm:pointer-events-none sm:absolute sm:bottom-3 sm:left-1/2 sm:w-[min(95%,820px)] sm:-translate-x-1/2 z-10 p-3 sm:p-0 bg-[#E9E9E2]/80 sm:bg-transparent border-t sm:border-t-0 border-[#DCDCD4] flex flex-col items-center">
         <button
           type="button"
           onClick={() => setHudCollapsed((v) => !v)}
-          className="pointer-events-auto mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-[#DCDCD4] bg-white px-3 py-1 text-[10.5px] font-bold text-[#111111] shadow-sm hover:border-[#111111] cursor-pointer"
+          className="pointer-events-auto mb-1.5 inline-flex items-center gap-1.5 rounded-lg border border-[#DCDCD4] bg-white px-3 py-1 text-[10.5px] font-bold text-[#111111] hover:border-[#111111] cursor-pointer"
         >
           {hudCollapsed ? (
             <>
               <ChevronUp size={13} aria-hidden="true" />
-              Mostrar controles 3D
+              {tr('Mostrar controles 3D', 'Show 3D controls')}
             </>
           ) : (
             <>
               <ChevronDown size={13} aria-hidden="true" />
-              Ocultar controles
+              {tr('Ocultar controles', 'Hide controls')}
             </>
           )}
         </button>
 
         {!hudCollapsed && (
-          <div className="pointer-events-auto w-full rounded-2xl border border-[#DCDCD4] bg-white px-3 py-2 shadow-md flex flex-wrap items-center justify-between gap-2">
+          <div className="pointer-events-auto w-full rounded-xl border border-[#DCDCD4] bg-white px-3 py-2 flex flex-wrap items-center justify-between gap-2">
             {/* Selector contenedor */}
-            <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Tipo de contenedor 3D">
+            <div className="flex flex-wrap items-center gap-1" role="group" aria-label={tr('Tipo de contenedor 3D', '3D container selector')}>
               {(Object.keys(CONTAINER_SPECS) as ContainerTypeId[]).map((id) => {
                 const active = containerType === id;
                 return (
@@ -1000,7 +1081,7 @@ export function CbmContainer3D({
                     key={id}
                     type="button"
                     onClick={() => handleContainerChange(id)}
-                    className={`rounded-full px-3 py-1 text-[11px] font-extrabold transition cursor-pointer border ${
+                    className={`rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold transition cursor-pointer border whitespace-nowrap ${
                       active
                         ? 'border-[#111111] bg-[#111111] text-[#D4FF3F]'
                         : 'border-[#E5E5E0] bg-[#FAF9F6] text-[#464642] hover:border-[#111111]'
@@ -1013,13 +1094,13 @@ export function CbmContainer3D({
             </div>
 
             {/* Presets cámara */}
-            <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Vistas de cámara 3D">
+            <div className="flex flex-wrap items-center gap-1" role="group" aria-label={tr('Vistas de cámara 3D', '3D camera views')}>
               {(
                 [
-                  ['iso', 'Isométrica'],
-                  ['top', 'Superior'],
-                  ['doors', 'Puertas'],
-                  ['side', 'Lateral'],
+                  ['iso', tr('Isométrica', 'Isometric')],
+                  ['top', tr('Planta', 'Top')],
+                  ['doors', tr('Puertas', 'Doors')],
+                  ['side', tr('Lateral', 'Side')],
                 ] as Array<[CameraPresetId, string]>
               ).map(([id, label]) => {
                 const active = cameraPreset === id;
@@ -1028,7 +1109,7 @@ export function CbmContainer3D({
                     key={id}
                     type="button"
                     onClick={() => handlePresetClick(id)}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer border ${
+                    className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer border whitespace-nowrap ${
                       active
                         ? 'border-[#111111] bg-[#D4FF3F] text-[#111111]'
                         : 'border-[#E5E5E0] bg-transparent text-[#55554F] hover:text-[#111111]'
@@ -1045,16 +1126,16 @@ export function CbmContainer3D({
               <button
                 type="button"
                 onClick={() => setXrayMode((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-full border border-[#E5E5E0] bg-[#FAF9F6] px-2.5 py-1 text-[11px] font-bold text-[#111111] hover:border-[#111111] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E5E0] bg-[#FAF9F6] px-2.5 py-1.5 text-[11px] font-bold text-[#111111] hover:border-[#111111] cursor-pointer whitespace-nowrap"
               >
                 {xrayMode ? <Eye size={12} aria-hidden="true" /> : <EyeOff size={12} aria-hidden="true" />}
-                {xrayMode ? 'Rayos X' : 'Sólido'}
+                {xrayMode ? tr('Rayos X', 'X-Ray') : tr('Sólido', 'Solid')}
               </button>
               <button
                 type="button"
                 onClick={() => handlePresetClick('iso')}
-                aria-label="Restablecer vista 3D"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#E5E5E0] bg-[#FAF9F6] text-[#111111] hover:border-[#111111] cursor-pointer"
+                aria-label={tr('Restablecer vista 3D', 'Reset 3D view')}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E5E0] bg-[#FAF9F6] text-[#111111] hover:border-[#111111] cursor-pointer"
               >
                 <RotateCcw size={12} aria-hidden="true" />
               </button>

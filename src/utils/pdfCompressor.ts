@@ -31,6 +31,7 @@ export interface CompressionOptions {
   grayscale: boolean;
   quality: number;
   maxTargetBytes?: number;
+  lang?: 'es' | 'en';
 }
 
 export function formatBytes(bytes: number): string {
@@ -46,7 +47,7 @@ function canvasToJpegBytes(canvas: HTMLCanvasElement, quality: number): Promise<
     canvas.toBlob(
       async (blob) => {
         if (!blob) {
-          reject(new Error('No se pudo codificar la página PDF.'));
+          reject(new Error('Could not encode PDF page.'));
           return;
         }
         const buf = await blob.arrayBuffer();
@@ -112,9 +113,10 @@ export async function compressPdfFile(
 ): Promise<CompressionResult> {
   const startTime = performance.now();
   const originalBytes = file.size;
+  const isEn = options.lang === 'en';
 
   onProgress({
-    stage: 'Leyendo estructura PDF…',
+    stage: isEn ? 'Reading PDF structure…' : 'Leyendo estructura PDF…',
     currentPage: 0,
     totalPages: 0,
     percent: 6,
@@ -130,7 +132,9 @@ export async function compressPdfFile(
 
   for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
     onProgress({
-      stage: `Procesando página ${pageNum} de ${totalPages} a ${options.dpi} DPI${options.grayscale ? ' (Escala de Grises)' : ''}…`,
+      stage: isEn
+        ? `Processing page ${pageNum} of ${totalPages} at ${options.dpi} DPI${options.grayscale ? ' (Grayscale)' : ''}…`
+        : `Procesando página ${pageNum} de ${totalPages} a ${options.dpi} DPI${options.grayscale ? ' (Escala de Grises)' : ''}…`,
       currentPage: pageNum,
       totalPages,
       percent: 10 + Math.round((pageNum / totalPages) * 65),
@@ -149,7 +153,13 @@ export async function compressPdfFile(
     canvas.height = Math.max(1, Math.floor(renderViewport.height));
 
     const ctx = canvas.getContext('2d', { willReadFrequently: options.grayscale });
-    if (!ctx) throw new Error('No se pudo inicializar el lienzo de renderizado PDF.');
+    if (!ctx) {
+      throw new Error(
+        isEn
+          ? 'Could not initialize PDF rendering canvas.'
+          : 'No se pudo inicializar el lienzo de renderizado PDF.'
+      );
+    }
 
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -172,7 +182,7 @@ export async function compressPdfFile(
   }
 
   onProgress({
-    stage: `Empaquetando PDF a ${options.dpi} DPI…`,
+    stage: isEn ? `Packing PDF at ${options.dpi} DPI…` : `Empaquetando PDF a ${options.dpi} DPI…`,
     currentPage: totalPages,
     totalPages,
     percent: 82,
@@ -187,7 +197,9 @@ export async function compressPdfFile(
       const q = passQualities[i];
       if (q >= options.quality) continue;
       onProgress({
-        stage: `Ajustando compresión (${Math.round(q * 100)}%) para cumplir límite VUCEM ≤ 3 MB…`,
+        stage: isEn
+          ? `Tuning compression (${Math.round(q * 100)}%) to fit VUCEM ≤ 3 MB limit…`
+          : `Ajustando compresión (${Math.round(q * 100)}%) para cumplir límite VUCEM ≤ 3 MB…`,
         currentPage: totalPages,
         totalPages,
         percent: 86 + i * 4,
@@ -211,7 +223,7 @@ export async function compressPdfFile(
   const outputFilename = `${baseName}_WiseShips_${options.dpi}dpi.pdf`;
 
   onProgress({
-    stage: '¡Listo para descargar!',
+    stage: isEn ? 'Ready to download!' : '¡Listo para descargar!',
     currentPage: totalPages,
     totalPages,
     percent: 100,

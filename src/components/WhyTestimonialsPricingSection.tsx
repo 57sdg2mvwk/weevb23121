@@ -1,50 +1,54 @@
-import { ArrowRight, ArrowUpRight, CheckCircle2, ShieldCheck, TrendingUp } from 'lucide-react';
-import { IMAGES, type RouteId } from '../data/assets';
+import { ArrowRight, ArrowUpRight, CheckCircle2, Code2, Compass, Layers, MessageCircle, ShieldCheck } from 'lucide-react';
+import { IMAGES, WHATSAPP_SUPPORT_DISPLAY, type RouteId } from '../data/assets';
+import { useLanguage } from '../context/LanguageContext';
 
 interface WhyTestimonialsPricingProps {
   onOpenBooking: (topic?: string) => void;
   onNavigate: (route: RouteId, hash?: string) => void;
 }
 
-const TESTIMONIALS = [
-  {
-    av: 'SM',
-    avClass: 'av-a',
-    quote: '“WiseShips reemplazó 6 hojas de Excel. Ahora nuestro equipo cotiza y timbra Carta Porte en minutos.”',
-    name: 'Sofía Martínez',
-    role: 'Directora de Ops, Navis Cargo',
-  },
-  {
-    av: 'DC',
-    avClass: 'av-b',
-    quote: '“Los links de rastreo de contenedores redujeron a la mitad las llamadas de estatus en tráfico.”',
-    name: 'David Chen',
-    role: 'COO, Altamar Forwarders',
-  },
-  {
-    av: 'ER',
-    avClass: 'av-c',
-    quote: '“Márgenes por embarque, actas de inspección y timbrado FacturAPI 4.0 por fin conviven en una pantalla.”',
-    name: 'Elena Rodríguez',
-    role: 'VP Logística, Praxis Aduanas',
-  },
-  {
-    av: 'MW',
-    avClass: 'av-d',
-    quote: '“Su equipo propio de desarrolladores nos entrega mejoras cada semana según lo que pide nuestra operación.”',
-    name: 'Marcos Webber',
-    role: 'Operaciones, Meridian Port',
-  },
-  {
-    av: 'PP',
-    avClass: 'av-a',
-    quote: '“Sin Excel desactualizados ni fricción: nuestros clientes siguen cada contenedor desde el día uno.”',
-    name: 'Paula Prieto',
-    role: 'Directora, Nordic 3PL',
-  },
-];
+export function WhyTestimonialsPricingSection({ onNavigate }: WhyTestimonialsPricingProps) {
+  const { tr } = useLanguage();
 
-export function WhyTestimonialsPricingSection({ onOpenBooking, onNavigate }: WhyTestimonialsPricingProps) {
+  const OPERATIONAL_AREAS = [
+    {
+      code: tr('01 · DIRECCIÓN Y FINANZAS', '01 · LEADERSHIP & FINANCE'),
+      title: tr('Control de Utilidad y Cobranza', 'Margin & Collections Control'),
+      desc: tr(
+        'Visibilidad de ingresos vs costos por cada BL o guía, conciliación USD/MXN/EUR, cartera vencida y timbrado CFDI 4.0 ligado al expediente.',
+        'Per-BL or AWB revenue vs cost visibility, USD/MXN/EUR reconciliation, AR aging, and automated tax invoicing tied to each file.'
+      ),
+      tag: tr('FacturAPI 4.0 + Bancos', 'FacturAPI 4.0 + Banking'),
+    },
+    {
+      code: tr('02 · MESA DE TRÁFICO MULTIMODAL', '02 · MULTIMODAL TRAFFIC DESK'),
+      title: tr('Tablero Master / House BL e ISO 6346', 'Master / House BL & ISO 6346 Board'),
+      desc: tr(
+        'Monitorea zarpes, arribos, días libres de contenedor, citas en andén y cruces fronterizos desde una sola vista operativa.',
+        'Monitor sailings, arrivals, container free-time days, dock appointments, and border crossings from one operational workspace.'
+      ),
+      tag: tr('Marítimo · Aéreo · Terrestre', 'Ocean · Air · Road'),
+    },
+    {
+      code: tr('03 · INSPECCIONES Y ADUANAS', '03 · INSPECTIONS & CUSTOMS'),
+      title: tr('Previos, Evidencia y Bóveda VUCEM', 'Pre-Clearance, Photos & S3 Vault'),
+      desc: tr(
+        'Resguarda pedimentos comprimidos a 300 DPI bajo 3 MB, actas fotográficas de patio y permisos auditables en AWS S3 por patente.',
+        'Store 300 DPI PDF entries under 3 MB, yard photo logs, and auditable permissions inside isolated AWS S3 vaults.'
+      ),
+      tag: tr('AWS S3 + Compresor < 3 MB', 'AWS S3 + < 3 MB PDF Tool'),
+    },
+    {
+      code: tr('04 · COMERCIAL Y CLIENTE FINAL', '04 · SALES & END CLIENT'),
+      title: tr('Cotizador y Tracking Sin Contraseña', 'Quoting & Zero-Login Tracking'),
+      desc: tr(
+        'Genera propuestas desde tus tarifarios con margen calculado y entrega enlaces de seguimiento geoespacial para reducir llamadas de estatus.',
+        'Generate proposals directly from rate cards with built-in markup and deliver live geospatial links to cut status inquiries.'
+      ),
+      tag: tr('Tarifarios + Enlace Web', 'Rate Cards + Web Link'),
+    },
+  ];
+
   return (
     <>
       {/* ===== Beneficios de usar WiseShips ===== */}
@@ -52,14 +56,17 @@ export function WhyTestimonialsPricingSection({ onOpenBooking, onNavigate }: Why
         <div className="wrap">
           <div className="sec-head">
             <div className="reveal">
-              <span className="eyebrow">Beneficios de usar WiseShips</span>
+              <span className="eyebrow">{tr('Por qué elegir WiseShips', 'Why Choose WiseShips')}</span>
               <h2>
-                El CRM diseñado para <span className="serif">tu forwarder e inspecciones</span>
+                {tr('El CRM diseñado para', 'The CRM built for')}{' '}
+                <span className="serif">{tr('tu forwarder e inspecciones', 'your forwarder & inspection ops')}</span>
               </h2>
             </div>
             <p className="reveal d-1">
-              Somos la única plataforma con desarrolladores propios, actualizaciones cada semana y desarrollo de módulos
-              a la medida para gestionar tus embarques y contenedores sin depender de Excel.
+              {tr(
+                'Plataforma vertical en la nube con equipo interno de ingeniería, soporte directo en horario operativo y módulos adaptables para gestionar embarques y contenedores sin depender de Excel.',
+                'Cloud vertical platform with in-house engineering, direct operational support, and adaptable workflows to manage shipments and containers without Excel dependency.'
+              )}
             </p>
           </div>
 
@@ -67,27 +74,27 @@ export function WhyTestimonialsPricingSection({ onOpenBooking, onNavigate }: Why
             <div className="why3__media reveal">
               <img
                 src={IMAGES.controlTower}
-                alt="Centro de control de operaciones logísticas y monitoreo marítimo en vivo"
+                alt={tr('Centro de control de operaciones logísticas y monitoreo multimodal', 'Logistics operations control tower and multimodal monitoring')}
                 referrerPolicy="no-referrer"
                 loading="lazy"
               />
               <div className="why3__badge">
-                <span className="why3__faces" aria-hidden="true">
-                  <span className="av-a">SM</span>
-                  <span className="av-b">DC</span>
-                  <span className="av-c">HL</span>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#D4FF3F] text-[#111111]" aria-hidden="true">
+                  <ShieldCheck size={16} />
                 </span>
                 <span>
-                  <strong>200+</strong>
-                  equipos operando sin Excel
+                  <strong>{tr('4 Modos', '4 Modes')}</strong>
+                  {tr('Arquitectura SaaS Logística · AWS S3', 'Logistics SaaS Architecture · AWS S3')}
                 </span>
               </div>
               <figure className="why3__quote">
-                <span className="stars" aria-hidden="true">
-                  ★★★★★
-                </span>
-                <blockquote>“Dejamos el Excel atrás y cada semana recibimos nuevas funciones directas del equipo.”</blockquote>
-                <figcaption>Sofía Martínez · Navis Cargo</figcaption>
+                <blockquote>
+                  {tr(
+                    '“Centraliza cotizaciones, Master/House BL, evidencia en AWS S3 y timbrado CFDI 4.0 + Carta Porte 3.1 en un mismo expediente.”',
+                    '“Centralize freight quotes, Master/House BLs, AWS S3 evidence, and automated CFDI 4.0 + Carta Porte billing in a single file.”'
+                  )}
+                </blockquote>
+                <figcaption>{tr('Estándar Operativo WiseShips CRM', 'WiseShips CRM Operational Standard')}</figcaption>
               </figure>
             </div>
 
@@ -95,49 +102,29 @@ export function WhyTestimonialsPricingSection({ onOpenBooking, onNavigate }: Why
               <div className="why3__body">
                 <span className="why3__num">01</span>
                 <span className="why3__metric">
-                  52<small>sem/año</small>
+                  In-House<small>{tr('Ingeniería', 'Engineering')}</small>
                 </span>
-                <h3>Desarrolladores Propios y Mejoras Semanales</h3>
+                <h3>{tr('Desarrolladores Propios y Evolución Continua', 'In-House Developers & Weekly Releases')}</h3>
                 <p>
-                  No te estancas con software rígido: liberamos actualizaciones cada semana y construimos los módulos a
-                  la medida que tu operación necesita.
+                  {tr(
+                    'No te estancas con software genérico: nuestro equipo de desarrollo interno lanza mejoras continuas y construye módulos específicos según la lógica de tu empresa.',
+                    'Never get stuck with generic software: our internal engineering team ships weekly improvements and custom modules built around your workflows.'
+                  )}
                 </p>
               </div>
               <div className="why3__chart" aria-hidden="true">
                 <div className="why3__chart-head">
-                  <span>Velocidad operativa sin Excel</span>
+                  <span>{tr('Módulos nativos integrados', 'Integrated native modules')}</span>
                   <span className="why3__tag">
-                    <TrendingUp size={12} />
-                    +250%
+                    <Code2 size={12} />
+                    API REST
                   </span>
                 </div>
-                <div className="why3__bars">
-                  <span className="why3__bar">
-                    <span />
-                    S1
-                  </span>
-                  <span className="why3__bar">
-                    <span />
-                    S2
-                  </span>
-                  <span className="why3__bar">
-                    <span />
-                    S3
-                  </span>
-                  <span className="why3__bar">
-                    <span />
-                    S4
-                  </span>
-                  <span className="why3__bar">
-                    <span />
-                    S5
-                  </span>
-                  <span className="why3__bar why3__bar--hl">
-                    <span>
-                      <em>3.5x</em>
-                    </span>
-                    S6
-                  </span>
+                <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] font-bold text-[#111111]">
+                  <span className="rounded-lg border border-[#E5E5E0] bg-white px-2.5 py-1.5">{tr('Cotizador RFQs', 'RFQ Quoting')}</span>
+                  <span className="rounded-lg border border-[#E5E5E0] bg-white px-2.5 py-1.5">{tr('Contenedores ISO', 'ISO Containers')}</span>
+                  <span className="rounded-lg border border-[#E5E5E0] bg-white px-2.5 py-1.5">{tr('Bóveda AWS S3', 'AWS S3 Vault')}</span>
+                  <span className="rounded-lg border border-[#E5E5E0] bg-white px-2.5 py-1.5">FacturAPI 4.0</span>
                 </div>
               </div>
             </article>
@@ -145,26 +132,31 @@ export function WhyTestimonialsPricingSection({ onOpenBooking, onNavigate }: Why
             <article className="why3__card why3__card--fast reveal d-1">
               <div className="why3__top">
                 <span className="why3__metric">
-                  100<small>%</small>
+                  4<small>{tr('Modos', 'Modes')}</small>
                 </span>
                 <span className="why3__num">02</span>
               </div>
-              <ol className="why3__steps" aria-label="Etapas de digitalización">
+              <ol className="why3__steps" aria-label={tr('Etapas de puesta en marcha', 'Onboarding stages')}>
                 <li>
-                  <b>Día 1</b>Adiós Excel
+                  <b>{tr('Etapa 1', 'Stage 1')}</b>{tr('Diagnóstico', 'Discovery')}
                 </li>
                 <li>
-                  <b>Sem 1</b>Embarques
+                  <b>{tr('Etapa 2', 'Stage 2')}</b>{tr('Tarifas', 'Rate Cards')}
                 </li>
                 <li>
-                  <b>Sem 2</b>ISO 6346
+                  <b>{tr('Etapa 3', 'Stage 3')}</b>S3 &amp; SAT
                 </li>
                 <li className="is-live">
-                  <b>Sem 3</b>A medida
+                  <b>{tr('Etapa 4', 'Stage 4')}</b>{tr('En marcha', 'Go Live')}
                 </li>
               </ol>
-              <h3>Gestión Completa de Embarques</h3>
-              <p>Controla contenedores, inspecciones, BLs, aduanas y estatus de clientes desde un CRM vivo.</p>
+              <h3>{tr('Gestión Completa de Embarques', 'End-to-End Shipment Control')}</h3>
+              <p>
+                {tr(
+                  'Controla contenedores, inspecciones, BLs, aduanas y enlaces para clientes desde un CRM unificado.',
+                  'Control containers, cargo inspections, BLs, customs, and shareable client portals from one unified CRM.'
+                )}
+              </p>
             </article>
 
             <article className="why3__card why3__card--dark reveal d-2">
@@ -177,73 +169,84 @@ export function WhyTestimonialsPricingSection({ onOpenBooking, onNavigate }: Why
               <ul className="why3__chips">
                 <li>
                   <ShieldCheck size={14} aria-hidden="true" />
-                  Bóveda aislada AWS S3
+                  {tr('Bóveda aislada AWS S3', 'Isolated AWS S3 Vault')}
                 </li>
                 <li>
                   <CheckCircle2 size={14} aria-hidden="true" />
-                  Módulos hechos a tu medida
+                  {tr('Módulos hechos a tu medida', 'Custom-engineered modules')}
                 </li>
                 <li>
                   <CheckCircle2 size={14} aria-hidden="true" />
-                  Tarifas y clientes privados
+                  {tr('Tarifas y clientes privados', 'Private rate sheets & data')}
                 </li>
               </ul>
-              <h3>Módulos a la Medida</h3>
-              <p>Diseñamos flujos dedicados para tu mesa de tráfico, inspectores en campo y finanzas.</p>
+              <h3>{tr('Módulos a la Medida', 'Custom Engineering')}</h3>
+              <p>
+                {tr(
+                  'Diseñamos flujos dedicados para tu mesa de tráfico, inspectores en campo y área financiera.',
+                  'We build dedicated workflows for your traffic desk, field inspectors, and finance teams.'
+                )}
+              </p>
             </article>
 
             <article className="why3__card why3__card--care reveal">
               <div className="why3__top">
-                <span className="why3__metric">24/7</span>
+                <span className="why3__metric">{tr('Lun–Vie', 'Mon–Fri')}</span>
                 <span className="why3__num">04</span>
               </div>
-              <div className="why3__status">
-                <span className="why3__live" aria-hidden="true" />
-                Equipo propio en línea
+              <div className="rounded-xl border border-[#E5E5E0] bg-[#FAF9F6] p-3 text-xs text-[#111111] space-y-2 mb-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#5C5C56] font-medium">{tr('Horario CDMX', 'CDMX Hours')}</span>
+                  <strong className="tabular-nums">9:00 AM – 3:00 PM</strong>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E5E5E0]">
+                  <span className="inline-flex items-center gap-1 text-[#5C5C56] font-medium">
+                    <MessageCircle size={12} aria-hidden="true" /> WhatsApp
+                  </span>
+                  <strong className="tabular-nums">{WHATSAPP_SUPPORT_DISPLAY}</strong>
+                </div>
               </div>
-              <div className="why3__uptime" aria-hidden="true">
-                {Array.from({ length: 24 }).map((_, idx) => (
-                  <span key={idx} className={idx === 14 ? 'is-warn' : ''} />
-                ))}
-              </div>
-              <div className="why3__uptime-meta">
-                <span>Últimas 24 horas</span>
-                <span>99.9% disponibilidad</span>
-              </div>
-              <h3>Soporte de Ingeniería</h3>
-              <p>Acompañamiento directo de nuestros desarrolladores para evolucionar tu CRM cada semana.</p>
+              <h3>{tr('Soporte Directo de Ingeniería', 'Direct Engineering Support')}</h3>
+              <p>
+                {tr(
+                  'Acompañamiento técnico con ingenieros en español para configurar tus rutas, plantillas SAT y reportes.',
+                  'Bilingual technical onboarding with engineers to configure your trade lanes, billing templates, and custom reports.'
+                )}
+              </p>
             </article>
 
             <article className="why3__promise reveal d-1">
               <div className="why3__stamp" aria-hidden="true">
                 <b>0</b>
-                <span>hojas Excel</span>
+                <span>{tr('hojas Excel', 'Excel sheets')}</span>
               </div>
               <div className="why3__promise-text">
                 <span className="why3__note" aria-hidden="true">
-                  actúa hoy
+                  {tr('empieza hoy', 'start today')}
                   <svg viewBox="0 0 60 40">
                     <path d="M4 8 C 24 4, 44 12, 52 32" />
                     <path d="M42 28 L52 33 L56 22" />
                   </svg>
                 </span>
-                <h3>Tu competencia ya cotiza en 10 segundos. Es momento de tomar ventaja hoy.</h3>
+                <h3>{tr('Centraliza cotizaciones, embarques y Carta Porte en una sola plataforma hoy.', 'Centralize quoting, shipments, and compliance billing on one platform today.')}</h3>
                 <p>
-                  Genera tu registro inmediato al panel para centralizar tus primeros embarques en minutos, o agenda un
-                  diagnóstico operativo para diseñar módulos a tu medida.
+                  {tr(
+                    'Genera tu registro inmediato al panel para explorar la torre de control con tus rutas, o agenda una sesión técnica de 45 minutos para diseñar tu migración desde Excel.',
+                    'Create your workspace right now to explore the control tower with your routes, or book a 45-minute technical session to plan your Excel migration.'
+                  )}
                 </p>
                 <ul className="why3__terms">
                   <li>
                     <CheckCircle2 size={15} aria-hidden="true" />
-                    Alta inmediata al panel
+                    {tr('Alta directa al panel', 'Instant workspace signup')}
                   </li>
                   <li>
                     <CheckCircle2 size={15} aria-hidden="true" />
-                    Actualizaciones cada semana
+                    {tr('Ingeniería propia bilingüe', 'In-house bilingual engineers')}
                   </li>
                   <li>
                     <CheckCircle2 size={15} aria-hidden="true" />
-                    Módulos a la medida
+                    {tr('Módulos a la medida', 'Tailored custom modules')}
                   </li>
                 </ul>
               </div>
@@ -253,7 +256,7 @@ export function WhyTestimonialsPricingSection({ onOpenBooking, onNavigate }: Why
                   className="btn-x btn-x--accent"
                   onClick={() => onNavigate('signup')}
                 >
-                  Generar Acceso Inmediato
+                  {tr('Generar Acceso Inmediato', 'Create Workspace Access')}
                   <span className="btn-x__icon">
                     <ArrowRight size={18} aria-hidden="true" />
                   </span>
@@ -263,7 +266,7 @@ export function WhyTestimonialsPricingSection({ onOpenBooking, onNavigate }: Why
                   className="btn-x btn-x--ghost"
                   onClick={() => onNavigate('book-call')}
                 >
-                  Agendar Diagnóstico
+                  {tr('Agendar Diagnóstico', 'Book Engineering Call')}
                   <span className="btn-x__icon">
                     <ArrowUpRight size={18} aria-hidden="true" />
                   </span>
@@ -274,39 +277,53 @@ export function WhyTestimonialsPricingSection({ onOpenBooking, onNavigate }: Why
         </div>
       </section>
 
-      {/* ===== Testimonios ===== */}
+      {/* ===== Soluciones por Área Operativa ===== */}
       <section className="sec" id="testimonials">
         <div className="wrap">
           <div className="sec-head sec-head--center reveal">
-            <span className="eyebrow">Testimonios</span>
+            <span className="eyebrow">
+              <Compass size={14} aria-hidden="true" />
+              {tr('Roles y Permisos por Área', 'Department Roles & Permissions')}
+            </span>
             <h2>
-              Lo que opinan <span className="serif grad-text">nuestros clientes</span>
+              {tr('Diseñado para cada', 'Built for every')}{' '}
+              <span className="serif grad-text">{tr('equipo dentro de tu operación', 'team across your operation')}</span>
             </h2>
+            <p>
+              {tr(
+                'Cada área consulta exactamente lo que necesita —sin duplicar archivos de Excel ni compartir contraseñas.',
+                'Every department accesses only what it needs — without duplicating spreadsheets or sharing account passwords.'
+              )}
+            </p>
           </div>
-        </div>
 
-        <div className="marquee">
-          {[0, 1].map((loop) => (
-            <div className="marquee__track" key={loop} aria-hidden={loop === 1}>
-              {TESTIMONIALS.map((t) => (
-                <figure className="quote m-0" key={`${loop}-${t.name}`}>
-                  <div className="quote__stars" role="img" aria-label="5 de 5 estrellas">
-                    ★★★★★
-                  </div>
-                  <blockquote className="quote__text">{t.quote}</blockquote>
-                  <figcaption className="person">
-                    <span className={`person__av ${t.avClass}`} aria-hidden="true">
-                      {t.av}
-                    </span>
-                    <span>
-                      <span className="person__name">{t.name}</span>
-                      <span className="person__role">{t.role}</span>
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          ))}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 reveal">
+            {OPERATIONAL_AREAS.map((area) => (
+              <article
+                key={area.code}
+                className="rounded-3xl border border-[#E5E5E0] bg-white p-6 flex flex-col justify-between shadow-[0_8px_28px_-20px_rgba(17,17,17,0.12)]"
+              >
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-wider text-[#6A8F00] mb-2">
+                    <Layers size={12} aria-hidden="true" />
+                    {area.code}
+                  </span>
+                  <h3 className="m-0 text-lg font-bold text-[#111111] tracking-tight mb-2">{area.title}</h3>
+                  <p className="m-0 text-[13.5px] leading-relaxed text-[#5C5C56]">{area.desc}</p>
+                </div>
+                <div className="mt-5 pt-3.5 border-t border-[#ECECE7] flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-[#111111]">{area.tag}</span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('use-cases')}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#111111] hover:underline bg-transparent border-0 p-0 cursor-pointer"
+                  >
+                    {tr('Explorar', 'Explore')} <ArrowRight size={13} aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
     </>

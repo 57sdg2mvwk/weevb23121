@@ -1,31 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   Box,
   Briefcase,
   ChevronDown,
-  Clock,
-  Cpu,
   FileText,
-  GitBranch,
-  HelpCircle,
   Layers,
   LogIn,
+  Mail,
   Menu,
-  MessageSquare,
   PackageCheck,
-  Plug,
   TrendingUp,
   Users,
-  Wrench,
   X,
 } from 'lucide-react';
 
+import { useLanguage } from '../context/LanguageContext';
 import { ROUTE_TO_PATH, type RouteId } from '../data/assets';
 
 export type SchemeId = 'home-1' | 'home-2' | 'home-3';
+type DropdownId = 'platform' | 'tools' | 'resources';
 
 interface HeaderProps {
   currentRoute: RouteId;
@@ -49,8 +44,11 @@ export function BrandLogoMark() {
 }
 
 export function Header({ currentRoute, onNavigate }: HeaderProps) {
+  const { lang, setLang, tr } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<DropdownId | null>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -59,16 +57,60 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenDropdown(null);
+        setMenuOpen(false);
+      }
+    };
+    const onPointerDown = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onPointerDown);
+    };
+  }, []);
+
   const go = (route: RouteId, hash?: string) => {
     setMenuOpen(false);
+    setOpenDropdown(null);
     onNavigate(route, hash);
   };
+
+  const toggleDropdown = (id: DropdownId) => {
+    setOpenDropdown((prev) => (prev === id ? null : id));
+  };
+
+  const isPlatformActive =
+    currentRoute === 'service-parcel-shipping' ||
+    currentRoute === 'service-document-processing' ||
+    currentRoute === 'use-cases' ||
+    currentRoute === 'case-studies';
+
+  const isToolsActive =
+    currentRoute === 'tools' ||
+    currentRoute === 'tools-glossary' ||
+    currentRoute === 'tools-cbm-calculator' ||
+    currentRoute === 'tools-pdf-compressor';
+
+  const isResourcesActive =
+    currentRoute === 'about' ||
+    currentRoute === 'blog' ||
+    currentRoute === 'blog-ai-agents-vs-chatbots' ||
+    currentRoute === 'careers' ||
+    currentRoute === 'contact';
 
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="site-header__inner">
         <a
-          aria-label="Inicio WiseShips"
+          aria-label={tr('Inicio WiseShips', 'WiseShips Home')}
           className="brand"
           href={ROUTE_TO_PATH['home-1']}
           onClick={(e) => {
@@ -80,59 +122,33 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
           WiseShips
         </a>
 
-        <nav className={`menu${menuOpen ? ' is-open' : ''}`} id="mainMenu" aria-label="Navegación principal">
+        <nav
+          ref={navRef}
+          className={`menu${menuOpen ? ' is-open' : ''}`}
+          id="mainMenu"
+          aria-label={tr('Navegación principal', 'Main navigation')}
+        >
           <ul className="menu__list">
-            <li>
-              <a
-                aria-current={currentRoute === 'home-1' ? 'page' : undefined}
-                className={`menu__link${currentRoute === 'home-1' ? ' is-active' : ''}`}
-                href={ROUTE_TO_PATH['home-1']}
-                onClick={(e) => {
-                  e.preventDefault();
-                  go('home-1');
-                }}
+            <li
+              className={`menu__drop${openDropdown === 'platform' ? ' is-open' : ''}`}
+              onMouseEnter={() => {
+                if (window.innerWidth >= 1200) setOpenDropdown('platform');
+              }}
+              onMouseLeave={() => {
+                if (window.innerWidth >= 1200) setOpenDropdown(null);
+              }}
+            >
+              <button
+                type="button"
+                className={`menu__link${isPlatformActive ? ' is-active' : ''}`}
+                aria-expanded={openDropdown === 'platform'}
+                onClick={() => toggleDropdown('platform')}
               >
-                Inicio
-              </a>
-            </li>
+                <span>{tr('Plataforma', 'Platform')}</span>
+                <ChevronDown size={14} className="menu__chev" aria-hidden="true" />
+              </button>
 
-            <li className="menu__drop">
-              <a
-                aria-current={
-                  currentRoute === 'service-document-processing' || currentRoute === 'service-parcel-shipping'
-                    ? 'page'
-                    : undefined
-                }
-                className={`menu__link${
-                  currentRoute === 'service-document-processing' || currentRoute === 'service-parcel-shipping'
-                    ? ' is-active'
-                    : ''
-                }`}
-                href="/home-1#services"
-                onClick={(e) => {
-                  e.preventDefault();
-                  go('home-1', 'services');
-                }}
-              >
-                Plataforma <ChevronDown size={14} className="menu__chev" aria-hidden="true" />
-              </a>
               <div className="menu__sub menu__sub--list">
-                <a href="/home-1#services" onClick={(e) => { e.preventDefault(); go('home-1', 'services'); }}>
-                  <span className="menu__ico"><Cpu size={18} aria-hidden="true" /></span>
-                  <span><b>Módulos del CRM</b>Despacho multimodal, inspecciones y tarifas</span>
-                </a>
-                <a href="/home-1#crm-forwarder" onClick={(e) => { e.preventDefault(); go('home-1', 'crm-forwarder'); }}>
-                  <span className="menu__ico"><TrendingUp size={18} aria-hidden="true" /></span>
-                  <span><b>CRM Forwarder Dedicado</b>Marítimo FCL/LCL, aéreo, terrestre e inspecciones</span>
-                </a>
-                <a href="/home-1#custom-modules" onClick={(e) => { e.preventDefault(); go('home-1', 'custom-modules'); }}>
-                  <span className="menu__ico"><Layers size={18} aria-hidden="true" /></span>
-                  <span><b>Módulos y Automatizaciones</b>Desarrollamos el flujo exacto que requiere tu empresa</span>
-                </a>
-                <a href="/home-1#demo" onClick={(e) => { e.preventDefault(); go('home-1', 'demo'); }}>
-                  <span className="menu__ico"><MessageSquare size={18} aria-hidden="true" /></span>
-                  <span><b>Flujo y Tracking en Vivo</b>Rastreo geoespacial y enlaces públicos</span>
-                </a>
                 <a
                   href={ROUTE_TO_PATH['service-parcel-shipping']}
                   onClick={(e) => {
@@ -140,8 +156,13 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
                     go('service-parcel-shipping');
                   }}
                 >
-                  <span className="menu__ico"><PackageCheck size={18} aria-hidden="true" /></span>
-                  <span><b>Guías FedEx, Estafeta y DHL</b>Nuevo módulo de guías y recolección de paquetes</span>
+                  <span className="menu__ico">
+                    <PackageCheck size={16} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <b>{tr('Paquetería, LTL y FTL', 'Parcel, LTL & FTL')}</b>
+                    {tr('Guías nacionales y carga terrestre', 'Parcel labels & heavy truckload')}
+                  </span>
                 </a>
                 <a
                   href={ROUTE_TO_PATH['service-document-processing']}
@@ -150,172 +171,257 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
                     go('service-document-processing');
                   }}
                 >
-                  <span className="menu__ico"><FileText size={18} aria-hidden="true" /></span>
-                  <span><b>Expediente Aduanal y S3</b>BLs, pedimentos y compresión PDF VUCEM</span>
+                  <span className="menu__ico">
+                    <FileText size={16} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <b>{tr('Expediente Aduanal y S3', 'Customs Vault & AWS S3')}</b>
+                    {tr('Pedimentos, BL y compresión VUCEM', 'Entries, BLs & VUCEM PDF files')}
+                  </span>
                 </a>
-                <a href="/home-1#process" onClick={(e) => { e.preventDefault(); go('home-1', 'process'); }}>
-                  <span className="menu__ico"><GitBranch size={18} aria-hidden="true" /></span>
-                  <span><b>Implementación 2–4 Semanas</b>Migración de Excel y desarrolladores propios</span>
+                <a
+                  href={ROUTE_TO_PATH['use-cases']}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go('use-cases');
+                  }}
+                >
+                  <span className="menu__ico">
+                    <Layers size={16} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <b>{tr('Casos de Uso', 'Use Cases')}</b>
+                    {tr('Flujos multimodales sin Excel', 'Multimodal workflows off Excel')}
+                  </span>
                 </a>
-                <a href="/home-1#integrations" onClick={(e) => { e.preventDefault(); go('home-1', 'integrations'); }}>
-                  <span className="menu__ico"><Plug size={18} aria-hidden="true" /></span>
-                  <span><b>Ecosistema e Integraciones</b>Carriers, FacturAPI SAT, AWS S3 y ERPs</span>
-                </a>
-                <a href="/home-1#roi" onClick={(e) => { e.preventDefault(); go('home-1', 'roi'); }}>
-                  <span className="menu__ico"><Clock size={18} aria-hidden="true" /></span>
-                  <span><b>Detector de Horas en Excel</b>Mide las horas perdidas fuera de un CRM digital</span>
-                </a>
-                <a href="/home-1#problem" onClick={(e) => { e.preventDefault(); go('home-1', 'problem'); }}>
-                  <span className="menu__ico"><Layers size={18} aria-hidden="true" /></span>
-                  <span><b>Excel vs WiseShips</b>Digitaliza tu forwarder o empresa de inspecciones</span>
-                </a>
-                <a href={ROUTE_TO_PATH['use-cases']} onClick={(e) => { e.preventDefault(); go('use-cases'); }}>
-                  <span className="menu__ico"><PackageCheck size={18} aria-hidden="true" /></span>
-                  <span><b>Casos de Uso</b>Flujos reales para forwarders, inspecciones y 3PL</span>
+                <a
+                  href={ROUTE_TO_PATH['case-studies']}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go('case-studies');
+                  }}
+                >
+                  <span className="menu__ico">
+                    <TrendingUp size={16} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <b>{tr('Casos de Éxito', 'Case Studies')}</b>
+                    {tr('Implementaciones reales por vertical', 'Applied freight blueprints')}
+                  </span>
                 </a>
               </div>
             </li>
 
-            <li className="menu__drop">
-              <a
-                aria-current={
-                  currentRoute === 'tools' ||
-                  currentRoute === 'tools-glossary' ||
-                  currentRoute === 'tools-cbm-calculator' ||
-                  currentRoute === 'tools-pdf-compressor'
-                    ? 'page'
-                    : undefined
-                }
-                className={`menu__link${
-                  currentRoute === 'tools' ||
-                  currentRoute === 'tools-glossary' ||
-                  currentRoute === 'tools-cbm-calculator' ||
-                  currentRoute === 'tools-pdf-compressor'
-                    ? ' is-active'
-                    : ''
-                }`}
-                href={ROUTE_TO_PATH.tools}
-                onClick={(e) => {
-                  e.preventDefault();
-                  go('tools');
+            <li
+              className={`menu__drop${openDropdown === 'tools' ? ' is-open' : ''}`}
+              onMouseEnter={() => {
+                if (window.innerWidth >= 1200) setOpenDropdown('tools');
+              }}
+              onMouseLeave={() => {
+                if (window.innerWidth >= 1200) setOpenDropdown(null);
+              }}
+            >
+              <button
+                type="button"
+                className={`menu__link${isToolsActive ? ' is-active' : ''}`}
+                aria-expanded={openDropdown === 'tools'}
+                onClick={() => {
+                  if (window.innerWidth >= 1200) {
+                    go('tools');
+                  } else {
+                    toggleDropdown('tools');
+                  }
                 }}
               >
-                Tools <ChevronDown size={14} className="menu__chev" aria-hidden="true" />
-              </a>
+                <span>{tr('Herramientas', 'Tools')}</span>
+                <ChevronDown size={14} className="menu__chev" aria-hidden="true" />
+              </button>
+
               <div className="menu__sub menu__sub--list">
-                <a href={ROUTE_TO_PATH['tools-glossary']} onClick={(e) => { e.preventDefault(); go('tools-glossary'); }}>
-                  <span className="menu__ico"><BookOpen size={18} aria-hidden="true" /></span>
-                  <span><b>Glosario Logístico</b>Siglas aduanales, BLs, Incoterms e inspecciones</span>
+                <a
+                  href={ROUTE_TO_PATH['tools-cbm-calculator']}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go('tools-cbm-calculator');
+                  }}
+                >
+                  <span className="menu__ico">
+                    <Box size={16} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <b>{tr('Calculadora CBM 3D', '3D CBM Calculator')}</b>
+                    {tr('Cubicaje 20’ / 40’ / 40HC / 45HC', 'Container load planning in 3D')}
+                  </span>
                 </a>
-                <a href={ROUTE_TO_PATH['tools-cbm-calculator']} onClick={(e) => { e.preventDefault(); go('tools-cbm-calculator'); }}>
-                  <span className="menu__ico"><Box size={18} aria-hidden="true" /></span>
-                  <span><b>Calculadora CBM</b>Cubicación de carga y ocupación 20’/40’/40HC</span>
+                <a
+                  href={ROUTE_TO_PATH['tools-pdf-compressor']}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go('tools-pdf-compressor');
+                  }}
+                >
+                  <span className="menu__ico">
+                    <FileText size={16} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <b>{tr('Compresor PDF VUCEM', 'VUCEM PDF Compressor')}</b>
+                    {tr('Optimización 300 DPI < 3 MB', '300 DPI grayscale under 3 MB')}
+                  </span>
                 </a>
-                <a href={ROUTE_TO_PATH['tools-pdf-compressor']} onClick={(e) => { e.preventDefault(); go('tools-pdf-compressor'); }}>
-                  <span className="menu__ico"><FileText size={18} aria-hidden="true" /></span>
-                  <span><b>Compresor PDF 300 DPI</b>Compresión real VUCEM en vivo y descarga</span>
-                </a>
-                <a href={ROUTE_TO_PATH.tools} onClick={(e) => { e.preventDefault(); go('tools'); }}>
-                  <span className="menu__ico"><Wrench size={18} aria-hidden="true" /></span>
-                  <span><b>Ver Todas las Tools</b>Suite logística gratuita para Forwarders</span>
+                <a
+                  href={ROUTE_TO_PATH['tools-glossary']}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go('tools-glossary');
+                  }}
+                >
+                  <span className="menu__ico">
+                    <BookOpen size={16} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <b>{tr('Glosario Logístico', 'Freight Glossary')}</b>
+                    {tr('Incoterms, BLs y términos aduanales', 'Incoterms, BLs & customs terms')}
+                  </span>
                 </a>
               </div>
             </li>
 
             <li>
               <a
-                aria-current={currentRoute === 'case-studies' ? 'page' : undefined}
-                className={`menu__link${currentRoute === 'case-studies' ? ' is-active' : ''}`}
-                href={ROUTE_TO_PATH['case-studies']}
+                aria-current={currentRoute === 'compare' ? 'page' : undefined}
+                className={`menu__link${currentRoute === 'compare' ? ' is-active' : ''}`}
+                href={ROUTE_TO_PATH.compare}
                 onClick={(e) => {
                   e.preventDefault();
-                  go('case-studies');
+                  go('compare');
                 }}
               >
-                Casos de Éxito
+                {tr('Comparativa', 'Compare')}
               </a>
             </li>
 
-            <li className="menu__drop">
-              <a
-                aria-current={
-                  currentRoute === 'about' ||
-                  currentRoute === 'use-cases' ||
-                  currentRoute === 'blog' ||
-                  currentRoute === 'blog-ai-agents-vs-chatbots' ||
-                  currentRoute === 'contact' ||
-                  currentRoute === 'book-call' ||
-                  currentRoute === 'signup' ||
-                  currentRoute === 'careers'
-                    ? 'page'
-                    : undefined
-                }
-                className={`menu__link${
-                  currentRoute === 'about' ||
-                  currentRoute === 'use-cases' ||
-                  currentRoute === 'blog' ||
-                  currentRoute === 'blog-ai-agents-vs-chatbots' ||
-                  currentRoute === 'contact' ||
-                  currentRoute === 'book-call' ||
-                  currentRoute === 'signup' ||
-                  currentRoute === 'careers'
-                    ? ' is-active'
-                    : ''
-                }`}
-                href={ROUTE_TO_PATH.blog}
-                onClick={(e) => {
-                  e.preventDefault();
-                  go('blog');
-                }}
+            <li
+              className={`menu__drop${openDropdown === 'resources' ? ' is-open' : ''}`}
+              onMouseEnter={() => {
+                if (window.innerWidth >= 1200) setOpenDropdown('resources');
+              }}
+              onMouseLeave={() => {
+                if (window.innerWidth >= 1200) setOpenDropdown(null);
+              }}
+            >
+              <button
+                type="button"
+                className={`menu__link${isResourcesActive ? ' is-active' : ''}`}
+                aria-expanded={openDropdown === 'resources'}
+                onClick={() => toggleDropdown('resources')}
               >
-                Recursos <ChevronDown size={14} className="menu__chev" aria-hidden="true" />
-              </a>
+                <span>{tr('Recursos', 'Resources')}</span>
+                <ChevronDown size={14} className="menu__chev" aria-hidden="true" />
+              </button>
+
               <div className="menu__sub menu__sub--list">
-                <a href={ROUTE_TO_PATH.about} onClick={(e) => { e.preventDefault(); go('about'); }}>
-                  <span className="menu__ico"><Users size={18} aria-hidden="true" /></span>
-                  <span><b>Sobre Nosotros</b>Enfoque para freight forwarders y operaciones</span>
+                <a
+                  href={ROUTE_TO_PATH.about}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go('about');
+                  }}
+                >
+                  <span className="menu__ico">
+                    <Users size={16} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <b>{tr('Sobre WiseShips', 'About WiseShips')}</b>
+                    {tr('Arquitectura enfocada en forwarders', 'Built for freight forwarders')}
+                  </span>
                 </a>
-                <a href={ROUTE_TO_PATH['use-cases']} onClick={(e) => { e.preventDefault(); go('use-cases'); }}>
-                  <span className="menu__ico"><Layers size={18} aria-hidden="true" /></span>
-                  <span><b>Casos de Uso</b>Operaciones multimodales sin hojas de cálculo</span>
+                <a
+                  href={ROUTE_TO_PATH.blog}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go('blog');
+                  }}
+                >
+                  <span className="menu__ico">
+                    <BookOpen size={16} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <b>{tr('Blog y Guías', 'Blog & Guides')}</b>
+                    {tr('Playbooks de tráfico y aduanas', 'Dispatch & customs playbooks')}
+                  </span>
                 </a>
-                <a href={ROUTE_TO_PATH.blog} onClick={(e) => { e.preventDefault(); go('blog'); }}>
-                  <span className="menu__ico"><FileText size={18} aria-hidden="true" /></span>
-                  <span><b>Blog y Guías</b>Mejores prácticas para Forwarders e Inspecciones</span>
+                <a
+                  href={ROUTE_TO_PATH.careers}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go('careers');
+                  }}
+                >
+                  <span className="menu__ico">
+                    <Briefcase size={16} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <b>{tr('Empleo', 'Careers')}</b>
+                    {tr('Vacantes abiertas · jobs@wiseships.com', 'Open roles · jobs@wiseships.com')}
+                  </span>
                 </a>
-                <a href={ROUTE_TO_PATH['blog-ai-agents-vs-chatbots']} onClick={(e) => { e.preventDefault(); go('blog-ai-agents-vs-chatbots'); }}>
-                  <span className="menu__ico"><MessageSquare size={18} aria-hidden="true" /></span>
-                  <span><b>CRM Forwarder vs Excel</b>Por qué dejar atrás las hojas de cálculo</span>
-                </a>
-                <a href="/home-1#why" onClick={(e) => { e.preventDefault(); go('home-1', 'why'); }}>
-                  <span className="menu__ico"><TrendingUp size={18} aria-hidden="true" /></span>
-                  <span><b>Beneficios de WiseShips</b>Módulos a la medida y cero Excel</span>
-                </a>
-                <a href="/home-1#faq" onClick={(e) => { e.preventDefault(); go('home-1', 'faq'); }}>
-                  <span className="menu__ico"><HelpCircle size={18} aria-hidden="true" /></span>
-                  <span><b>Preguntas Frecuentes</b>Implementación, seguridad CFDI y soporte</span>
-                </a>
-                <a href={ROUTE_TO_PATH.contact} onClick={(e) => { e.preventDefault(); go('contact'); }}>
-                  <span className="menu__ico"><ArrowRight size={18} aria-hidden="true" /></span>
-                  <span><b>Contacto Directo</b>Oficinas y equipo de ingeniería dedicado</span>
-                </a>
-                <a href={ROUTE_TO_PATH['book-call']} onClick={(e) => { e.preventDefault(); go('book-call'); }}>
-                  <span className="menu__ico"><ArrowUpRight size={18} aria-hidden="true" /></span>
-                  <span><b>Agendar Reunión</b>Recorrido en vivo y diagnóstico sin costo</span>
-                </a>
-                <a href={ROUTE_TO_PATH.careers} onClick={(e) => { e.preventDefault(); go('careers'); }}>
-                  <span className="menu__ico"><Briefcase size={18} aria-hidden="true" /></span>
-                  <span><b>Empleo / Careers</b>Únete al equipo WiseShips · jobs@wiseships.com</span>
-                </a>
-                <a href={ROUTE_TO_PATH.signup} onClick={(e) => { e.preventDefault(); go('signup'); }}>
-                  <span className="menu__ico"><Users size={18} aria-hidden="true" /></span>
-                  <span><b>Probar Plataforma</b>Regístrate y digitaliza tu operación hoy</span>
+                <a
+                  href={ROUTE_TO_PATH.contact}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go('contact');
+                  }}
+                >
+                  <span className="menu__ico">
+                    <Mail size={16} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <b>{tr('Contacto', 'Contact')}</b>
+                    {tr('Soporte y atención CDMX', 'Direct support & CDMX desk')}
+                  </span>
                 </a>
               </div>
+            </li>
+
+            <li>
+              <a
+                aria-current={currentRoute === 'book-call' ? 'page' : undefined}
+                className={`menu__link${currentRoute === 'book-call' ? ' is-active' : ''}`}
+                href={ROUTE_TO_PATH['book-call']}
+                onClick={(e) => {
+                  e.preventDefault();
+                  go('book-call');
+                }}
+              >
+                {tr('Agendar', 'Book Demo')}
+              </a>
             </li>
           </ul>
 
           <div className="menu__mobile-actions">
+            <div
+              className="site-header__lang-group mb-2 self-center"
+              role="group"
+              aria-label={tr('Selector de idioma', 'Language switcher')}
+            >
+              <button
+                type="button"
+                onClick={() => setLang('es')}
+                aria-pressed={lang === 'es'}
+                className={`site-header__lang-btn${lang === 'es' ? ' is-active' : ''}`}
+              >
+                ES
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                aria-pressed={lang === 'en'}
+                className={`site-header__lang-btn${lang === 'en' ? ' is-active' : ''}`}
+              >
+                EN
+              </button>
+            </div>
+
             <a
               href={ROUTE_TO_PATH.login}
               className="btn-x btn-x--ghost"
@@ -324,18 +430,14 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
                 go('login');
               }}
             >
-              Iniciar sesión
+              {tr('Iniciar sesión', 'Sign in')}
               <span className="btn-x__icon">
                 <LogIn size={17} aria-hidden="true" />
               </span>
             </a>
 
-            <button
-              type="button"
-              className="btn-x btn-x--accent"
-              onClick={() => go('signup')}
-            >
-              Acceso Inmediato
+            <button type="button" className="btn-x btn-x--accent" onClick={() => go('signup')}>
+              {tr('Acceso Inmediato', 'Get Started')}
               <span className="btn-x__icon">
                 <ArrowRight size={18} aria-hidden="true" />
               </span>
@@ -344,6 +446,30 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
         </nav>
 
         <div className="site-header__actions">
+          <div
+            className="site-header__lang"
+            role="group"
+            aria-label={tr('Cambiar idioma ES / EN', 'Switch language ES / EN')}
+          >
+            <button
+              type="button"
+              onClick={() => setLang('es')}
+              aria-pressed={lang === 'es'}
+              className={`site-header__lang-btn${lang === 'es' ? ' is-active' : ''}`}
+            >
+              ES
+            </button>
+            <span className="site-header__lang-sep" aria-hidden="true">/</span>
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              aria-pressed={lang === 'en'}
+              className={`site-header__lang-btn${lang === 'en' ? ' is-active' : ''}`}
+            >
+              EN
+            </button>
+          </div>
+
           <a
             href={ROUTE_TO_PATH.login}
             className={`site-header__login${currentRoute === 'login' ? ' is-active' : ''}`}
@@ -353,16 +479,11 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
               go('login');
             }}
           >
-            <LogIn size={15} aria-hidden="true" />
-            Iniciar sesión
+            {tr('Iniciar sesión', 'Sign in')}
           </a>
 
-          <button
-            type="button"
-            className="btn-x btn-x--accent site-header__cta"
-            onClick={() => go('signup')}
-          >
-            Acceso Inmediato
+          <button type="button" className="btn-x btn-x--accent site-header__cta" onClick={() => go('signup')}>
+            {tr('Acceso Inmediato', 'Get Started')}
             <span className="btn-x__icon">
               <ArrowRight size={18} aria-hidden="true" />
             </span>
@@ -371,7 +492,7 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
           <button
             className="menu-toggle"
             type="button"
-            aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-label={menuOpen ? tr('Cerrar menú', 'Close menu') : tr('Abrir menú', 'Open menu')}
             aria-controls="mainMenu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}

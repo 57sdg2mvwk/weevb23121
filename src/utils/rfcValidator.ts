@@ -80,6 +80,21 @@ const MONTHS_ES = [
   'dic',
 ];
 
+const MONTHS_EN = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
 export function sanitizeRfcInput(raw: string, maxLen: number): string {
   return raw
     .toUpperCase()
@@ -87,7 +102,12 @@ export function sanitizeRfcInput(raw: string, maxLen: number): string {
     .slice(0, maxLen);
 }
 
-function validateSatDate(yyStr: string, mmStr: string, ddStr: string): { valid: boolean; label: string | null } {
+function validateSatDate(
+  yyStr: string,
+  mmStr: string,
+  ddStr: string,
+  lang: 'es' | 'en' = 'es'
+): { valid: boolean; label: string | null } {
   const yy = Number(yyStr);
   const mm = Number(mmStr);
   const dd = Number(ddStr);
@@ -108,9 +128,10 @@ function validateSatDate(yyStr: string, mmStr: string, ddStr: string): { valid: 
   if (!matches) {
     return { valid: false, label: null };
   }
+  const months = lang === 'en' ? MONTHS_EN : MONTHS_ES;
   return {
     valid: true,
-    label: `${String(dd).padStart(2, '0')} ${MONTHS_ES[mm - 1]} ${fullYear}`,
+    label: `${String(dd).padStart(2, '0')} ${months[mm - 1]} ${fullYear}`,
   };
 }
 
@@ -129,7 +150,12 @@ function verifySatMod11(rfc: string, taxType: TaxPersonType): boolean {
   return padded[12] === expected;
 }
 
-export function validateRfcRealtime(rawValue: string, taxType: TaxPersonType): RfcValidationResult {
+export function validateRfcRealtime(
+  rawValue: string,
+  taxType: TaxPersonType,
+  lang: 'es' | 'en' = 'es'
+): RfcValidationResult {
+  const isEn = lang === 'en';
   const expectedLength = taxType === 'moral' ? 12 : 13;
   const prefixLen = taxType === 'moral' ? 3 : 4;
   const normalized = sanitizeRfcInput(rawValue, expectedLength);
@@ -137,11 +163,9 @@ export function validateRfcRealtime(rawValue: string, taxType: TaxPersonType): R
 
   const isGenericSat = normalized === 'XAXX010101000' || normalized === 'XEXX010101000';
 
-  // 1. Longitud exacta
   const lengthState: CheckState =
     len === 0 ? 'idle' : len === expectedLength ? 'pass' : 'fail';
 
-  // 2. Prefijo alfabético (3 letras Moral / 4 letras Física)
   const prefixSlice = normalized.slice(0, prefixLen);
   const prefixRegex = new RegExp(`^[A-Z&Ñ]{${prefixLen}}$`);
   let prefixState: CheckState = 'idle';
@@ -153,7 +177,6 @@ export function validateRfcRealtime(rawValue: string, taxType: TaxPersonType): R
     }
   }
 
-  // 3. Fecha AAMMDD
   const dateStart = prefixLen;
   const dateSlice = normalized.slice(dateStart, dateStart + 6);
   let dateState: CheckState = 'idle';
@@ -167,14 +190,14 @@ export function validateRfcRealtime(rawValue: string, taxType: TaxPersonType): R
       const dateCheck = validateSatDate(
         dateSlice.slice(0, 2),
         dateSlice.slice(2, 4),
-        dateSlice.slice(4, 6)
+        dateSlice.slice(4, 6),
+        lang
       );
       dateState = dateCheck.valid ? 'pass' : 'fail';
       parsedDateLabel = dateCheck.label;
     }
   }
 
-  // 4. Homoclave + Dígito SAT
   const homoStart = dateStart + 6;
   const homoSlice = normalized.slice(homoStart, expectedLength);
   let homoState: CheckState = 'idle';
@@ -200,33 +223,62 @@ export function validateRfcRealtime(rawValue: string, taxType: TaxPersonType): R
     homoState === 'pass' &&
     !isGenericSat;
 
-  let statusLabel = taxType === 'moral' ? 'Moral · 12 chars' : 'Física · 13 chars';
-  let helperMessage =
-    taxType === 'moral'
+  let statusLabel = isEn
+    ? taxType === 'moral'
+      ? 'Entity · 12 chars'
+      : 'Individual · 13 chars'
+    : taxType === 'moral'
+      ? 'Moral · 12 chars'
+      : 'Física · 13 chars';
+  let helperMessage = isEn
+    ? taxType === 'moral'
+      ? 'SAT Entity format: 3 letters + date (YYMMDD) + 3-char homoclave.'
+      : 'SAT Individual format: 4 letters + date (YYMMDD) + 3-char homoclave.'
+    : taxType === 'moral'
       ? 'Formato SAT Moral: 3 letras + fecha (AAMMDD) + 3 de homoclave.'
       : 'Formato SAT Física: 4 letras + fecha (AAMMDD) + 3 de homoclave.';
 
   if (len > 0) {
     if (isGenericSat) {
-      statusLabel = 'RFC genérico';
-      helperMessage = 'Usa el RFC real de tu empresa o contribuyente para habilitar CFDI 4.0.';
+      statusLabel = isEn ? 'Generic RFC' : 'RFC genérico';
+      helperMessage = isEn
+        ? 'Use your company or taxpayer real RFC to enable CFDI 4.0 invoicing.'
+        : 'Usa el RFC real de tu empresa o contribuyente para habilitar CFDI 4.0.';
     } else if (prefixState === 'fail') {
-      statusLabel = 'Error en prefijo';
-      helperMessage = `Para Persona ${taxType === 'moral' ? 'Moral' : 'Física'} debe iniciar con ${prefixLen} letras válidas.`;
+      statusLabel = isEn ? 'Prefix error' : 'Error en prefijo';
+      helperMessage = isEn
+        ? `For ${taxType === 'moral' ? 'Legal Entity' : 'Individual'}, start with ${prefixLen} valid letters.`
+        : `Para Persona ${taxType === 'moral' ? 'Moral' : 'Física'} debe iniciar con ${prefixLen} letras válidas.`;
     } else if (dateState === 'fail') {
-      statusLabel = 'Fecha inválida';
-      helperMessage = 'Los 6 dígitos posteriores al prefijo deben ser una fecha válida (AAMMDD).';
+      statusLabel = isEn ? 'Invalid date' : 'Fecha inválida';
+      helperMessage = isEn
+        ? 'The 6 digits after the prefix must be a valid date (YYMMDD).'
+        : 'Los 6 dígitos posteriores al prefijo deben ser una fecha válida (AAMMDD).';
     } else if (homoState === 'fail') {
-      statusLabel = 'Homoclave inválida';
-      helperMessage = 'Los últimos 3 caracteres deben ser alfanuméricos y terminar en dígito o "A".';
+      statusLabel = isEn ? 'Invalid homoclave' : 'Homoclave inválida';
+      helperMessage = isEn
+        ? 'The last 3 characters must be alphanumeric and end with a digit or "A".'
+        : 'Los últimos 3 caracteres deben ser alfanuméricos y terminar en dígito o "A".';
     } else if (!isComplete) {
-      statusLabel = `Faltan ${expectedLength - len} chars`;
-      helperMessage = `Completa los ${expectedLength} caracteres del RFC de Persona ${taxType === 'moral' ? 'Moral' : 'Física'}.`;
+      statusLabel = isEn ? `${expectedLength - len} chars left` : `Faltan ${expectedLength - len} chars`;
+      helperMessage = isEn
+        ? `Complete all ${expectedLength} characters for ${taxType === 'moral' ? 'Legal Entity' : 'Individual'} RFC.`
+        : `Completa los ${expectedLength} caracteres del RFC de Persona ${taxType === 'moral' ? 'Moral' : 'Física'}.`;
     } else if (isValidStructure) {
-      statusLabel = isValidChecksum ? 'Verificado SAT ✓' : 'Estructura SAT válida';
-      helperMessage = isValidChecksum
-        ? `Dígito verificador SAT válido (${parsedDateLabel}) · Listo para facturación CFDI 4.0.`
-        : `Estructura SAT válida (${parsedDateLabel}) · Listo para expediente y CFDI 4.0.`;
+      statusLabel = isEn
+        ? isValidChecksum
+          ? 'SAT Verified ✓'
+          : 'Valid SAT structure'
+        : isValidChecksum
+          ? 'Verificado SAT ✓'
+          : 'Estructura SAT válida';
+      helperMessage = isEn
+        ? isValidChecksum
+          ? `Valid SAT check digit (${parsedDateLabel}) · Ready for CFDI 4.0 invoicing.`
+          : `Valid SAT structure (${parsedDateLabel}) · Ready for file vault & CFDI 4.0.`
+        : isValidChecksum
+          ? `Dígito verificador SAT válido (${parsedDateLabel}) · Listo para facturación CFDI 4.0.`
+          : `Estructura SAT válida (${parsedDateLabel}) · Listo para expediente y CFDI 4.0.`;
     }
   }
 
@@ -244,25 +296,25 @@ export function validateRfcRealtime(rawValue: string, taxType: TaxPersonType): R
     checks: [
       {
         id: 'length',
-        label: `Longitud (${expectedLength})`,
+        label: isEn ? `Length (${expectedLength})` : `Longitud (${expectedLength})`,
         detail: `${len}/${expectedLength}`,
         state: lengthState,
       },
       {
         id: 'prefix',
-        label: `Prefijo (${prefixLen} letras)`,
+        label: isEn ? `Prefix (${prefixLen} letters)` : `Prefijo (${prefixLen} letras)`,
         detail: prefixSlice || (taxType === 'moral' ? 'ABC' : 'ABCD'),
         state: prefixState,
       },
       {
         id: 'date',
-        label: 'Fecha (AAMMDD)',
-        detail: parsedDateLabel || (dateSlice || 'AAMMDD'),
+        label: isEn ? 'Date (YYMMDD)' : 'Fecha (AAMMDD)',
+        detail: parsedDateLabel || (dateSlice || (isEn ? 'YYMMDD' : 'AAMMDD')),
         state: dateState,
       },
       {
         id: 'homoclave',
-        label: isValidChecksum ? 'SAT Mód. 11 ✓' : 'Homoclave SAT',
+        label: isValidChecksum ? (isEn ? 'SAT Mod 11 ✓' : 'SAT Mód. 11 ✓') : isEn ? 'SAT Homoclave' : 'Homoclave SAT',
         detail: homoSlice || 'XXX',
         state: homoState,
       },

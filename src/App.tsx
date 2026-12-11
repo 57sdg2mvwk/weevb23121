@@ -14,6 +14,7 @@ import { BlogPage } from './components/pages/BlogPage';
 import { BookCallPage } from './components/pages/BookCallPage';
 import { CareersPage } from './components/pages/CareersPage';
 import { CaseStudiesPage } from './components/pages/CaseStudiesPage';
+import { ComparePage } from './components/pages/ComparePage';
 import { ContactPage } from './components/pages/ContactPage';
 import { LoginPage } from './components/pages/LoginPage';
 import { ServiceDocumentProcessingPage } from './components/pages/ServiceDocumentProcessingPage';
@@ -24,9 +25,10 @@ import { ToolsGlossaryPage } from './components/pages/ToolsGlossaryPage';
 import { ToolsHubPage } from './components/pages/ToolsHubPage';
 import { ToolsPdfCompressorPage } from './components/pages/ToolsPdfCompressorPage';
 import { UseCasesPage } from './components/pages/UseCasesPage';
+import { useLanguage } from './context/LanguageContext';
 import {
+  getRouteTitle,
   resolveRouteFromPath,
-  ROUTE_TITLES,
   ROUTE_TO_PATH,
   type RouteId,
 } from './data/assets';
@@ -73,7 +75,10 @@ export function App() {
   );
   const [scheme, setScheme] = useState<SchemeId>('home-1');
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [bookingTopic, setBookingTopic] = useState('Reunión operativa de 45 minutos');
+  const { lang, tr } = useLanguage();
+  const [bookingTopic, setBookingTopic] = useState(() =>
+    tr('Reunión operativa de 45 minutos', '45-minute technical call')
+  );
   const [activeDetail, setActiveDetail] = useState<ArticleOrDetail | null>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
 
@@ -107,8 +112,8 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    document.title = ROUTE_TITLES[route];
-  }, [route]);
+    document.title = getRouteTitle(route, lang);
+  }, [route, lang]);
 
   useEffect(() => {
     let rafId = 0;
@@ -188,15 +193,18 @@ export function App() {
     };
   }, [route]);
 
-  const openBooking = useCallback((topic?: string) => {
-    setBookingTopic(topic || 'Reunión operativa de 45 minutos');
-    setBookingOpen(true);
-  }, []);
+  const openBooking = useCallback(
+    (topic?: string) => {
+      setBookingTopic(topic || tr('Reunión operativa de 45 minutos', '45-minute technical call'));
+      setBookingOpen(true);
+    },
+    [tr]
+  );
 
   return (
     <div style={SCHEME_VARS[scheme] as React.CSSProperties}>
       <a className="skip-link" href="#main">
-        Saltar al contenido
+        {tr('Saltar al contenido', 'Skip to main content')}
       </a>
 
       {!isAuthRoute && (
@@ -303,6 +311,8 @@ export function App() {
         {route === 'book-call' && <BookCallPage onNavigate={navigate} />}
 
         {route === 'careers' && <CareersPage onNavigate={navigate} onOpenDetail={setActiveDetail} />}
+
+        {route === 'compare' && <ComparePage onNavigate={navigate} />}
       </main>
 
       {!isAuthRoute && <SiteFooter onNavigate={navigate} onOpenDetail={setActiveDetail} />}

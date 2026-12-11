@@ -15,7 +15,8 @@ export type RouteId =
   | 'login'
   | 'signup'
   | 'book-call'
-  | 'careers';
+  | 'careers'
+  | 'compare';
 
 export const ROUTE_TO_PATH: Record<RouteId, string> = {
   'home-1': '/home-1',
@@ -35,6 +36,7 @@ export const ROUTE_TO_PATH: Record<RouteId, string> = {
   signup: '/signup',
   'book-call': '/book-call',
   careers: '/careers',
+  compare: '/compare',
 };
 
 export const ROUTE_TITLES: Record<RouteId, string> = {
@@ -44,7 +46,7 @@ export const ROUTE_TITLES: Record<RouteId, string> = {
   'case-studies': 'Casos de Éxito — Resultados Operativos y Cero Excel | WiseShips',
   contact: 'Contacto — Habla con Especialistas de WiseShips',
   'service-document-processing': 'Gestión Documental Aduanal e Inspecciones en S3 | WiseShips',
-  'service-parcel-shipping': 'Guías FedEx, Estafeta y DHL y Recolección de Paquetes | WiseShips',
+  'service-parcel-shipping': 'Paquetería FedEx, Estafeta, DHL y Carga Pesada LTL / FTL | WiseShips',
   blog: 'Blog y Guías — Digitalización Freight Forwarder e Inspecciones | WiseShips',
   'blog-ai-agents-vs-chatbots': 'CRM Especializado vs Excel y TMS Heredados | WiseShips',
   tools: 'Tools Logísticas para Freight Forwarders | WiseShips',
@@ -55,7 +57,33 @@ export const ROUTE_TITLES: Record<RouteId, string> = {
   signup: 'Probar Plataforma — Activa tu CRM WiseShips Forwarder',
   'book-call': 'Agendar Reunión — Sesión Operativa de 45 Minutos (Lun–Vie CDMX) | WiseShips',
   careers: 'Empleo y Carreras — Únete al Equipo WiseShips (jobs@wiseships.com)',
+  compare: 'WiseShips CRM vs. Zoho, Kommo, Pipedrive y GoHighLevel | Comparativa Forwarder',
 };
+
+export const ROUTE_TITLES_EN: Record<RouteId, string> = {
+  'home-1': 'WiseShips — Multimodal Logistics CRM & Operating Platform for Freight Forwarders',
+  about: 'About Us — WiseShips | Vertical Logistics Platform for Freight Forwarders',
+  'use-cases': 'Use Cases — Freight Forwarders, Inspections & 3PL | WiseShips',
+  'case-studies': 'Case Studies — Operational Execution Without Spreadsheets | WiseShips',
+  contact: 'Contact — Talk With WiseShips Engineering & Operations',
+  'service-document-processing': 'Customs Docs, Inspections & AWS S3 Vault | WiseShips',
+  'service-parcel-shipping': 'Express Parcel (FedEx, Estafeta, DHL) & Heavy LTL / FTL Freight | WiseShips',
+  blog: 'Blog & Playbooks — Digital Freight Forwarding & Compliance | WiseShips',
+  'blog-ai-agents-vs-chatbots': 'Vertical Forwarder CRM vs. Spreadsheets & Legacy TMS | WiseShips',
+  tools: 'Free Logistics Tools for Freight Forwarders | WiseShips Tools',
+  'tools-glossary': 'Freight Forwarding & Customs Glossary | WiseShips Tools',
+  'tools-cbm-calculator': '3D CBM & ISO Container Load Calculator | WiseShips Tools',
+  'tools-pdf-compressor': 'VUCEM 300 DPI PDF Compressor for Customs Files | WiseShips Tools',
+  login: 'Sign In — WiseShips Client Workspace',
+  signup: 'Get Started — Activate Your WiseShips Forwarder CRM',
+  'book-call': 'Book a Demo — 45-Minute Operational Session (Mon–Fri CDMX) | WiseShips',
+  careers: 'Careers — Join WiseShips Engineering & Product (jobs@wiseships.com)',
+  compare: 'WiseShips CRM vs. Zoho, Kommo, Pipedrive & GoHighLevel | Enterprise Comparison',
+};
+
+export function getRouteTitle(route: RouteId, lang: 'es' | 'en'): string {
+  return lang === 'en' ? ROUTE_TITLES_EN[route] : ROUTE_TITLES[route];
+}
 
 export function resolveRouteFromPath(pathname: string): RouteId {
   const clean = pathname.replace(/\/+$/, '') || '/';
@@ -92,6 +120,9 @@ export function resolveRouteFromPath(pathname: string): RouteId {
       return 'book-call';
     case '/careers':
       return 'careers';
+    case '/compare':
+    case '/comparativa':
+      return 'compare';
     case '/':
     case '/home-1':
     default:
@@ -114,6 +145,9 @@ export const IMAGES = {
   customsWarehouse: '/src/assets/images/logistics_customs_warehouse_1796631562917.jpg',
   intermodalHub: '/src/assets/images/logistics_intermodal_hub_1796631562600.jpg',
   dispatchDesk: '/src/assets/images/logistics_dispatch_desk_1796631563678.jpg',
+  trailerFtlFleet: '/src/assets/images/trailer_ftl_clean_1796924536972.jpg',
+  ltlPalletsWarehouse: '/src/assets/images/ltl_pallets_warehouse_1796924517092.jpg',
+  parcelExpressDispatch: '/src/assets/images/parcel_express_dispatch_1796924517496.jpg',
 
   // Alias semánticos para componentes y páginas internas
   heroTeam: '/src/assets/images/logistics_control_tower_1796631562407.jpg',

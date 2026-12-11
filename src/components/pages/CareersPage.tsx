@@ -18,6 +18,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import { JOBS_EMAIL, type RouteId } from '../../data/assets';
 import type { ArticleOrDetail } from '../Modals';
 import {
@@ -32,12 +33,13 @@ interface CareersPageProps {
   onOpenDetail: (detail: ArticleOrDetail) => void;
 }
 
-type RoleDepartment = 'all' | 'Ingeniería' | 'Producto' | 'Operaciones';
+type RoleDepartmentKey = 'all' | 'engineering' | 'product' | 'operations';
 
 interface RoleOpening {
   id: string;
   num: string;
-  department: Exclude<RoleDepartment, 'all'>;
+  departmentKey: Exclude<RoleDepartmentKey, 'all'>;
+  departmentLabel: string;
   title: string;
   modality: string;
   type: string;
@@ -48,349 +50,600 @@ interface RoleOpening {
   profile: string[];
 }
 
-const HERO_TRACKS = [
-  {
-    icon: Code2,
-    title: 'Ingeniería & Conectores API',
-    desc: 'React, TypeScript, Node.js, AWS S3, CFDI 4.0 y paqueterías',
-    meta: '3 vacantes',
-    highlight: true,
-  },
-  {
-    icon: Layers,
-    title: 'Producto & Diseño UI/UX',
-    desc: 'Tableros operativos, cotizador multimodal y portales B2B',
-    meta: '1 vacante',
-    highlight: false,
-  },
-  {
-    icon: Ship,
-    title: 'Implementación Freight & Éxito',
-    desc: 'Onboarding para forwarders, aduanas e inspecciones en puerto',
-    meta: '2 vacantes',
-    highlight: false,
-  },
-];
-
-const CULTURE_VALUES = [
-  {
-    num: '01',
-    icon: Rocket,
-    icoClass: 'ico--c1',
-    title: 'Impacto en operación real',
-    desc: 'Cada módulo que lanzamos reemplaza hojas de Excel, pizarrones y captura repetida en forwarders reales.',
-  },
-  {
-    num: '02',
-    icon: Code2,
-    icoClass: 'ico--c2',
-    title: 'Propiedad técnica total',
-    desc: 'Diseñamos, construimos y desplegamos en casa sin intermediarios ni juntas interminables.',
-  },
-  {
-    num: '03',
-    icon: Ship,
-    icoClass: 'ico--c3',
-    title: 'Criterio logístico profundo',
-    desc: 'Entendemos el día a día de un BL, un pedimento, un previo en puerto, una guía ZPL o un CFDI 4.0.',
-  },
-  {
-    num: '04',
-    icon: Layers,
-    icoClass: 'ico--c4',
-    title: 'Iteración semanal continua',
-    desc: 'Escuchamos a usuarios en mesa de tráfico y publicamos mejoras útiles todas las semanas.',
-  },
-  {
-    num: '05',
-    icon: Globe,
-    icoClass: 'ico--c5',
-    title: 'Flexibilidad con enfoque',
-    desc: 'Operación remota en LATAM con coordinación cercana en horario CDMX y espacios colaborativos.',
-  },
-  {
-    num: '06',
-    icon: Mail,
-    icoClass: 'ico--c6',
-    title: 'Contacto humano directo',
-    desc: `Sin bots ni filtros automáticos: cada perfil enviado a ${JOBS_EMAIL} lo revisa directo el equipo.`,
-  },
-];
-
-const TEAM_TRACKS = [
-  {
-    num: '01',
-    kicker: 'Ingeniería · Full-Stack & APIs',
-    title: 'Arquitectura CRM, Carriers y Cumplimiento SAT',
-    desc: 'Construyes los servicios centrales que operan cotizaciones multimodales, expedientes S3, timbrado CFDI 4.0 y generación de guías FedEx, Estafeta y DHL.',
-    icon: Code2,
-    icoClass: 'ico--c1',
-    dark: false,
-    points: [
-      'TypeScript estricto en frontend React y servicios Node.js',
-      'Integración directa con APIs de paqueterías y FacturAPI',
-      'Control documental cifrado en AWS S3 y validación ISO 6346',
-    ],
-  },
-  {
-    num: '02',
-    kicker: 'Producto · Diseño de Sistemas B2B',
-    title: 'Flujos Limpios para Operaciones Complejas',
-    desc: 'Traducimos procesos densos de tráfico marítimo, aéreo, terrestre y bodega en pantallas claras que reducen clics y errores humanos desde el día uno.',
-    icon: Layers,
-    icoClass: 'ico--c2',
-    dark: false,
-    points: [
-      'Sistema visual coherente con contraste alto y foco operativo',
-      'Calculadoras CBM, cubaje 3D y aprobación de tarifas en línea',
-      'Iteración continua junto a mesas de tráfico e importadores',
-    ],
-  },
-  {
-    num: '03',
-    kicker: 'Operaciones · Freight & Éxito',
-    title: 'Acompañamiento Directo a Forwarders e Inspectores',
-    desc: 'Guías la transición de agencias de carga que migran de hojas de cálculo hacia una operación digital ordenada y auditable en pocas semanas.',
-    icon: Ship,
-    icoClass: 'ico--c3',
-    dark: true,
-    points: [
-      'Levantamiento de tarifarios, rutas y reglas comerciales reales',
-      'Capacitación práctica por áreas: Comercial, Tráfico y Finanzas',
-      'Soporte humano ágil sin guiones rígidos ni tickets eternos',
-    ],
-  },
-];
-
-const CAREERS_HIGHLIGHTS = [
-  {
-    num: '01',
-    icon: Globe,
-    icoClass: 'ico--c1',
-    label: 'Remoto LATAM / CDMX',
-    title: 'Modalidad flexible alineada a zona horaria centro con espacios para trabajar sin interrupciones.',
-  },
-  {
-    num: '02',
-    icon: Cpu,
-    icoClass: 'ico--c2',
-    label: 'Tecnología Moderna',
-    title: 'TypeScript, React, Node.js, AWS S3, Playwright e integraciones reales con paqueterías y SAT.',
-  },
-  {
-    num: '03',
-    icon: Users,
-    icoClass: 'ico--c4',
-    label: 'Trato Sin Capas',
-    title: 'Comunicación directa con ingeniería y dirección de producto para tomar decisiones ágiles.',
-  },
-  {
-    num: '04',
-    icon: Compass,
-    icoClass: 'ico--c3',
-    label: 'Desarrollo Real',
-    title: 'Crecimiento basado en criterio técnico, ownership de módulos y mejora continua del producto.',
-  },
-];
-
-const ROLE_OPENINGS: RoleOpening[] = [
-  {
-    id: 'fullstack-ts',
-    num: '01',
-    department: 'Ingeniería',
-    title: 'Desarrollador(a) Full-Stack TypeScript (React + Node.js)',
-    modality: 'Remoto LATAM / Híbrido CDMX',
-    type: 'Tiempo completo',
-    focus: 'Módulos CRM & Tarifarios',
-    summary:
-      'Construye nuevos módulos del CRM multimodal: tarifarios, tableros de embarques, integración de carriers y flujos en tiempo real.',
-    stack: ['TypeScript', 'React', 'Node.js', 'PostgreSQL', 'REST / Webhooks'],
-    responsibilities: [
-      'Diseñar e implementar interfaces operativas de alta legibilidad para mesas de tráfico y almacén',
-      'Construir servicios backend confiables para sincronización de estatus, cotizaciones y expedientes',
-      'Colaborar semanalmente en despliegues incrementales junto a producto y operaciones',
-    ],
-    profile: [
-      'Experiencia sólida construyendo aplicaciones web en producción con TypeScript y React',
-      'Criterio limpio en arquitectura de datos, validaciones y rendimiento de UI',
-      'Interés genuino en software B2B, logística internacional o automatización operativa',
-    ],
-  },
-  {
-    id: 'integrations-api',
-    num: '02',
-    department: 'Ingeniería',
-    title: 'Ingeniero(a) de Integraciones Logísticas y Fiscales (Carriers & SAT)',
-    modality: 'Remoto LATAM / CDMX',
-    type: 'Tiempo completo',
-    focus: 'Carriers, CFDI 4.0 & S3',
-    summary:
-      'Conecta WiseShips con APIs de paqueterías (FedEx, Estafeta, DHL), timbrado FacturAPI CFDI 4.0, Carta Porte y bóveda AWS S3.',
-    stack: ['Node.js', 'TypeScript', 'AWS S3', 'CFDI 4.0 / XML', 'APIs Carriers'],
-    responsibilities: [
-      'Mantener y expandir conectores hacia paqueterías nacionales e internacionales (guías ZPL/PDF y recolecciones)',
-      'Asegurar trazabilidad documental y cumplimiento técnico en CFDI 4.0 y Complemento Carta Porte',
-      'Monitorear reintentos, colas de trabajo y resiliencia ante respuestas de APIs externas',
-    ],
-    profile: [
-      'Experiencia integrando APIs de terceros, webhooks, generación PDF/ZPL o facturación electrónica MX',
-      'Enfoque meticuloso en manejo de errores, seguridad de credenciales e idempotencia',
-      'Comunicación clara para documentar flujos técnicos junto a producto y soporte',
-    ],
-  },
-  {
-    id: 'qa-automation',
-    num: '03',
-    department: 'Ingeniería',
-    title: 'QA Engineer & Automatización de Flujos Operativos',
-    modality: 'Remoto LATAM',
-    type: 'Tiempo completo',
-    focus: 'Playwright & Regresión B2B',
-    summary:
-      'Garantiza la confiabilidad semanal de cotizadores, cálculos CBM/volumétricos, timbrado fiscal y portales de clientes.',
-    stack: ['Playwright', 'TypeScript', 'Pruebas E2E', 'Validación API'],
-    responsibilities: [
-      'Diseñar suites automatizadas para flujos críticos de embarques, guías y facturación',
-      'Detectar casos borde de cálculo en divisas, pesos volumétricos y validaciones fiscales',
-      'Trabajar en conjunto con ingeniería antes de cada liberación semanal a producción',
-    ],
-    profile: [
-      'Experiencia comprobable en QA funcional y automatización web',
-      'Atención precisa al detalle visual, responsivo y de lógica de negocio',
-      'Capacidad para documentar hallazgos reproducibles con contexto técnico claro',
-    ],
-  },
-  {
-    id: 'product-designer',
-    num: '04',
-    department: 'Producto',
-    title: 'Product Designer UI/UX (Sistemas Operativos B2B)',
-    modality: 'Remoto / Híbrido CDMX',
-    type: 'Tiempo completo',
-    focus: 'Design System & Tableros',
-    summary:
-      'Transforma procesos complejos de tráfico aduanal, inspecciones y rastreo en pantallas limpias y rápidas de usar.',
-    stack: ['Figma', 'Design Systems', 'UX B2B', 'Prototipado'],
-    responsibilities: [
-      'Diseñar flujos de cotización, tableros operativos y herramientas visuales para forwarders',
-      'Mantener la coherencia tipográfica, jerarquía y accesibilidad del sistema visual WiseShips',
-      'Validar propuestas directamente con usuarios reales de tráfico, comercial y almacén',
-    ],
-    profile: [
-      'Portafolio enfocado en plataformas web complejas, dashboards o herramientas operativas',
-      'Criterio estético limpio, funcional y orientado a reducir pasos manuales',
-      'Colaboración fluida con desarrollo frontend desde Figma hasta producción',
-    ],
-  },
-  {
-    id: 'logistics-impl',
-    num: '05',
-    department: 'Operaciones',
-    title: 'Especialista de Implementación Freight Forwarder & Onboarding',
-    modality: 'CDMX / Híbrido',
-    type: 'Tiempo completo',
-    focus: 'Onboarding & Procesos Freight',
-    summary:
-      'Acompaña a nuevas agencias de carga e inspecciones a migrar sus hojas de Excel hacia WiseShips CRM en pocas semanas.',
-    stack: ['Freight Forwarding', 'Aduanas MX', 'Onboarding', 'CRM'],
-    responsibilities: [
-      'Mapear los flujos de cotización, embarques e inspecciones de clientes nuevos',
-      'Capacitar a mesas de tráfico, bodegas y equipos comerciales en sesiones prácticas',
-      'Traducir necesidades reales del gremio en mejoras concretas para el equipo de producto',
-    ],
-    profile: [
-      'Experiencia previa en freight forwarder, agencia aduanal o empresa de inspecciones',
-      'Dominio del flujo operativo marítimo, aéreo, terrestre e Incoterms',
-      'Excelente trato al cliente, orden documental y capacidad didáctica',
-    ],
-  },
-  {
-    id: 'technical-support',
-    num: '06',
-    department: 'Operaciones',
-    title: 'Soporte Técnico Operativo y Éxito del Cliente',
-    modality: 'CDMX / Remoto',
-    type: 'Tiempo completo',
-    focus: 'Atención B2B & Seguimiento',
-    summary:
-      'Atiende dudas operativas por portal y WhatsApp corporativo con respuestas rápidas, humanas y sin guiones rígidos.',
-    stack: ['Atención B2B', 'Logística', 'Resolución de Casos', 'CFDI / Guías'],
-    responsibilities: [
-      'Resolver dudas diarias de usuarios sobre guías de paquetería, expedientes S3 y seguimiento',
-      'Escalar incidentes reproducidos con contexto completo hacia ingeniería',
-      'Mantener actualizada la base de guías prácticas y documentación operativa',
-    ],
-    profile: [
-      'Experiencia en soporte B2B o atención operativa en empresas de logística',
-      'Comunicación clara por escrito, empatía y seguimiento puntual hasta el cierre',
-      'Curiosidad técnica para entender plataformas web y flujos fiscales',
-    ],
-  },
-];
-
-const HIRING_STEPS = [
-  {
-    num: '01',
-    icon: Mail,
-    title: 'Envía tu perfil',
-    desc: `Manda tu CV, portafolio o GitHub a ${JOBS_EMAIL} indicando en el asunto el área o vacante de interés.`,
-  },
-  {
-    num: '02',
-    icon: MessageSquare,
-    title: 'Charla inicial',
-    desc: 'Conversación breve (25 min) sobre tu recorrido, intereses y el contexto real de los módulos en WiseShips.',
-  },
-  {
-    num: '03',
-    icon: Code2,
-    title: 'Caso práctico',
-    desc: 'Revisión técnica o caso operativo realista alineado directamente al área donde colaborarías.',
-  },
-  {
-    num: '04',
-    icon: Rocket,
-    title: 'Bienvenida al equipo',
-    desc: 'Integración directa con ingeniería, producto u operaciones desde la primera semana.',
-  },
-];
-
-const CAREERS_FAQS = [
-  {
-    num: '01',
-    q: '¿Cómo puedo postular a una vacante o enviar mi perfil?',
-    a: `Envía tu CV, portafolio o enlace a GitHub/LinkedIn directamente a ${JOBS_EMAIL} indicando en el asunto el área o puesto de tu interés. No utilizamos formularios largos ni filtros automáticos impersonales.`,
-  },
-  {
-    num: '02',
-    q: '¿Trabajan de forma presencial, híbrida o remota?',
-    a: 'La mayoría de nuestros roles de ingeniería y producto operan en esquema remoto en LATAM o híbrido en Ciudad de México, coordinándonos bajo horario centro (CDMX) para mantener comunicación ágil.',
-  },
-  {
-    num: '03',
-    q: '¿Necesito experiencia previa en Freight Forwarding para postular en ingeniería o diseño?',
-    a: 'No es obligatorio para roles técnicos o de diseño; nuestro equipo de operaciones e implementación te ayuda a entender rápido cómo funciona el comercio exterior, mientras tú aportas criterio sólido en software o UX.',
-  },
-  {
-    num: '04',
-    q: '¿Qué pasa si mi perfil no encaja exacto en las vacantes listadas?',
-    a: `Escríbenos de todos modos a ${JOBS_EMAIL} contándonos qué construyes mejor y en qué área logística o técnica te gustaría aportar. Siempre estamos abiertos a conocer talento con iniciativa real.`,
-  },
-];
-
 export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
-  const [departmentFilter, setDepartmentFilter] = useState<RoleDepartment>('all');
-  const [selectedRoleId, setSelectedRoleId] = useState<string>(ROLE_OPENINGS[0].id);
+  const { tr } = useLanguage();
+  const [departmentFilter, setDepartmentFilter] = useState<RoleDepartmentKey>('all');
   const [copiedEmail, setCopiedEmail] = useState(false);
   const dossierRef = useRef<HTMLElement | null>(null);
 
+  const heroTracks = [
+    {
+      icon: Code2,
+      title: tr('Ingeniería & Conectores API', 'Engineering & Carrier APIs'),
+      desc: tr(
+        'React, TypeScript, Node.js, AWS S3, CFDI 4.0 y paqueterías',
+        'React, TypeScript, Node.js, AWS S3, CFDI 4.0 & parcel carriers'
+      ),
+      meta: tr('3 vacantes', '3 open roles'),
+      highlight: true,
+    },
+    {
+      icon: Layers,
+      title: tr('Producto & Diseño UI/UX', 'Product & UI/UX Design'),
+      desc: tr(
+        'Tableros operativos, cotizador multimodal y portales B2B',
+        'Dispatch boards, multimodal rate engine & B2B shipper portals'
+      ),
+      meta: tr('1 vacante', '1 open role'),
+      highlight: false,
+    },
+    {
+      icon: Ship,
+      title: tr('Implementación Freight & Éxito', 'Freight Rollout & Customer Success'),
+      desc: tr(
+        'Onboarding para forwarders, aduanas e inspecciones en puerto',
+        'Onboarding for freight forwarders, customs & port inspections'
+      ),
+      meta: tr('2 vacantes', '2 open roles'),
+      highlight: false,
+    },
+  ];
+
+  const cultureValues = [
+    {
+      num: '01',
+      icon: Rocket,
+      icoClass: 'ico--c1',
+      title: tr('Impacto en operación real', 'Real-world operational impact'),
+      desc: tr(
+        'Cada módulo que lanzamos reemplaza hojas de Excel, pizarrones y captura repetida en forwarders reales.',
+        'Every feature we ship replaces spreadsheets, whiteboards, and duplicate data entry at live freight forwarders.'
+      ),
+    },
+    {
+      num: '02',
+      icon: Code2,
+      icoClass: 'ico--c2',
+      title: tr('Propiedad técnica total', 'End-to-end technical ownership'),
+      desc: tr(
+        'Diseñamos, construimos y desplegamos en casa sin intermediarios ni juntas interminables.',
+        'We design, architect, and deploy completely in-house without agencies or endless status meetings.'
+      ),
+    },
+    {
+      num: '03',
+      icon: Ship,
+      icoClass: 'ico--c3',
+      title: tr('Criterio logístico profundo', 'Deep logistics domain craft'),
+      desc: tr(
+        'Entendemos el día a día de un BL, un pedimento, un previo en puerto, una guía ZPL o un CFDI 4.0.',
+        'We care deeply about the daily reality of a BL, customs entry, yard inspection, ZPL label, and Carta Porte.'
+      ),
+    },
+    {
+      num: '04',
+      icon: Layers,
+      icoClass: 'ico--c4',
+      title: tr('Iteración semanal continua', 'Continuous weekly shipping'),
+      desc: tr(
+        'Escuchamos a usuarios en mesa de tráfico y publicamos mejoras útiles todas las semanas.',
+        'We talk directly with dispatch teams and ship tangible improvements to production every week.'
+      ),
+    },
+    {
+      num: '05',
+      icon: Globe,
+      icoClass: 'ico--c5',
+      title: tr('Flexibilidad con enfoque', 'Focused remote flexibility'),
+      desc: tr(
+        'Operación remota en LATAM con coordinación cercana en horario CDMX y espacios colaborativos.',
+        'Remote-first across LATAM with collaborative sync aligned to Mexico City (CDMX) core hours.'
+      ),
+    },
+    {
+      num: '06',
+      icon: Mail,
+      icoClass: 'ico--c6',
+      title: tr('Contacto humano directo', 'Direct human review'),
+      desc: tr(
+        `Sin bots ni filtros automáticos: cada perfil enviado a ${JOBS_EMAIL} lo revisa directo el equipo.`,
+        `No automated resume black holes: every profile sent to ${JOBS_EMAIL} is read directly by our team.`
+      ),
+    },
+  ];
+
+  const teamTracks = [
+    {
+      num: '01',
+      kicker: tr('Ingeniería · Full-Stack & APIs', 'Engineering · Full-Stack & APIs'),
+      title: tr('Arquitectura CRM, Carriers y Cumplimiento SAT', 'CRM Core, Carrier Bridges & Fiscal Compliance'),
+      desc: tr(
+        'Construyes los servicios centrales que operan cotizaciones multimodales, expedientes S3, timbrado CFDI 4.0 y generación de guías FedEx, Estafeta y DHL.',
+        'Build the core services powering multimodal quoting, AWS S3 vaults, CFDI 4.0 stamping, and automated FedEx, Estafeta, and DHL waybills.'
+      ),
+      icon: Code2,
+      icoClass: 'ico--c1',
+      dark: false,
+      points: [
+        tr(
+          'TypeScript estricto en frontend React y servicios Node.js',
+          'Strict TypeScript across our React frontend and Node.js services'
+        ),
+        tr(
+          'Integración directa con APIs de paqueterías y FacturAPI',
+          'Direct carrier API connectors and FacturAPI fiscal workflows'
+        ),
+        tr(
+          'Control documental cifrado en AWS S3 y validación ISO 6346',
+          'Encrypted AWS S3 file vaults and ISO 6346 container checks'
+        ),
+      ],
+    },
+    {
+      num: '02',
+      kicker: tr('Producto · Diseño de Sistemas B2B', 'Product · B2B Systems Design'),
+      title: tr('Flujos Limpios para Operaciones Complejas', 'High-Clarity Workflows for Dense Operations'),
+      desc: tr(
+        'Traducimos procesos densos de tráfico marítimo, aéreo, terrestre y bodega en pantallas claras que reducen clics y errores humanos desde el día uno.',
+        'Turn intricate ocean, air, ground, and warehouse handoffs into clear interfaces that cut clicks and errors from day one.'
+      ),
+      icon: Layers,
+      icoClass: 'ico--c2',
+      dark: false,
+      points: [
+        tr(
+          'Sistema visual coherente con contraste alto y foco operativo',
+          'Consistent high-contrast visual system tuned for daily dispatch use'
+        ),
+        tr(
+          'Calculadoras CBM, cubaje 3D y aprobación de tarifas en línea',
+          '3D CBM calculators and shareable online quote approval experiences'
+        ),
+        tr(
+          'Iteración continua junto a mesas de tráfico e importadores',
+          'Continuous usability testing alongside dispatch coordinators and shippers'
+        ),
+      ],
+    },
+    {
+      num: '03',
+      kicker: tr('Operaciones · Freight & Éxito', 'Operations · Freight & Customer Success'),
+      title: tr('Acompañamiento Directo a Forwarders e Inspectores', 'Hands-On Rollout for Forwarders & Inspectors'),
+      desc: tr(
+        'Guías la transición de agencias de carga que migran de hojas de cálculo hacia una operación digital ordenada y auditable en pocas semanas.',
+        'Guide freight forwarders and inspection teams migrating off Excel workbooks into structured, auditable CRM workflows.'
+      ),
+      icon: Ship,
+      icoClass: 'ico--c3',
+      dark: true,
+      points: [
+        tr(
+          'Levantamiento de tarifarios, rutas y reglas comerciales reales',
+          'Hands-on onboarding of real rate tables, lanes, and quote rules'
+        ),
+        tr(
+          'Capacitación práctica por áreas: Comercial, Tráfico y Finanzas',
+          'Practical role-based training across Sales, Dispatch, and Finance'
+        ),
+        tr(
+          'Soporte humano ágil sin guiones rígidos ni tickets eternos',
+          'Responsive human support without rigid scripts or slow ticket queues'
+        ),
+      ],
+    },
+  ];
+
+  const careersHighlights = [
+    {
+      num: '01',
+      icon: Globe,
+      icoClass: 'ico--c1',
+      label: tr('Remoto LATAM / CDMX', 'Remote LATAM / CDMX'),
+      title: tr(
+        'Modalidad flexible alineada a zona horaria centro con espacios para trabajar sin interrupciones.',
+        'Flexible setup aligned to Mexico City central hours with dedicated deep-work blocks.'
+      ),
+    },
+    {
+      num: '02',
+      icon: Cpu,
+      icoClass: 'ico--c2',
+      label: tr('Tecnología Moderna', 'Modern Stack'),
+      title: tr(
+        'TypeScript, React, Node.js, AWS S3, Playwright e integraciones reales con paqueterías y SAT.',
+        'TypeScript, React, Node.js, AWS S3, Playwright, and production carrier/fiscal integrations.'
+      ),
+    },
+    {
+      num: '03',
+      icon: Users,
+      icoClass: 'ico--c4',
+      label: tr('Trato Sin Capas', 'Flat Team Communication'),
+      title: tr(
+        'Comunicación directa con ingeniería y dirección de producto para tomar decisiones ágiles.',
+        'Direct collaboration with engineering and product leadership for fast, clean decisions.'
+      ),
+    },
+    {
+      num: '04',
+      icon: Compass,
+      icoClass: 'ico--c3',
+      label: tr('Desarrollo Real', 'Meaningful Ownership'),
+      title: tr(
+        'Crecimiento basado en criterio técnico, ownership de módulos y mejora continua del producto.',
+        'Growth earned through technical judgment, full module ownership, and continuous shipping.'
+      ),
+    },
+  ];
+
+  const roleOpenings: RoleOpening[] = [
+    {
+      id: 'fullstack-ts',
+      num: '01',
+      departmentKey: 'engineering',
+      departmentLabel: tr('Ingeniería', 'Engineering'),
+      title: tr(
+        'Desarrollador(a) Full-Stack TypeScript (React + Node.js)',
+        'Full-Stack TypeScript Engineer (React + Node.js)'
+      ),
+      modality: tr('Remoto LATAM / Híbrido CDMX', 'Remote LATAM / Hybrid CDMX'),
+      type: tr('Tiempo completo', 'Full-time'),
+      focus: tr('Módulos CRM & Tarifarios', 'CRM Modules & Rate Engine'),
+      summary: tr(
+        'Construye nuevos módulos del CRM multimodal: tarifarios, tableros de embarques, integración de carriers y flujos en tiempo real.',
+        'Build core multimodal CRM workflows: tariff engines, dispatch boards, carrier integrations, and live tracking modules.'
+      ),
+      stack: ['TypeScript', 'React', 'Node.js', 'PostgreSQL', 'REST / Webhooks'],
+      responsibilities: [
+        tr(
+          'Diseñar e implementar interfaces operativas de alta legibilidad para mesas de tráfico y almacén',
+          'Build fast, legible operational UIs tailored for busy dispatch and warehouse teams'
+        ),
+        tr(
+          'Construir servicios backend confiables para sincronización de estatus, cotizaciones y expedientes',
+          'Architect reliable backend services for milestone sync, quoting, and shipment files'
+        ),
+        tr(
+          'Colaborar semanalmente en despliegues incrementales junto a producto y operaciones',
+          'Ship incremental production releases weekly alongside product and freight ops'
+        ),
+      ],
+      profile: [
+        tr(
+          'Experiencia sólida construyendo aplicaciones web en producción con TypeScript y React',
+          'Proven track record building production web apps with TypeScript and React'
+        ),
+        tr(
+          'Criterio limpio en arquitectura de datos, validaciones y rendimiento de UI',
+          'Strong fundamentals in data modeling, validation, and responsive frontend speed'
+        ),
+        tr(
+          'Interés genuino en software B2B, logística internacional o automatización operativa',
+          'Genuine interest in B2B workflows, global logistics, and operational software'
+        ),
+      ],
+    },
+    {
+      id: 'integrations-api',
+      num: '02',
+      departmentKey: 'engineering',
+      departmentLabel: tr('Ingeniería', 'Engineering'),
+      title: tr(
+        'Ingeniero(a) de Integraciones Logísticas y Fiscales (Carriers & SAT)',
+        'Logistics & Fiscal Integrations Engineer (Carriers & CFDI)'
+      ),
+      modality: tr('Remoto LATAM / CDMX', 'Remote LATAM / CDMX'),
+      type: tr('Tiempo completo', 'Full-time'),
+      focus: 'Carriers, CFDI 4.0 & S3',
+      summary: tr(
+        'Conecta WiseShips con APIs de paqueterías (FedEx, Estafeta, DHL), timbrado FacturAPI CFDI 4.0, Carta Porte y bóveda AWS S3.',
+        'Connect WiseShips with parcel carrier APIs (FedEx, Estafeta, DHL), FacturAPI CFDI 4.0, Carta Porte, and AWS S3 storage.'
+      ),
+      stack: ['Node.js', 'TypeScript', 'AWS S3', 'CFDI 4.0 / XML', tr('APIs Carriers', 'Carrier APIs')],
+      responsibilities: [
+        tr(
+          'Mantener y expandir conectores hacia paqueterías nacionales e internacionales (guías ZPL/PDF y recolecciones)',
+          'Maintain and expand domestic and global carrier connectors (ZPL/PDF labels and pickups)'
+        ),
+        tr(
+          'Asegurar trazabilidad documental y cumplimiento técnico en CFDI 4.0 y Complemento Carta Porte',
+          'Ensure strict document traceability and schema compliance for CFDI 4.0 and Carta Porte'
+        ),
+        tr(
+          'Monitorear reintentos, colas de trabajo y resiliencia ante respuestas de APIs externas',
+          'Engineer idempotent retries, job queues, and resilient external API error handling'
+        ),
+      ],
+      profile: [
+        tr(
+          'Experiencia integrando APIs de terceros, webhooks, generación PDF/ZPL o facturación electrónica MX',
+          'Experience integrating third-party REST/XML APIs, webhooks, ZPL/PDF labels, or e-invoicing'
+        ),
+        tr(
+          'Enfoque meticuloso en manejo de errores, seguridad de credenciales e idempotencia',
+          'Meticulous approach to error handling, secret hygiene, and idempotency'
+        ),
+        tr(
+          'Comunicación clara para documentar flujos técnicos junto a producto y soporte',
+          'Clear written communication to document integration flows across product and support'
+        ),
+      ],
+    },
+    {
+      id: 'qa-automation',
+      num: '03',
+      departmentKey: 'engineering',
+      departmentLabel: tr('Ingeniería', 'Engineering'),
+      title: tr(
+        'QA Engineer & Automatización de Flujos Operativos',
+        'QA & Workflow Automation Engineer'
+      ),
+      modality: 'Remoto LATAM / Remote LATAM',
+      type: tr('Tiempo completo', 'Full-time'),
+      focus: tr('Playwright & Regresión B2B', 'Playwright & B2B Regression'),
+      summary: tr(
+        'Garantiza la confiabilidad semanal de cotizadores, cálculos CBM/volumétricos, timbrado fiscal y portales de clientes.',
+        'Safeguard weekly reliability across rate engines, 3D CBM calculators, fiscal stamping, and public client portals.'
+      ),
+      stack: ['Playwright', 'TypeScript', tr('Pruebas E2E', 'E2E Testing'), tr('Validación API', 'API Validation')],
+      responsibilities: [
+        tr(
+          'Diseñar suites automatizadas para flujos críticos de embarques, guías y facturación',
+          'Build automated E2E suites covering critical shipment, label, and billing flows'
+        ),
+        tr(
+          'Detectar casos borde de cálculo en divisas, pesos volumétricos y validaciones fiscales',
+          'Catch edge cases in currency conversion, volumetric weight math, and tax validation'
+        ),
+        tr(
+          'Trabajar en conjunto con ingeniería antes de cada liberación semanal a producción',
+          'Partner directly with engineering prior to every weekly production release'
+        ),
+      ],
+      profile: [
+        tr('Experiencia comprobable en QA funcional y automatización web', 'Hands-on experience in functional QA and web test automation'),
+        tr(
+          'Atención precisa al detalle visual, responsivo y de lógica de negocio',
+          'Sharp eye for responsive UI polish, edge states, and business-rule accuracy'
+        ),
+        tr(
+          'Capacidad para documentar hallazgos reproducibles con contexto técnico claro',
+          'Ability to write clean, reproducible bug reports with technical context'
+        ),
+      ],
+    },
+    {
+      id: 'product-designer',
+      num: '04',
+      departmentKey: 'product',
+      departmentLabel: tr('Producto', 'Product'),
+      title: tr(
+        'Product Designer UI/UX (Sistemas Operativos B2B)',
+        'Product Designer UI/UX (B2B Operational Systems)'
+      ),
+      modality: tr('Remoto / Híbrido CDMX', 'Remote / Hybrid CDMX'),
+      type: tr('Tiempo completo', 'Full-time'),
+      focus: tr('Design System & Tableros', 'Design System & Control Boards'),
+      summary: tr(
+        'Transforma procesos complejos de tráfico aduanal, inspecciones y rastreo en pantallas limpias y rápidas de usar.',
+        'Turn intricate customs dispatch, cargo survey, and tracking workflows into clean, high-speed interfaces.'
+      ),
+      stack: ['Figma', 'Design Systems', 'UX B2B', tr('Prototipado', 'Prototyping')],
+      responsibilities: [
+        tr(
+          'Diseñar flujos de cotización, tableros operativos y herramientas visuales para forwarders',
+          'Design quoting workflows, dispatch boards, and logistics tools for forwarder teams'
+        ),
+        tr(
+          'Mantener la coherencia tipográfica, jerarquía y accesibilidad del sistema visual WiseShips',
+          'Evolve typographic hierarchy, high-contrast components, and accessibility across WiseShips'
+        ),
+        tr(
+          'Validar propuestas directamente con usuarios reales de tráfico, comercial y almacén',
+          'Validate prototypes directly with dispatch coordinators, sales reps, and warehouse staff'
+        ),
+      ],
+      profile: [
+        tr(
+          'Portafolio enfocado en plataformas web complejas, dashboards o herramientas operativas',
+          'Portfolio showcasing complex B2B web apps, multi-role dashboards, or operational tools'
+        ),
+        tr(
+          'Criterio estético limpio, funcional y orientado a reducir pasos manuales',
+          'Clean visual taste grounded in speed, clarity, and fewer manual clicks'
+        ),
+        tr(
+          'Colaboración fluida con desarrollo frontend desde Figma hasta producción',
+          'Smooth handoff and pairing with frontend engineers from Figma through production'
+        ),
+      ],
+    },
+    {
+      id: 'logistics-impl',
+      num: '05',
+      departmentKey: 'operations',
+      departmentLabel: tr('Operaciones', 'Operations'),
+      title: tr(
+        'Especialista de Implementación Freight Forwarder & Onboarding',
+        'Freight Forwarder Implementation & Onboarding Specialist'
+      ),
+      modality: tr('CDMX / Híbrido', 'CDMX / Hybrid'),
+      type: tr('Tiempo completo', 'Full-time'),
+      focus: tr('Onboarding & Procesos Freight', 'Onboarding & Freight Workflows'),
+      summary: tr(
+        'Acompaña a nuevas agencias de carga e inspecciones a migrar sus hojas de Excel hacia WiseShips CRM en pocas semanas.',
+        'Guide newly onboarded freight agencies and inspection firms migrating off spreadsheets onto WiseShips CRM.'
+      ),
+      stack: ['Freight Forwarding', tr('Aduanas MX', 'Customs Ops'), 'Onboarding', 'CRM'],
+      responsibilities: [
+        tr(
+          'Mapear los flujos de cotización, embarques e inspecciones de clientes nuevos',
+          'Map quoting, shipment execution, and cargo survey workflows for new accounts'
+        ),
+        tr(
+          'Capacitar a mesas de tráfico, bodegas y equipos comerciales en sesiones prácticas',
+          'Lead practical role-based training sessions for sales, dispatch, and finance'
+        ),
+        tr(
+          'Traducir necesidades reales del gremio en mejoras concretas para el equipo de producto',
+          'Translate day-to-day customer feedback into clear product improvement specs'
+        ),
+      ],
+      profile: [
+        tr(
+          'Experiencia previa en freight forwarder, agencia aduanal o empresa de inspecciones',
+          'Prior experience at a freight forwarder, customs brokerage, or inspection firm'
+        ),
+        tr(
+          'Dominio del flujo operativo marítimo, aéreo, terrestre e Incoterms',
+          'Solid command of ocean, air, ground operations, and Incoterms 2020'
+        ),
+        tr(
+          'Excelente trato al cliente, orden documental y capacidad didáctica',
+          'Clear client communication, structured documentation habits, and teaching skills'
+        ),
+      ],
+    },
+    {
+      id: 'technical-support',
+      num: '06',
+      departmentKey: 'operations',
+      departmentLabel: tr('Operaciones', 'Operations'),
+      title: tr(
+        'Soporte Técnico Operativo y Éxito del Cliente',
+        'Technical Operations Support & Customer Success'
+      ),
+      modality: tr('CDMX / Remoto', 'CDMX / Remote'),
+      type: tr('Tiempo completo', 'Full-time'),
+      focus: tr('Atención B2B & Seguimiento', 'B2B Support & Escalation'),
+      summary: tr(
+        'Atiende dudas operativas por portal y WhatsApp corporativo con respuestas rápidas, humanas y sin guiones rígidos.',
+        'Help freight customers via portal and business WhatsApp with clear, knowledgeable responses and zero robotic scripts.'
+      ),
+      stack: [tr('Atención B2B', 'B2B Support'), tr('Logística', 'Freight Ops'), tr('Resolución de Casos', 'Case Triage'), tr('CFDI / Guías', 'Billing / Labels')],
+      responsibilities: [
+        tr(
+          'Resolver dudas diarias de usuarios sobre guías de paquetería, expedientes S3 y seguimiento',
+          'Resolve daily questions around parcel labels, AWS S3 vaults, and live tracking'
+        ),
+        tr(
+          'Escalar incidentes reproducidos con contexto completo hacia ingeniería',
+          'Escalate reproduced edge cases with complete technical context to engineering'
+        ),
+        tr(
+          'Mantener actualizada la base de guías prácticas y documentación operativa',
+          'Keep practical help guides and operational onboarding docs crisp and current'
+        ),
+      ],
+      profile: [
+        tr(
+          'Experiencia en soporte B2B o atención operativa en empresas de logística',
+          'Experience in B2B software support or customer desk roles inside logistics'
+        ),
+        tr(
+          'Comunicación clara por escrito, empatía y seguimiento puntual hasta el cierre',
+          'Sharp written communication, empathy, and reliable follow-through to resolution'
+        ),
+        tr(
+          'Curiosidad técnica para entender plataformas web y flujos fiscales',
+          'Technical curiosity to troubleshoot SaaS workflows, APIs, and billing rules'
+        ),
+      ],
+    },
+  ];
+
+  const [selectedRoleId, setSelectedRoleId] = useState<string>(roleOpenings[0].id);
+
   const visibleRoles =
     departmentFilter === 'all'
-      ? ROLE_OPENINGS
-      : ROLE_OPENINGS.filter((role) => role.department === departmentFilter);
+      ? roleOpenings
+      : roleOpenings.filter((role) => role.departmentKey === departmentFilter);
 
   const activeRole =
-    visibleRoles.find((role) => role.id === selectedRoleId) ?? visibleRoles[0] ?? ROLE_OPENINGS[0];
+    visibleRoles.find((role) => role.id === selectedRoleId) ?? visibleRoles[0] ?? roleOpenings[0];
+
+  const hiringSteps = [
+    {
+      num: '01',
+      icon: Mail,
+      title: tr('Envía tu perfil', 'Send your profile'),
+      desc: tr(
+        `Manda tu CV, portafolio o GitHub a ${JOBS_EMAIL} indicando en el asunto el área o vacante de interés.`,
+        `Email your resume, portfolio, or GitHub to ${JOBS_EMAIL} mentioning the team or role in the subject line.`
+      ),
+    },
+    {
+      num: '02',
+      icon: MessageSquare,
+      title: tr('Charla inicial', 'Intro conversation'),
+      desc: tr(
+        'Conversación breve (25 min) sobre tu recorrido, intereses y el contexto real de los módulos en WiseShips.',
+        'Focused 25-minute conversation covering your background, interests, and the live modules we are building.'
+      ),
+    },
+    {
+      num: '03',
+      icon: Code2,
+      title: tr('Caso práctico', 'Practical walkthrough'),
+      desc: tr(
+        'Revisión técnica o caso operativo realista alineado directamente al área donde colaborarías.',
+        'Realistic technical review or logistics scenario directly aligned to the role you would own.'
+      ),
+    },
+    {
+      num: '04',
+      icon: Rocket,
+      title: tr('Bienvenida al equipo', 'Join the team'),
+      desc: tr(
+        'Integración directa con ingeniería, producto u operaciones desde la primera semana.',
+        'Direct onboarding into engineering, product, or freight operations from day one.'
+      ),
+    },
+  ];
+
+  const careersFaqs = [
+    {
+      num: '01',
+      q: tr('¿Cómo puedo postular a una vacante o enviar mi perfil?', 'How do I apply for an open role?'),
+      a: tr(
+        `Envía tu CV, portafolio o enlace a GitHub/LinkedIn directamente a ${JOBS_EMAIL} indicando en el asunto el área o puesto de tu interés. No utilizamos formularios largos ni filtros automáticos impersonales.`,
+        `Send your resume, portfolio, or GitHub/LinkedIn link directly to ${JOBS_EMAIL} with the role name in the subject line. We skip multi-page application forms and automated screening bots.`
+      ),
+    },
+    {
+      num: '02',
+      q: tr(
+        '¿Trabajan de forma presencial, híbrida o remota?',
+        'Is WiseShips remote, hybrid, or on-site?'
+      ),
+      a: tr(
+        'La mayoría de nuestros roles de ingeniería y producto operan en esquema remoto en LATAM o híbrido en Ciudad de México, coordinándonos bajo horario centro (CDMX) para mantener comunicación ágil.',
+        'Most engineering and product roles operate remote across LATAM or hybrid in Mexico City, aligning around CDMX business hours for crisp collaboration.'
+      ),
+    },
+    {
+      num: '03',
+      q: tr(
+        '¿Necesito experiencia previa en Freight Forwarding para postular en ingeniería o diseño?',
+        'Do I need prior freight forwarding background for engineering or design roles?'
+      ),
+      a: tr(
+        'No es obligatorio para roles técnicos o de diseño; nuestro equipo de operaciones e implementación te ayuda a entender rápido cómo funciona el comercio exterior, mientras tú aportas criterio sólido en software o UX.',
+        'Not required for technical or UX roles. Our freight operations specialists quickly get you up to speed on global shipping workflows while you bring strong software or design craft.'
+      ),
+    },
+    {
+      num: '04',
+      q: tr(
+        '¿Qué pasa si mi perfil no encaja exacto en las vacantes listadas?',
+        'What if my background does not match an exact open listing?'
+      ),
+      a: tr(
+        `Escríbenos de todos modos a ${JOBS_EMAIL} contándonos qué construyes mejor y en qué área logística o técnica te gustaría aportar. Siempre estamos abiertos a conocer talento con iniciativa real.`,
+        `Write to ${JOBS_EMAIL} anyway sharing what you build best and how you could elevate our logistics platform. We are always eager to meet high-agency builders.`
+      ),
+    },
+  ];
 
   const handleSelectRole = (id: string) => {
     setSelectedRoleId(id);
@@ -401,10 +654,10 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
     }
   };
 
-  const handleSelectDepartment = (dept: RoleDepartment) => {
+  const handleSelectDepartment = (dept: RoleDepartmentKey) => {
     setDepartmentFilter(dept);
     const nextList =
-      dept === 'all' ? ROLE_OPENINGS : ROLE_OPENINGS.filter((role) => role.department === dept);
+      dept === 'all' ? roleOpenings : roleOpenings.filter((role) => role.departmentKey === dept);
     if (nextList.length > 0 && !nextList.some((r) => r.id === selectedRoleId)) {
       setSelectedRoleId(nextList[0].id);
     }
@@ -418,48 +671,51 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
 
   const buildMailtoHref = (roleTitle?: string) => {
     const subject = roleTitle
-      ? `Postulación WiseShips · ${roleTitle}`
-      : 'Postulación Espontánea · WiseShips Careers';
+      ? tr(`Postulación WiseShips · ${roleTitle}`, `WiseShips Application · ${roleTitle}`)
+      : tr('Postulación Espontánea · WiseShips Careers', 'General Application · WiseShips Careers');
     return `mailto:${JOBS_EMAIL}?subject=${encodeURIComponent(subject)}`;
   };
 
   return (
     <>
       <PageBanner
-        word="TALENTO"
+        word={tr('TALENTO', 'CAREERS')}
         crumbs={[
-          { label: 'Inicio', route: 'home-1' },
-          { label: 'Nosotros', route: 'about' },
-          { label: 'Empleo' },
+          { label: tr('Inicio', 'Home'), route: 'home-1' },
+          { label: tr('Nosotros', 'About'), route: 'about' },
+          { label: tr('Empleo', 'Careers') },
         ]}
-        titleLead="Construye el software del"
+        titleLead={tr('Construye el software del', 'Build the core software for')}
         titleScribble="Freight Forwarder"
-        lead="Buscamos personas curiosas en ingeniería, producto y operaciones logísticas para seguir reemplazando el Excel en agencias de carga e inspecciones de toda la región."
+        lead={tr(
+          'Buscamos personas curiosas en ingeniería, producto y operaciones logísticas para seguir reemplazando el Excel en agencias de carga e inspecciones de toda la región.',
+          'We are looking for builders across engineering, product design, and freight operations to help forwarders and inspection firms replace spreadsheets across the Americas.'
+        )}
         primaryButton={{
-          label: 'Explorar Vacantes Abiertas',
+          label: tr('Explorar Vacantes Abiertas', 'Explore Open Roles'),
           anchorId: 'open-roles',
           icon: <ArrowRight size={18} aria-hidden="true" />,
         }}
         secondaryButton={{
-          label: `Postular a ${JOBS_EMAIL}`,
+          label: tr(`Postular a ${JOBS_EMAIL}`, `Apply to ${JOBS_EMAIL}`),
           onClick: () => {
             window.location.href = buildMailtoHref();
           },
           icon: <Mail size={18} aria-hidden="true" />,
         }}
-        trustHighlight="100% propio"
-        trustText={`equipo directo · recepción en ${JOBS_EMAIL}`}
+        trustHighlight={tr('100% propio', '100% In-House')}
+        trustText={tr(`equipo directo · recepción en ${JOBS_EMAIL}`, `direct hiring · apply via ${JOBS_EMAIL}`)}
         onNavigate={onNavigate}
         visual={
           <div className="pbv pbv--careers reveal d-2" aria-hidden="true">
             <div className="careers-hero-card">
               <div className="careers-hero-card__head">
-                <b>Áreas de Contratación Activa</b>
+                <b>{tr('Áreas de Contratación Activa', 'Active Hiring Teams')}</b>
                 <span>{JOBS_EMAIL}</span>
               </div>
 
               <ul className="careers-hero-card__list">
-                {HERO_TRACKS.map((track) => {
+                {heroTracks.map((track) => {
                   const Icon = track.icon;
                   return (
                     <li
@@ -480,8 +736,8 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
               </ul>
 
               <div className="careers-hero-card__foot">
-                <span>Esquema Remoto LATAM / CDMX</span>
-                <strong>Proceso directo sin bots</strong>
+                <span>{tr('Esquema Remoto LATAM / CDMX', 'Remote LATAM / Hybrid CDMX')}</span>
+                <strong>{tr('Proceso directo sin bots', 'Human review, zero bots')}</strong>
               </div>
             </div>
 
@@ -490,9 +746,9 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
                 <path d="M4 30 C 20 34, 40 26, 52 8" />
                 <path d="M42 10 L52 7 L54 18" />
               </svg>
-              sin burocracia,
+              {tr('sin burocracia,', 'zero red tape,')}
               <br />
-              impacto real
+              {tr('impacto real', 'real impact')}
             </span>
           </div>
         }
@@ -505,20 +761,23 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
             <div className="reveal">
               <span className="eyebrow">
                 <Sparkles size={14} aria-hidden="true" />
-                Cómo Trabajamos
+                {tr('Cómo Trabajamos', 'How We Work')}
               </span>
               <h2>
-                Software útil construido por un equipo <span className="serif">enfocado y directo</span>
+                {tr('Software útil construido por un equipo ', 'Practical software built by a ')}
+                <span className="serif">{tr('enfocado y directo', 'focused, direct team')}</span>
               </h2>
             </div>
             <p className="reveal d-1">
-              Sin capas corporativas ni burocracia: cada integrante conoce el impacto real de su trabajo en embarques,
-              aduanas e inspecciones diarias.
+              {tr(
+                'Sin capas corporativas ni burocracia: cada integrante conoce el impacto real de su trabajo en embarques, aduanas e inspecciones diarias.',
+                'Zero corporate bloat: every teammate sees the direct impact of their work on live ocean, air, customs, and inspection workflows.'
+              )}
             </p>
           </div>
 
           <div className="values">
-            {CULTURE_VALUES.map((val, idx) => {
+            {cultureValues.map((val, idx) => {
               const Icon = val.icon;
               const delay = idx % 3 === 1 ? ' d-1' : idx % 3 === 2 ? ' d-2' : '';
               return (
@@ -545,20 +804,23 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
             <div className="reveal">
               <span className="eyebrow">
                 <ShieldCheck size={14} aria-hidden="true" />
-                Equipos Dedicados
+                {tr('Equipos Dedicados', 'Dedicated Disciplines')}
               </span>
               <h2>
-                Qué construirás dentro de <span className="serif">WiseShips</span>
+                {tr('Qué construirás dentro de ', 'What you will build at ')}
+                <span className="serif">WiseShips</span>
               </h2>
             </div>
             <p className="reveal d-1">
-              Cada especialidad colabora directamente sobre módulos vivos en producción utilizados por mesas de tráfico,
-              almacenes e importadores.
+              {tr(
+                'Cada especialidad colabora directamente sobre módulos vivos en producción utilizados por mesas de tráfico, almacenes e importadores.',
+                'Every discipline works directly on production modules running dispatch desks, warehouses, and importer portals.'
+              )}
             </p>
           </div>
 
           <div className="careers-tracks">
-            {TEAM_TRACKS.map((track, idx) => {
+            {teamTracks.map((track, idx) => {
               const Icon = track.icon;
               const delay = idx === 1 ? ' d-1' : idx === 2 ? ' d-2' : '';
               return (
@@ -600,15 +862,18 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
             <div className="reveal">
               <span className="eyebrow">
                 <Briefcase size={14} aria-hidden="true" />
-                Posiciones Abiertas
+                {tr('Posiciones Abiertas', 'Open Roles')}
               </span>
               <h2>
-                Explora cada vacante y <span className="serif">postula directo</span>
+                {tr('Explora cada vacante y ', 'Explore open roles & ')}
+                <span className="serif">{tr('postula directo', 'apply directly')}</span>
               </h2>
             </div>
             <p className="reveal d-1">
-              Selecciona cualquier posición para consultar su alcance, perfil y responsabilidades. Todas las postulaciones
-              se reciben directamente en{' '}
+              {tr(
+                'Selecciona cualquier posición para consultar su alcance, perfil y responsabilidades. Todas las postulaciones se reciben directamente en ',
+                'Select any opening to review scope, stack, and responsibilities. All applications go straight to '
+              )}
               <a href={buildMailtoHref()} style={{ fontWeight: 700, color: 'var(--heading)', textDecoration: 'underline' }}>
                 {JOBS_EMAIL}
               </a>
@@ -618,24 +883,24 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
 
           {/* Barra superior de áreas y correo directo */}
           <div className="careers-toolbar">
-            <div className="careers-tabs" role="group" aria-label="Filtrar vacantes por área">
+            <div className="careers-tabs" role="group" aria-label={tr('Filtrar vacantes por área', 'Filter roles by team')}>
               {(
                 [
-                  { id: 'all', label: 'Todas', count: ROLE_OPENINGS.length },
+                  { id: 'all', label: tr('Todas', 'All'), count: roleOpenings.length },
                   {
-                    id: 'Ingeniería',
-                    label: 'Ingeniería',
-                    count: ROLE_OPENINGS.filter((r) => r.department === 'Ingeniería').length,
+                    id: 'engineering',
+                    label: tr('Ingeniería', 'Engineering'),
+                    count: roleOpenings.filter((r) => r.departmentKey === 'engineering').length,
                   },
                   {
-                    id: 'Producto',
-                    label: 'Producto',
-                    count: ROLE_OPENINGS.filter((r) => r.department === 'Producto').length,
+                    id: 'product',
+                    label: tr('Producto', 'Product'),
+                    count: roleOpenings.filter((r) => r.departmentKey === 'product').length,
                   },
                   {
-                    id: 'Operaciones',
-                    label: 'Operaciones',
-                    count: ROLE_OPENINGS.filter((r) => r.department === 'Operaciones').length,
+                    id: 'operations',
+                    label: tr('Operaciones', 'Operations'),
+                    count: roleOpenings.filter((r) => r.departmentKey === 'operations').length,
                   },
                 ] as const
               ).map((tab) => {
@@ -659,12 +924,12 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
               {copiedEmail ? (
                 <>
                   <CheckCircle2 size={15} style={{ color: 'var(--success)' }} aria-hidden="true" />
-                  Copiado: {JOBS_EMAIL}
+                  {tr('Copiado', 'Copied')}: {JOBS_EMAIL}
                 </>
               ) : (
                 <>
                   <Copy size={15} aria-hidden="true" />
-                  Copiar {JOBS_EMAIL}
+                  {tr('Copiar', 'Copy')} {JOBS_EMAIL}
                 </>
               )}
             </button>
@@ -672,7 +937,7 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
 
           {/* Explorador Split: Lista izquierda + Dossier dedicado derecha */}
           <div className="careers-board">
-            <div className="careers-list" role="listbox" aria-label="Vacantes disponibles">
+            <div className="careers-list" role="listbox" aria-label={tr('Vacantes disponibles', 'Open positions')}>
               {visibleRoles.map((role) => {
                 const isSelected = activeRole.id === role.id;
                 return (
@@ -687,7 +952,7 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
                     <div className="careers-role-row__meta">
                       <span>{role.num}</span>
                       <span className="careers-role-row__sep" aria-hidden="true">·</span>
-                      <span>{role.department}</span>
+                      <span>{role.departmentLabel}</span>
                       <span className="careers-role-row__sep" aria-hidden="true">·</span>
                       <span>{role.modality}</span>
                     </div>
@@ -707,9 +972,11 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
             {/* Panel de Dossier Dedicado de la Vacante */}
             <aside ref={dossierRef} className="careers-dossier" aria-live="polite">
               <div className="careers-dossier__meta">
-                <span>Vacante {activeRole.num}</span>
+                <span>
+                  {tr('Vacante', 'Role')} {activeRole.num}
+                </span>
                 <span aria-hidden="true">·</span>
-                <span>{activeRole.department}</span>
+                <span>{activeRole.departmentLabel}</span>
                 <span aria-hidden="true">·</span>
                 <span>{activeRole.focus}</span>
               </div>
@@ -719,21 +986,21 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
 
               <div className="careers-dossier__meta-bar">
                 <div>
-                  <small>Modalidad</small>
+                  <small>{tr('Modalidad', 'Work mode')}</small>
                   <b>{activeRole.modality}</b>
                 </div>
                 <div>
-                  <small>Dedicación</small>
+                  <small>{tr('Dedicación', 'Commitment')}</small>
                   <b>{activeRole.type}</b>
                 </div>
                 <div>
-                  <small>Recepción directa</small>
+                  <small>{tr('Recepción directa', 'Direct inbox')}</small>
                   <b>{JOBS_EMAIL}</b>
                 </div>
               </div>
 
               <div className="careers-dossier__block">
-                <h4>Qué construirás y responsabilidades</h4>
+                <h4>{tr('Qué construirás y responsabilidades', 'What you will build & own')}</h4>
                 <ul className="careers-dossier__list">
                   {activeRole.responsibilities.map((item) => (
                     <li key={item}>
@@ -745,7 +1012,7 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
               </div>
 
               <div className="careers-dossier__block">
-                <h4>Perfil que buscamos</h4>
+                <h4>{tr('Perfil que buscamos', 'What we look for')}</h4>
                 <ul className="careers-dossier__list">
                   {activeRole.profile.map((item) => (
                     <li key={item}>
@@ -757,18 +1024,20 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
               </div>
 
               <div className="careers-dossier__block">
-                <h4>Entorno y herramientas</h4>
+                <h4>{tr('Entorno y herramientas', 'Tools & environment')}</h4>
                 <p className="careers-dossier__stack">{activeRole.stack.join(' · ')}</p>
               </div>
 
               <div className="careers-dossier__notice">
-                Publicación informativa sin tabuladores ni montos públicos. Envíanos tu CV, portafolio o enlace a
-                GitHub/LinkedIn indicando este puesto para conversar directo con el equipo.
+                {tr(
+                  'Publicación informativa sin tabuladores ni montos públicos. Envíanos tu CV, portafolio o enlace a GitHub/LinkedIn indicando este puesto para conversar directo con el equipo.',
+                  'Informational role brief. Send your CV, portfolio, or GitHub/LinkedIn link referencing this opening to speak directly with our team.'
+                )}
               </div>
 
               <div className="careers-dossier__actions">
                 <a href={buildMailtoHref(activeRole.title)} className="btn-x btn-x--accent">
-                  Postular a esta vacante
+                  {tr('Postular a esta vacante', 'Apply for this role')}
                   <span className="btn-x__icon">
                     <ArrowUpRight size={18} aria-hidden="true" />
                   </span>
@@ -778,19 +1047,22 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
                   type="button"
                   onClick={() =>
                     onOpenDetail({
-                      tag: `${activeRole.department} · ${activeRole.modality}`,
+                      tag: `${activeRole.departmentLabel} · ${activeRole.modality}`,
                       title: activeRole.title,
-                      summary: `${activeRole.summary} Para postular, envía tu CV o portafolio directamente a ${JOBS_EMAIL}.`,
+                      summary: tr(
+                        `${activeRole.summary} Para postular, envía tu CV o portafolio directamente a ${JOBS_EMAIL}.`,
+                        `${activeRole.summary} To apply, send your CV or portfolio directly to ${JOBS_EMAIL}.`
+                      ),
                       bullets: [
-                        ...activeRole.responsibilities.map((r) => `Alcance: ${r}`),
-                        ...activeRole.profile.map((p) => `Perfil buscado: ${p}`),
-                        `Herramientas principales: ${activeRole.stack.join(', ')}`,
+                        ...activeRole.responsibilities.map((r) => `${tr('Alcance', 'Scope')}: ${r}`),
+                        ...activeRole.profile.map((p) => `${tr('Perfil buscado', 'Profile')}: ${p}`),
+                        `${tr('Herramientas principales', 'Core stack')}: ${activeRole.stack.join(', ')}`,
                       ],
                     })
                   }
                   className="btn-x btn-x--ghost"
                 >
-                  Ampliar ficha
+                  {tr('Ampliar ficha', 'Expand role brief')}
                   <span className="btn-x__icon">
                     <ArrowRight size={16} aria-hidden="true" />
                   </span>
@@ -802,17 +1074,27 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
           {/* Bloque Candidatura Espontánea */}
           <div className="careers-spontaneous">
             <div className="careers-spontaneous__copy">
-              <span className="careers-spontaneous__kicker">Candidatura Espontánea</span>
-              <h3>¿Tu especialidad no aparece arriba pero quieres aportar en WiseShips?</h3>
+              <span className="careers-spontaneous__kicker">{tr('Candidatura Espontánea', 'Open Application')}</span>
+              <h3>
+                {tr(
+                  '¿Tu especialidad no aparece arriba pero quieres aportar en WiseShips?',
+                  'Don’t see your exact role above, but excited to build at WiseShips?'
+                )}
+              </h3>
               <p>
-                Siempre nos interesa conversar con personas talentosas en ingeniería, producto, QA, datos y operación
-                logística. Escríbenos directo con tu CV, GitHub o portafolio.
+                {tr(
+                  'Siempre nos interesa conversar con personas talentosas en ingeniería, producto, QA, datos y operación logística. Escríbenos directo con tu CV, GitHub o portafolio.',
+                  'We are always open to meeting thoughtful builders across engineering, product, QA, data, and freight operations. Write us with your resume or portfolio.'
+                )}
               </p>
             </div>
 
             <div className="careers-spontaneous__actions">
-              <a href={buildMailtoHref('Candidatura Espontánea')} className="btn-x btn-x--accent">
-                Escribir a {JOBS_EMAIL}
+              <a
+                href={buildMailtoHref(tr('Candidatura Espontánea', 'Open Application'))}
+                className="btn-x btn-x--accent"
+              >
+                {tr('Escribir a', 'Email')} {JOBS_EMAIL}
                 <span className="btn-x__icon">
                   <Mail size={18} aria-hidden="true" />
                 </span>
@@ -822,25 +1104,28 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
         </div>
       </section>
 
-      {/* ===== Entorno y Condiciones (Informativo, sin montos) ===== */}
+      {/* ===== Entorno y Condiciones ===== */}
       <section className="sec">
         <div className="wrap">
           <div className="sec-head">
             <div className="reveal">
-              <span className="eyebrow">Entorno WiseShips</span>
+              <span className="eyebrow">{tr('Entorno WiseShips', 'Life at WiseShips')}</span>
               <h2>
-                Condiciones pensadas para <span className="serif">construir con foco</span>
-                <HeadNote text="trabajo real" />
+                {tr('Condiciones pensadas para ', 'An environment built for ')}
+                <span className="serif">{tr('construir con foco', 'deep, focused work')}</span>
+                <HeadNote text={tr('trabajo real', 'real impact')} />
               </h2>
             </div>
             <p className="reveal d-1">
-              Priorizamos autonomía responsable, comunicación clara, herramientas modernas y aprendizaje constante dentro
-              de la industria logística.
+              {tr(
+                'Priorizamos autonomía responsable, comunicación clara, herramientas modernas y aprendizaje constante dentro de la industria logística.',
+                'We value high-trust autonomy, crisp written communication, modern tooling, and continuous domain mastery in global logistics.'
+              )}
             </p>
           </div>
 
           <div className="benefits">
-            {CAREERS_HIGHLIGHTS.map((item, idx) => {
+            {careersHighlights.map((item, idx) => {
               const Icon = item.icon;
               const delay = idx > 0 ? ` d-${idx}` : '';
               return (
@@ -863,18 +1148,22 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
         <div className="wrap">
           <div className="sec-head">
             <div className="reveal">
-              <span className="eyebrow">Proceso Claro y Directo</span>
+              <span className="eyebrow">{tr('Proceso Claro y Directo', 'Simple & Transparent')}</span>
               <h2>
-                Cómo es postular en <span className="serif">cuatro pasos</span>
+                {tr('Cómo es postular en ', 'How hiring works in ')}
+                <span className="serif">{tr('cuatro pasos', 'four steps')}</span>
               </h2>
             </div>
             <p className="reveal d-1">
-              Respetamos tu tiempo con un proceso transparente, breve y enfocado en tu experiencia real.
+              {tr(
+                'Respetamos tu tiempo con un proceso transparente, breve y enfocado en tu experiencia real.',
+                'We respect your schedule with a concise, transparent process centered on real-world craft.'
+              )}
             </p>
           </div>
 
           <ol className="careers-steps">
-            {HIRING_STEPS.map((step, idx) => {
+            {hiringSteps.map((step, idx) => {
               const Icon = step.icon;
               const delay = idx > 0 ? ` d-${idx}` : '';
               return (
@@ -899,18 +1188,22 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
         <div className="wrap">
           <div className="sec-head">
             <div className="reveal">
-              <span className="eyebrow">Dudas Frecuentes</span>
+              <span className="eyebrow">{tr('Dudas Frecuentes', 'Common Questions')}</span>
               <h2>
-                Preguntas sobre trabajar en <span className="serif">WiseShips</span>
+                {tr('Preguntas sobre trabajar en ', 'Questions about working at ')}
+                <span className="serif">WiseShips</span>
               </h2>
             </div>
             <p className="reveal d-1">
-              Respuestas claras sobre postulaciones, modalidad de trabajo y contacto directo con el equipo.
+              {tr(
+                'Respuestas claras sobre postulaciones, modalidad de trabajo y contacto directo con el equipo.',
+                'Straight answers on applying, remote/hybrid work modes, and direct team contact.'
+              )}
             </p>
           </div>
 
           <div className="faq faq--cards">
-            {CAREERS_FAQS.map((item, idx) => (
+            {careersFaqs.map((item, idx) => (
               <details className="faq__item" key={item.num} open={idx === 0}>
                 <summary>
                   <span className="faq__num">{item.num}</span>
@@ -924,31 +1217,54 @@ export function CareersPage({ onNavigate, onOpenDetail }: CareersPageProps) {
       </section>
 
       <Cta2Banner
-        word="EQUIPO"
-        kicker="Carreras en WiseShips"
-        heading="Construyamos juntos la nueva infraestructura logística"
-        description={`Envíanos tu perfil directamente a ${JOBS_EMAIL}. Leemos cada correo personalmente y respondemos con claridad.`}
-        primaryLabel={`Enviar correo a ${JOBS_EMAIL}`}
+        word={tr('EQUIPO', 'TEAM')}
+        kicker={tr('Carreras en WiseShips', 'Careers at WiseShips')}
+        heading={tr(
+          'Construyamos juntos la nueva infraestructura logística',
+          'Help build the next operating system for global freight'
+        )}
+        description={tr(
+          `Envíanos tu perfil directamente a ${JOBS_EMAIL}. Leemos cada correo personalmente y respondemos con claridad.`,
+          `Email your profile directly to ${JOBS_EMAIL}. We read every application personally and reply clearly.`
+        )}
+        primaryLabel={tr(`Enviar correo a ${JOBS_EMAIL}`, `Email ${JOBS_EMAIL}`)}
         onPrimaryClick={() => {
           window.location.href = buildMailtoHref();
         }}
         secondaryMode="booking"
-        secondaryLabel="Conocer Sobre WiseShips"
+        secondaryLabel={tr('Conocer Sobre WiseShips', 'Explore WiseShips')}
         onSecondaryClick={() => onNavigate('about')}
-        perks={['100% desarrollo propio', 'Esquema remoto / CDMX', `Contacto directo ${JOBS_EMAIL}`]}
+        perks={[
+          tr('100% desarrollo propio', '100% In-house software'),
+          tr('Esquema remoto / CDMX', 'Remote LATAM / CDMX'),
+          tr(`Contacto directo ${JOBS_EMAIL}`, `Direct contact ${JOBS_EMAIL}`),
+        ]}
         chat={{
           avatar: 'WS',
-          name: 'Talento · WiseShips',
+          name: tr('Talento · WiseShips', 'Careers · WiseShips'),
           status: JOBS_EMAIL,
-          msg1: '¡Hola! ¿En qué área te gustaría colaborar dentro de WiseShips?',
-          msgMe: 'Desarrollo TypeScript / producto o especialidad en operaciones Freight.',
-          msg2: `Excelente. Escríbenos directo a ${JOBS_EMAIL} con tu CV o portafolio y lo revisamos juntos.`,
+          msg1: tr(
+            '¡Hola! ¿En qué área te gustaría colaborar dentro de WiseShips?',
+            'Hi there! Which team at WiseShips interests you most?'
+          ),
+          msgMe: tr(
+            'Desarrollo TypeScript / producto o especialidad en operaciones Freight.',
+            'Full-Stack TypeScript / product or Freight Onboarding.'
+          ),
+          msg2: tr(
+            `Excelente. Escríbenos directo a ${JOBS_EMAIL} con tu CV o portafolio y lo revisamos juntos.`,
+            `Awesome. Send your resume or portfolio straight to ${JOBS_EMAIL} and we will connect soon.`
+          ),
         }}
-        badgeText="ÚNETE • JOBS@WISESHIPS.COM • "
+        badgeText={tr('ÚNETE • JOBS@WISESHIPS.COM • ', 'JOIN US • JOBS@WISESHIPS.COM • ')}
       />
 
       <BigMarqueeBanner
-        items={['Carreras WiseShips', JOBS_EMAIL, 'Ingeniería · Producto · Freight']}
+        items={[
+          tr('Carreras WiseShips', 'WiseShips Careers'),
+          JOBS_EMAIL,
+          tr('Ingeniería · Producto · Freight', 'Engineering · Product · Freight'),
+        ]}
         onClick={() => {
           window.location.href = buildMailtoHref();
         }}

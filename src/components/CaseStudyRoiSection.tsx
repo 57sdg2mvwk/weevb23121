@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { IMAGES, type RouteId } from '../data/assets';
+import { useLanguage } from '../context/LanguageContext';
 import type { ArticleOrDetail } from './Modals';
 
 interface CaseStudyRoiProps {
@@ -18,35 +19,56 @@ interface CaseStudyRoiProps {
   onNavigate: (route: RouteId, hash?: string) => void;
 }
 
-const VEKTOR_CASE_STUDY: ArticleOrDetail = {
-  tag: 'Caso de Éxito · Freight Forwarder',
-  title: 'Cómo Vektor Cargo dejó el Excel y ahorró 40 horas semanales',
-  meta: 'Hannah Lee · Directora de Operaciones, Vektor Cargo',
-  image: IMAGES.portTerminal,
-  summary:
-    'La mesa de tráfico de Vektor Cargo dedicaba más de 40 horas semanales capturando BLs en hojas de cálculo, cotizando rutas marítimas manualmente y timbrando Carta Porte por separado. WiseShips digitalizó su operación completa y desarrolló módulos a la medida con actualizaciones semanales.',
-  bullets: [
-    'El tiempo de respuesta en cotizaciones bajó de 9 horas a menos de 10 segundos',
-    'Los embarques activos mensuales crecieron de 120 a 194 (+62%) sin ampliar plantilla',
-    '40 horas semanales perdidas en hojas de Excel y conciliación manual eliminadas',
-  ],
-};
-
 type PresetKey = 'small' | 'inspection' | 'enterprise';
 
-const PRESETS: Record<PresetKey, { label: string; coordinators: number; weeklyExcelHours: number; monthlyOps: number }> = {
-  small: { label: 'Forwarder Boutique', coordinators: 6, weeklyExcelHours: 6, monthlyOps: 90 },
-  inspection: { label: 'Empresa de Inspecciones', coordinators: 15, weeklyExcelHours: 8, monthlyOps: 240 },
-  enterprise: { label: 'Operador Multimodal', coordinators: 45, weeklyExcelHours: 11, monthlyOps: 850 },
-};
+export function CaseStudyRoiSection({ onOpenDetail, onNavigate }: CaseStudyRoiProps) {
+  const { lang, tr } = useLanguage();
+  const numLocale = lang === 'en' ? 'en-US' : 'es-MX';
 
-export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }: CaseStudyRoiProps) {
+  const WORKFLOW_DETAIL: ArticleOrDetail = {
+    tag: tr('Arquitectura Operativa · Vertical Forwarder', 'Operational Architecture · Forwarder Vertical'),
+    title: tr(
+      'Por qué un CRM genérico (Zoho, Kommo, Pipedrive, GoHighLevel) no reemplaza a WiseShips',
+      'Why generic CRMs (Zoho, Kommo, Pipedrive, GoHighLevel) cannot replace WiseShips'
+    ),
+    meta: tr(
+      'Flujo unificado: Cotizador · Contenedores ISO 6346 · AWS S3 · FacturAPI 4.0',
+      'Unified flow: Freight Quoting · ISO 6346 Containers · AWS S3 · Automated Billing'
+    ),
+    image: IMAGES.portTerminal,
+    summary: tr(
+      'Los CRMs horizontales gestionan oportunidades comerciales y chats, pero obligan al forwarder a operar embarques en Excel, comprimir PDFs por fuera y timbrar Carta Porte en otro sistema. WiseShips unifica todo desde la cotización hasta la utilidad real por BL.',
+      'Horizontal CRMs handle sales pipelines and chats, yet force forwarders to run shipments in Excel, compress PDFs elsewhere, and bill in another portal. WiseShips unifies quoting through net profit per BL.'
+    ),
+    bullets: [
+      tr(
+        'Cotizaciones multimodales con tarifas compra/venta en USD/MXN/EUR convertibles a embarque con un clic',
+        'Multimodal quotes with USD/MXN/EUR buy-sell margins convertible to live shipments in 1 click'
+      ),
+      tr(
+        'Tablero central de Master/House BL, contenedores ISO 6346, previos aduanales e inspecciones en patio',
+        'Centralized Master/House BL board, ISO 6346 containers, customs exams, and field inspections'
+      ),
+      tr(
+        'Herramientas nativas incluidas: Calculadora CBM 3D, Compresor PDF VUCEM (< 3 MB / 300 DPI) y Carta Porte via FacturAPI',
+        'Built-in tools included: 3D CBM Calculator, <3 MB / 300 DPI PDF Compressor, and Carta Porte billing'
+      ),
+    ],
+  };
+
+  const PRESETS: Record<PresetKey, { label: string; coordinators: number; weeklyExcelHours: number; monthlyOps: number }> = {
+    small: { label: tr('Forwarder Boutique', 'Boutique Forwarder'), coordinators: 6, weeklyExcelHours: 6, monthlyOps: 90 },
+    inspection: { label: tr('Empresa de Inspecciones', 'Inspection Agency'), coordinators: 15, weeklyExcelHours: 8, monthlyOps: 240 },
+    enterprise: { label: tr('Operador Multimodal', 'Multimodal Operator'), coordinators: 45, weeklyExcelHours: 11, monthlyOps: 850 },
+  };
+
   const [activePreset, setActivePreset] = useState<PresetKey | null>('inspection');
   const [coordinators, setCoordinators] = useState(15);
   const [weeklyExcelHours, setWeeklyExcelHours] = useState(8);
   const [monthlyOps, setMonthlyOps] = useState(240);
+  const [reductionPct, setReductionPct] = useState<30 | 50 | 60>(50);
 
-  const automationReduction = 0.6;
+  const automationReduction = reductionPct / 100;
   const weeksPerYear = 52;
   const opsComplexityFactor = 1 + Math.min(0.25, (monthlyOps / 1500) * 0.25);
 
@@ -70,7 +92,7 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
 
   return (
     <>
-      {/* ===== Caso de Éxito Destacado ===== */}
+      {/* ===== Resumen Ligero en Home con Enlace a Página Comparativa Dedicada ===== */}
       <section className="sec" id="case-study">
         <div className="wrap">
           <div className="story reveal">
@@ -78,85 +100,100 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
               <div className="story__brand">
                 <span className="logo-mark logo-mark--b">
                   <Sun size={20} aria-hidden="true" />
-                  Vektor Cargo
+                  {tr('Comparativa SaaS', 'SaaS Benchmark')}
                 </span>
-                <span className="pill">Caso de Éxito · Forwarder e Inspecciones</span>
+                <span className="pill">WiseShips vs. Zoho, Kommo, Pipedrive &amp; HighLevel</span>
               </div>
               <h2>
-                Cómo Vektor Cargo ahorró{' '}
+                {tr('¿Ya usas un CRM genérico?', 'Already using a generic CRM?')}{' '}
                 <span className="serif scribble">
-                  40 horas
+                  {tr('No opera un Forwarder.', "It can't run freight ops.")}
                   <svg viewBox="0 0 220 26" preserveAspectRatio="none" aria-hidden="true">
                     <path
                       vectorEffect="non-scaling-stroke"
                       d="M4 18 Q 62 7, 118 14 T 216 10"
                     />
                   </svg>
-                </span>{' '}
-                cada semana
+                </span>
               </h2>
               <p>
-                El equipo de tráfico de Vektor Cargo perdía jornadas enteras llenando archivos de Excel y recapturando
-                Carta Porte a mano. Con WiseShips digitalizaron cotizaciones, seguimiento de contenedores e inspecciones.
+                {tr(
+                  'Zoho CRM, Kommo, Pipedrive o GoHighLevel funcionan bien para ventas y chats genéricos, pero no incluyen Master/House BL, control ISO 6346, VUCEM ni Carta Porte 4.0. Por eso en nuestra página comparativa dedicada contrastamos función por función qué resuelve cada herramienta.',
+                  'Zoho CRM, Kommo, Pipedrive, and GoHighLevel work well for generic pipelines or B2C chats, yet lack Master/House BL control, ISO 6346 tracking, VUCEM PDF workflows, or Carta Porte 4.0. Explore our dedicated side-by-side comparison.'
+                )}
               </p>
               <figure className="story__quote">
                 <blockquote>
-                  “Dejamos atrás el Excel y las llamadas de seguimiento. Cada semana recibimos mejoras directas de
-                  desarrolladores y controlamos todo desde un solo CRM.”
+                  {tr(
+                    '“Dejas de pagar un CRM comercial genérico más Excel aparte: todo nace ligado desde tu cotizador de tarifas hasta tu bóveda AWS S3 y timbrado SAT.”',
+                    '“Stop paying for a horizontal sales CRM plus Excel sheets: every shipment stays connected from carrier quoting through AWS S3 vaults and invoicing.”'
+                  )}
                 </blockquote>
                 <figcaption className="person">
                   <span className="person__av av-c" aria-hidden="true">
-                    HL
+                    WS
                   </span>
                   <span>
-                    <span className="person__name">Hannah Lee</span>
-                    <span className="person__role">Directora de Operaciones, Vektor Cargo</span>
+                    <span className="person__name">{tr('Arquitectura Vertical WiseShips', 'WiseShips Vertical Architecture')}</span>
+                    <span className="person__role">{tr('Comparativa técnica vs. CRMs horizontales', 'Technical comparison vs. horizontal CRMs')}</span>
                   </span>
                 </figcaption>
               </figure>
-              <button
-                type="button"
-                className="btn-x btn-x--accent"
-                onClick={() => onOpenDetail(VEKTOR_CASE_STUDY)}
-              >
-                Leer Caso Completo
-                <span className="btn-x__icon">
-                  <ArrowUpRight size={18} aria-hidden="true" />
-                </span>
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  className="btn-x btn-x--accent"
+                  onClick={() => onNavigate('compare')}
+                >
+                  {tr('Ver Comparativa Completa (/compare)', 'Open Full Comparison (/compare)')}
+                  <span className="btn-x__icon">
+                    <ArrowUpRight size={18} aria-hidden="true" />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="btn-x btn-x--ghost"
+                  onClick={() => onOpenDetail(WORKFLOW_DETAIL)}
+                >
+                  {tr('Resumen Rápido', 'Quick Summary')}
+                  <span className="btn-x__icon">
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </span>
+                </button>
+              </div>
             </div>
 
             <div className="story__media">
               <img
                 src={IMAGES.portTerminal}
-                alt="Terminal portuaria de contenedores con grúas operando buque de carga de Vektor Cargo"
+                alt={tr('Terminal portuaria de contenedores con grúas operando buque de carga', 'Container port terminal operating cargo vessel')}
                 referrerPolicy="no-referrer"
                 loading="lazy"
               />
               <div className="story__compare">
                 <div className="story__compare-head">
-                  <span>Métrica</span>
-                  <span>Con Excel</span>
+                  <span>{tr('Capacidad', 'Capability')}</span>
+                  <span>Zoho / Kommo / GHL</span>
                   <span />
-                  <span>Con WiseShips</span>
+                  <span>WiseShips CRM</span>
                 </div>
                 <div className="story__row">
-                  <span>Entrega de cotización</span>
-                  <s>9 hrs</s>
+                  <span>BL &amp; ISO 6346</span>
+                  <s>{tr('Excel / Notas', 'Excel / Notes')}</s>
                   <ArrowRight size={14} aria-hidden="true" />
-                  <b>10 seg</b>
+                  <b>{tr('Tablero nativo', 'Native workspace')}</b>
                 </div>
                 <div className="story__row">
-                  <span>Embarques / mes</span>
-                  <s>120</s>
+                  <span>{tr('Tracking al cliente', 'Client tracking')}</span>
+                  <s>{tr('WhatsApp manual', 'Manual messages')}</s>
                   <ArrowRight size={14} aria-hidden="true" />
-                  <b>194</b>
+                  <b>{tr('Mapa web en vivo', 'Live map link')}</b>
                 </div>
                 <div className="story__row">
-                  <span>Captura en Excel y BL</span>
-                  <s>40 hrs/sem</s>
+                  <span>{tr('VUCEM y Carta Porte', 'Customs & Billing')}</span>
+                  <s>{tr('Portales externos', 'Separate portals')}</s>
                   <ArrowRight size={14} aria-hidden="true" />
-                  <b>0 hrs</b>
+                  <b>S3 + FacturAPI 4.0</b>
                 </div>
               </div>
             </div>
@@ -168,20 +205,24 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
       <section className="sec pt-0" style={{ paddingTop: 0 }} id="roi">
         <div className="wrap">
           <div className="sec-head sec-head--center reveal">
-            <span className="eyebrow">El Precio Real de Postergar el Cambio</span>
+            <span className="eyebrow">{tr('El Precio Real de Postergar el Cambio', 'The Real Cost of Delaying Digitalization')}</span>
             <h2>
-              Calcula cuántas <span className="serif">horas y ventas pierdes</span> hoy en Excel
+              {tr('Calcula cuántas', 'Calculate how many')}{' '}
+              <span className="serif">{tr('horas y ventas pierdes', 'hours and bookings you lose')}</span>{' '}
+              {tr('hoy en Excel', 'every year in Excel')}
             </h2>
             <p>
-              Cada hora que tu equipo copia BLs y estatus en hojas de cálculo es un embarque que tu competencia cotiza
-              primero. Mira cuánto tiempo recuperas desde la primera semana.
+              {tr(
+                'Cada hora que tu equipo copia BLs y estatus en hojas de cálculo es un embarque que tu competencia cotiza primero. Mira cuánto tiempo recuperas desde la primera semana.',
+                'Every hour spent copy-pasting BLs and status updates in spreadsheets is a shipment a faster forwarder quotes first. Estimate recoverable operational hours below.'
+              )}
             </p>
           </div>
 
           <div className="roi3 reveal">
             <div className="roi3__inputs">
-              <div className="roi3__presets" role="group" aria-label="Perfiles rápidos">
-                <span>Elige un perfil</span>
+              <div className="roi3__presets" role="group" aria-label={tr('Perfiles rápidos', 'Quick profiles')}>
+                <span>{tr('Elige un perfil', 'Select profile')}</span>
                 {(Object.keys(PRESETS) as PresetKey[]).map((key) => (
                   <button
                     key={key}
@@ -198,11 +239,11 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
                 <div className="roi3__top">
                   <label htmlFor="roiCoordinators">
                     <Users size={16} aria-hidden="true" />
-                    Coordinadores de tráfico e inspecciones
+                    {tr('Coordinadores de tráfico e inspecciones', 'Traffic & inspection coordinators')}
                   </label>
                   <span className="roi3__value">
                     <output htmlFor="roiCoordinators">{coordinators}</output>
-                    <small>personas</small>
+                    <small>{tr('personas', 'people')}</small>
                   </span>
                 </div>
                 <input
@@ -232,11 +273,11 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
                 <div className="roi3__top">
                   <label htmlFor="roiHours">
                     <FileSpreadsheet size={16} aria-hidden="true" />
-                    Horas semanales por persona en Excel, correos y recaptura
+                    {tr('Horas semanales por persona en Excel, correos y recaptura', 'Weekly hours per person in Excel, emails, and re-entry')}
                   </label>
                   <span className="roi3__value">
                     <output htmlFor="roiHours">{weeklyExcelHours}</output>
-                    <small>hrs / semana</small>
+                    <small>{tr('hrs / semana', 'hrs / week')}</small>
                   </span>
                 </div>
                 <input
@@ -266,11 +307,11 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
                 <div className="roi3__top">
                   <label htmlFor="roiOps">
                     <Package size={16} aria-hidden="true" />
-                    Embarques o inspecciones operadas al mes
+                    {tr('Embarques o inspecciones operadas al mes', 'Shipments or inspections handled per month')}
                   </label>
                   <span className="roi3__value">
                     <output htmlFor="roiOps">{monthlyOps}</output>
-                    <small>operaciones / mes</small>
+                    <small>{tr('operaciones / mes', 'files / mo')}</small>
                   </span>
                 </div>
                 <input
@@ -296,17 +337,37 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
                 </div>
               </div>
 
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E5E0] bg-[#FAF9F6] px-3.5 py-2.5">
+                <span className="text-xs font-bold text-[#111111]">{tr('Escenario de automatización elegido:', 'Selected automation scenario:')}</span>
+                <div className="flex items-center gap-1.5" role="group" aria-label={tr('Porcentaje estimado de reducción manual', 'Estimated manual workload reduction')}>
+                  {([30, 50, 60] as const).map((pct) => (
+                    <button
+                      key={pct}
+                      type="button"
+                      onClick={() => setReductionPct(pct)}
+                      className={`rounded-full px-2.5 py-1 text-xs font-bold transition cursor-pointer border ${
+                        reductionPct === pct
+                          ? 'border-[#111111] bg-[#111111] text-[#D4FF3F]'
+                          : 'border-[#DCDCD4] bg-white text-[#5C5C56] hover:border-[#111111]'
+                      }`}
+                    >
+                      {pct}%
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <p className="roi3__note">
                 <Clock size={16} aria-hidden="true" />
-                Diagnóstico operativo basado en migración real de Excel a gestión digital centralizada.
+                {tr('Estimador ilustrativo calculado con las horas ingresadas y el escenario de digitalización seleccionado.', 'Illustrative estimate calculated from your inputs and selected workflow automation rate.')}
               </p>
             </div>
 
             <div className="roi3__result" aria-live="polite">
               <div className="roi3__head">
-                <span className="pill">Tiempo perdido al año usando Excel</span>
+                <span className="pill">{tr('Horas anuales estimadas en captura manual', 'Estimated annual hours on manual entry')}</span>
                 <span className="roi3__doodle" aria-hidden="true">
-                  recupera tu tiempo
+                  {tr('simulación directa', 'live model')}
                   <svg viewBox="0 0 60 40">
                     <path d="M4 6 C 22 6, 40 14, 50 32" />
                     <path d="M40 28 L50 33 L54 22" />
@@ -314,13 +375,13 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
                 </span>
               </div>
 
-              <span className="roi__money">{lostHoursYear.toLocaleString('es-MX')} hrs</span>
+              <span className="roi__money">{lostHoursYear.toLocaleString(numLocale)} hrs</span>
 
               <div className="roi3__bars">
                 <div className="roi3__bar">
                   <div className="roi3__bar-label">
-                    <span>Con hojas de Excel manuales</span>
-                    <b>{lostHoursYear.toLocaleString('es-MX')} hrs/año</b>
+                    <span>{tr('Carga manual estimada (Excel / correos)', 'Estimated manual load (Excel / email)')}</span>
+                    <b>{lostHoursYear.toLocaleString(numLocale)} {tr('hrs/año', 'hrs/yr')}</b>
                   </div>
                   <span className="roi3__track" aria-hidden="true">
                     <span className="roi3__fill" />
@@ -329,27 +390,27 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
 
                 <div className="roi3__bar roi3__bar--after">
                   <div className="roi3__bar-label">
-                    <span>Con gestión digital WiseShips</span>
-                    <b>{afterDigitalHours.toLocaleString('es-MX')} hrs/año</b>
+                    <span>{tr('Escenario digital seleccionado', 'Selected digital scenario')}</span>
+                    <b>{afterDigitalHours.toLocaleString(numLocale)} {tr('hrs/año', 'hrs/yr')}</b>
                   </div>
                   <span className="roi3__track" aria-hidden="true">
                     <span className="roi3__fill" />
-                    <span className="roi3__saved">−60%</span>
+                    <span className="roi3__saved">−{reductionPct}%</span>
                   </span>
                 </div>
               </div>
 
               <dl className="roi3__stats">
                 <div>
-                  <dt>Horas recuperadas / año</dt>
-                  <dd>{recoveredHoursYear.toLocaleString('es-MX')} h</dd>
+                  <dt>{tr('Horas estimadas / año', 'Reclaimed hrs / year')}</dt>
+                  <dd>{recoveredHoursYear.toLocaleString(numLocale)} h</dd>
                 </div>
                 <div>
-                  <dt>Jornadas de 8h libres</dt>
-                  <dd>{recoveredShiftsYear.toLocaleString('es-MX')}</dd>
+                  <dt>{tr('Jornadas de 8h equiv.', '8h shifts equiv.')}</dt>
+                  <dd>{recoveredShiftsYear.toLocaleString(numLocale)}</dd>
                 </div>
                 <div>
-                  <dt>Horas ahorradas / sem</dt>
+                  <dt>{tr('Horas / semana', 'Hours / week')}</dt>
                   <dd>{recoveredHoursWeek} h</dd>
                 </div>
               </dl>
@@ -360,7 +421,7 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
                   className="btn-x btn-x--accent"
                   onClick={() => onNavigate('signup')}
                 >
-                  Generar Acceso Inmediato
+                  {tr('Generar Acceso Inmediato', 'Create Workspace Access')}
                   <span className="btn-x__icon">
                     <ArrowRight size={18} aria-hidden="true" />
                   </span>
@@ -370,14 +431,19 @@ export function CaseStudyRoiSection({ onOpenDetail, onOpenBooking, onNavigate }:
                   className="border-0 bg-transparent p-0 text-left font-bold underline cursor-pointer text-inherit"
                   onClick={() => onNavigate('book-call')}
                 >
-                  Agendar Diagnóstico
+                  {tr('Agendar Diagnóstico', 'Book Engineering Call')}
                   <br />
-                  <small className="font-medium opacity-80">Recupera {recoveredHoursWeek} hrs/sem</small>
+                  <small className="font-medium opacity-80">
+                    {tr(`Revisar flujo de ${coordinators} coord.`, `Review workflow for ${coordinators} staff`)}
+                  </small>
                 </button>
               </div>
               <p className="mt-4 mb-0 flex items-center gap-2 text-xs font-medium opacity-85">
                 <ShieldCheck size={14} aria-hidden="true" />
-                Cada semana en Excel son {recoveredHoursWeek} hrs perdidas frente a forwarders que ya operan en tiempo real.
+                {tr(
+                  'Proyección basada únicamente en tus sliders; valida el alcance real con tu equipo en sesión técnica.',
+                  'Projection calculated solely from your slider inputs; validate technical scope with our engineers.'
+                )}
               </p>
             </div>
           </div>

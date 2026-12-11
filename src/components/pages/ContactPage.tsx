@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -16,6 +16,7 @@ import {
   Video,
   Wand2,
 } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   IMAGES,
   WHATSAPP_SUPPORT_DISPLAY,
@@ -31,76 +32,16 @@ interface ContactPageProps {
   onOpenDetail: (detail: ArticleOrDetail) => void;
 }
 
-interface OfficeSpec {
+interface CorridorSpec {
   city: string;
   tag: string;
   tz: string;
-  addressLine1: string;
-  addressLine2: string;
-  phone: string;
-  telHref: string;
+  focusLine1: string;
+  focusLine2: string;
+  channelLabel: string;
   image: string;
   alt: string;
 }
-
-const OFFICES: OfficeSpec[] = [
-  {
-    city: 'Ciudad de México',
-    tag: 'Sede LATAM',
-    tz: 'America/Mexico_City',
-    addressLine1: 'Av. Paseo de la Reforma 296, Piso 14',
-    addressLine2: 'Col. Juárez, 06600 CDMX, México',
-    phone: '+52 55 4162 8890',
-    telHref: 'tel:+525541628890',
-    image: IMAGES.workspace,
-    alt: 'Oficina operativa de WiseShips en Ciudad de México',
-  },
-  {
-    city: 'Monterrey / Laredo',
-    tag: 'Corredor Norte',
-    tz: 'America/Monterrey',
-    addressLine1: 'Av. Lázaro Cárdenas 2400, Torre B',
-    addressLine2: 'San Pedro Garza García, NL, México',
-    phone: '+52 81 8421 9040',
-    telHref: 'tel:+528184219040',
-    image: IMAGES.caseOffice,
-    alt: 'Sala de juntas operativa en Monterrey',
-  },
-  {
-    city: 'Manzanillo / Pacífico',
-    tag: 'Hub Portuario',
-    tz: 'America/Mexico_City',
-    addressLine1: 'Blvd. Miguel de la Madrid 420',
-    addressLine2: 'Manzanillo, Colima, México',
-    phone: '+52 314 331 0910',
-    telHref: 'tel:+523143310910',
-    image: IMAGES.meeting,
-    alt: 'Equipo portuario revisando despacho marítimo',
-  },
-];
-
-const QUICK_FAQS = [
-  {
-    num: '01',
-    q: '¿En cuánto tiempo responden mi mensaje?',
-    a: 'Siempre dentro del mismo día hábil; nuestro promedio real de primera respuesta este trimestre es de 2 horas 14 minutos.',
-  },
-  {
-    num: '02',
-    q: '¿Podemos firmar un NDA antes de compartir tarifarios?',
-    a: 'Por supuesto. Indícalo en el formulario y enviamos nuestro convenio de confidencialidad mutua antes de revisar tus rutas o plantillas.',
-  },
-  {
-    num: '03',
-    q: '¿Podemos probar con nuestras rutas reales antes de migrar todo?',
-    a: 'Sí. En un piloto guiado de 2 semanas activamos tu flujo principal (cotizador, tracking o CFDI 4.0) para medir ahorros concretos.',
-  },
-  {
-    num: '04',
-    q: '¿Trabajan con forwarders medianos o pequeños?',
-    a: 'Claro. Más de la mitad de nuestros clientes son equipos de 5 a 35 personas que buscan operar con control de corporativo desde el día uno.',
-  },
-];
 
 function getOfficeTimeStatus(tz: string, now: Date) {
   try {
@@ -119,14 +60,15 @@ function getOfficeTimeStatus(tz: string, now: Date) {
     const weekday = parts.find((p) => p.type === 'weekday')?.value ?? 'Mon';
     const hour = parseInt(parts.find((p) => p.type === 'hour')?.value ?? '12', 10);
     const isWeekday = !['Sat', 'Sun'].includes(weekday);
-    const isOpen = isWeekday && hour >= 9 && hour < 18;
+    const isOpen = isWeekday && hour >= 9 && hour < 15;
     return { timeStr, isOpen };
   } catch {
     return { timeStr: '09:00', isOpen: true };
   }
 }
 
-export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: ContactPageProps) {
+export function ContactPage({ onNavigate, onOpenDetail }: ContactPageProps) {
+  const { tr } = useLanguage();
   const [topic, setTopic] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -138,6 +80,110 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
   const [formFeedback, setFormFeedback] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [now, setNow] = useState(() => new Date());
 
+  const corridorCoverage: CorridorSpec[] = useMemo(
+    () => [
+      {
+        city: tr('Centro y Bajío · CDMX / AIFA', 'Central & Bajio · CDMX / AIFA'),
+        tag: tr('Carga Aérea y Terrestre', 'Air & Ground Freight'),
+        tz: 'America/Mexico_City',
+        focusLine1: tr(
+          'Cobertura operativa remota e implementación guiada',
+          'Remote operational support & guided onboarding'
+        ),
+        focusLine2: tr(
+          'Aduana AICM, AIFA, Querétaro y corredores industriales',
+          'AICM, AIFA, Queretaro customs & industrial corridors'
+        ),
+        channelLabel: tr('Lun–Vie 9:00 AM–3:00 PM CDMX', 'Mon–Fri 9:00 AM–3:00 PM CDMX'),
+        image: IMAGES.workspace,
+        alt: tr(
+          'Planeación operativa de carga aérea y terrestre en centro logístico',
+          'Air and ground freight operational planning inside logistics hub'
+        ),
+      },
+      {
+        city: tr('Corredor Norte · Monterrey / Laredo', 'North Corridor · Monterrey / Laredo'),
+        tag: tr('Cruce Fronterizo', 'Cross-Border'),
+        tz: 'America/Monterrey',
+        focusLine1: tr(
+          'Operación de autotransporte FTL/LTL y transfer fronterizo',
+          'FTL/LTL trucking and cross-border drayage coordination'
+        ),
+        focusLine2: tr(
+          'Nuevo Laredo, Colombia, Reynosa y parques industriales NL',
+          'Nuevo Laredo, Colombia, Reynosa & Monterrey industrial parks'
+        ),
+        channelLabel: tr('Carta Porte 3.1 y GPS', 'Carta Porte 3.1 & GPS'),
+        image: IMAGES.caseOffice,
+        alt: tr(
+          'Coordinación logística para cruce fronterizo y autotransporte',
+          'Cross-border trucking and freight dispatch coordination'
+        ),
+      },
+      {
+        city: tr('Pacífico · Manzanillo / L. Cárdenas', 'Pacific Ports · Manzanillo / L. Cardenas'),
+        tag: tr('Marítimo FCL / LCL', 'Ocean FCL / LCL'),
+        tz: 'America/Mexico_City',
+        focusLine1: tr(
+          'Control de Master/House BL, previos e inspecciones portuarias',
+          'Master/House BL control, customs pre-checks & port inspections'
+        ),
+        focusLine2: tr(
+          'Manzanillo, Lázaro Cárdenas, Veracruz y Altamira',
+          'Manzanillo, Lazaro Cardenas, Veracruz & Altamira'
+        ),
+        channelLabel: tr('Contenedores ISO 6346', 'ISO 6346 Containers'),
+        image: IMAGES.meeting,
+        alt: tr(
+          'Supervisión marítima y coordinación portuaria de contenedores',
+          'Maritime supervision and port container coordination'
+        ),
+      },
+    ],
+    [tr]
+  );
+
+  const quickFaqs = useMemo(
+    () => [
+      {
+        num: '01',
+        q: tr('¿En qué horario atienden consultas y demos?', 'What hours do you host consultations and demos?'),
+        a: tr(
+          `Nuestro equipo de atención e ingeniería atiende sesiones en vivo de lunes a viernes de 9:00 AM a 3:00 PM (Hora CDMX), y vía WhatsApp en ${WHATSAPP_SUPPORT_DISPLAY}.`,
+          `Our support and engineering team hosts live sessions Monday–Friday, 9:00 AM–3:00 PM (CDMX Time), plus direct WhatsApp support at ${WHATSAPP_SUPPORT_DISPLAY}.`
+        ),
+      },
+      {
+        num: '02',
+        q: tr('¿Podemos firmar un NDA antes de compartir tarifarios?', 'Can we sign an NDA before sharing rate sheets?'),
+        a: tr(
+          'Por supuesto. Indícalo en el formulario o en tu sesión agendada para formalizar confidencialidad mutua antes de revisar rutas o plantillas.',
+          'Yes. Just note it on the form or during your booked session to formalize a mutual NDA before reviewing lanes or rate templates.'
+        ),
+      },
+      {
+        num: '03',
+        q: tr(
+          '¿Podemos probar con nuestras rutas antes de migrar toda la operación?',
+          'Can we test with our active lanes before migrating everything?'
+        ),
+        a: tr(
+          'Sí. Generas tu cuenta en el panel web o agendas una sesión 1-a-1 para validar cotizador, seguimiento e integración CFDI 4.0 con tus flujos reales.',
+          'Yes. You can activate a workspace or book a 1-on-1 walkthrough to validate quoting, container tracking, and CFDI 4.0 invoicing on live lanes.'
+        ),
+      },
+      {
+        num: '04',
+        q: tr('¿Trabajan con forwarders medianos o pequeños?', 'Do you support small and mid-sized forwarders?'),
+        a: tr(
+          'Claro. La plataforma escala tanto para mesas operativas boutique como para forwarders y empresas de inspección con múltiples áreas y patentes.',
+          'Definitely. WiseShips scales from lean dispatch desks up to multi-branch forwarders and cargo inspection firms.'
+        ),
+      },
+    ],
+    [tr]
+  );
+
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30000);
     return () => window.clearInterval(timer);
@@ -146,23 +192,44 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!topic) {
-      setFormFeedback({ text: 'Selecciona en qué podemos ayudarte.', type: 'error' });
+      setFormFeedback({
+        text: tr('Selecciona en qué podemos ayudarte.', 'Please choose how we can help you.'),
+        type: 'error',
+      });
       return;
     }
     if (!name.trim() || !email.trim() || !message.trim()) {
-      setFormFeedback({ text: 'Completa tu nombre, correo corporativo y detalles de tu operación.', type: 'error' });
+      setFormFeedback({
+        text: tr(
+          'Completa tu nombre, correo corporativo y detalles de tu operación.',
+          'Please fill in your name, work email, and operation details.'
+        ),
+        type: 'error',
+      });
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setFormFeedback({ text: 'Ingresa un correo corporativo válido.', type: 'error' });
+      setFormFeedback({
+        text: tr('Ingresa un correo corporativo válido.', 'Enter a valid corporate email address.'),
+        type: 'error',
+      });
       return;
     }
     if (!privacyAgree) {
-      setFormFeedback({ text: 'Acepta el Aviso de Privacidad antes de enviar tu mensaje.', type: 'error' });
+      setFormFeedback({
+        text: tr(
+          'Acepta el Aviso de Privacidad antes de enviar tu mensaje.',
+          'Accept the Privacy Notice before submitting your inquiry.'
+        ),
+        type: 'error',
+      });
       return;
     }
     setFormFeedback({
-      text: `¡Mensaje recibido, ${name.trim()}! Un especialista de WiseShips te responderá a ${email.trim()} en menos de 4 horas hábiles.`,
+      text: tr(
+        `¡Solicitud recibida, ${name.trim()}! El equipo WiseShips dará seguimiento a ${email.trim()} en horario hábil (Lun–Vie 9:00 AM–3:00 PM CDMX).`,
+        `Request received, ${name.trim()}! The WiseShips team will follow up at ${email.trim()} during business hours (Mon–Fri 9:00 AM–3:00 PM CDMX).`
+      ),
       type: 'success',
     });
     setTopic('');
@@ -178,23 +245,29 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
   return (
     <>
       <PageBanner
-        word="HABLEMOS"
-        crumbs={[{ label: 'Inicio', route: 'home-1' }, { label: 'Contacto' }]}
-        titleLead="Hablemos de tu"
-        titleScribble="operación"
-        lead="Cuéntanos qué consume más tiempo de tu equipo logístico. Un especialista real (sin bots) revisa cada mensaje y responde en menos de un día hábil."
+        word={tr('HABLEMOS', 'CONTACT')}
+        crumbs={[
+          { label: tr('Inicio', 'Home'), route: 'home-1' },
+          { label: tr('Contacto', 'Contact') },
+        ]}
+        titleLead={tr('Agenda tu sesión', 'Book your operational')}
+        titleScribble={tr('operativa', 'session')}
+        lead={tr(
+          'La vía más rápida es agendar una videollamada de ~45 min en /book-call para revisar tus rutas, tarifas y CFDI 4.0 en vivo. Si prefieres, también puedes enviarnos un mensaje escrito o escribirnos por WhatsApp.',
+          'The fastest path is booking a ~45-minute live video walkthrough on /book-call to review your lanes, rate sheets, and CFDI 4.0. Or send us a written inquiry or message via WhatsApp.'
+        )}
         primaryButton={{
-          label: 'Enviar Mensaje',
-          anchorId: 'contact-form',
-          icon: <ArrowDown size={18} aria-hidden="true" />,
+          label: tr('Agendar Reunión (/book-call)', 'Book a Session (/book-call)'),
+          route: 'book-call',
+          icon: <Calendar size={18} aria-hidden="true" />,
         }}
         secondaryButton={{
-          label: 'Agendar Reunión',
-          icon: <Calendar size={18} aria-hidden="true" />,
-          onClick: () => onOpenBooking('Reunión operativa de 45 minutos'),
+          label: tr('Enviar Mensaje Escrito', 'Send Written Inquiry'),
+          icon: <ArrowDown size={18} aria-hidden="true" />,
+          onClick: () => document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth' }),
         }}
-        trustHighlight="2h 14m"
-        trustText="respuesta promedio"
+        trustHighlight={tr('Atención Lun–Vie', 'Support Mon–Fri')}
+        trustText={tr('9:00 AM – 3:00 PM (CDMX) · WhatsApp directo', '9:00 AM – 3:00 PM (CDMX) · Direct WhatsApp')}
         onNavigate={onNavigate}
         visual={
           <div className="pbv pbv--mail reveal d-2" aria-hidden="true">
@@ -205,24 +278,30 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
                   <i />
                   <i />
                 </span>
-                <b>Nuevo mensaje</b>
+                <b>{tr('Solicitud de contacto', 'Contact request')}</b>
               </div>
               <div className="mail__row">
-                <span>Para</span>
-                <b>hola@wiseships.com</b>
+                <span>{tr('Canal', 'Channel')}</span>
+                <b>{tr('Agenda / WhatsApp Directo', 'Booking / Direct WhatsApp')}</b>
               </div>
               <div className="mail__row">
-                <span>Asunto</span>
-                <b>¿Cómo automatizamos Carta Porte y tracking?</b>
+                <span>{tr('Asunto', 'Subject')}</span>
+                <b>{tr('¿Cómo automatizamos Carta Porte y tracking?', 'How do we automate Carta Porte & tracking?')}</b>
               </div>
               <div className="mail__body">
-                <span className="mail__line mail__line--1">Hola equipo, operamos 180 cargas al mes</span>
-                <span className="mail__line mail__line--2">y seguimos cotizando en Excel y timbrando</span>
-                <span className="mail__line mail__line--3">por fuera. ¿Podemos ver una demo?</span>
+                <span className="mail__line mail__line--1">
+                  {tr('Hola equipo, operamos embarques multimodales', 'Hi team, we manage multimodal shipments')}
+                </span>
+                <span className="mail__line mail__line--2">
+                  {tr('y seguimos cotizando en Excel y timbrando', 'and still quote in spreadsheets and bill')}
+                </span>
+                <span className="mail__line mail__line--3">
+                  {tr('por fuera. ¿Podemos agendar diagnóstico?', 'externally. Can we book a diagnostic?')}
+                </span>
               </div>
               <div className="mail__foot">
                 <span className="mail__send">
-                  Enviar
+                  {tr('Enviar', 'Send')}
                   <Send size={13} />
                 </span>
                 <Paperclip size={16} />
@@ -232,9 +311,10 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
               <Send size={22} />
             </span>
             <div className="mail__reply">
-              <span className="person__av av-c">SL</span>
+              <span className="person__av av-c">WS</span>
               <span>
-                <b>Sofía respondió</b>en 1h 52m
+                <b>{tr('Ingeniería WiseShips', 'WiseShips Engineering')}</b>
+                {tr('Lun–Vie · 9 AM – 3 PM CDMX', 'Mon–Fri · 9 AM – 3 PM CDMX')}
               </span>
               <span className="ic">
                 <CheckCheck size={16} />
@@ -244,31 +324,38 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
         }
       />
 
-      {/* ===== Formulario de Contacto ===== */}
       <section className="sec" id="contact-form">
         <div className="wrap">
           <div className="reach">
             <aside className="reach__side reveal">
-              <span className="eyebrow">Atención Directa</span>
+              <span className="eyebrow">{tr('Atención Directa', 'Direct Channels')}</span>
               <h2>
-                Elige el canal que te resulte <span className="serif">más cómodo</span>
+                {tr('Elige el canal que te resulte', 'Pick the channel that fits')}{' '}
+                <span className="serif">{tr('más cómodo', 'your team best')}</span>
               </h2>
               <p>
-                Sin tickets eternos ni call centers genéricos. Cada canal te conecta con especialistas de WiseShips.
+                {tr(
+                  'Sin tickets eternos ni call centers genéricos. Cada canal te conecta con especialistas de WiseShips.',
+                  'No endless ticket queues or generic call centers. Every channel connects directly with WiseShips specialists.'
+                )}
               </p>
 
               <ul className="reach__ways">
                 <li>
-                  <a href="mailto:hola@wiseships.com">
+                  <button
+                    type="button"
+                    className="w-full text-left cursor-pointer border-0"
+                    onClick={() => onNavigate('book-call')}
+                  >
                     <span className="reach__ico">
-                      <Mail size={18} aria-hidden="true" />
+                      <Video size={18} aria-hidden="true" />
                     </span>
                     <span>
-                      <small>Escríbenos</small>
-                      <b>hola@wiseships.com</b>
+                      <small>{tr('Recomendado · ~45 min Lun–Vie CDMX', 'Recommended · ~45 min Mon–Fri CDMX')}</small>
+                      <b>{tr('Agendar reunión en /book-call', 'Book a call on /book-call')}</b>
                     </span>
                     <ArrowUpRight size={18} className="reach__go" aria-hidden="true" />
-                  </a>
+                  </button>
                 </li>
                 <li>
                   <a href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer">
@@ -276,20 +363,20 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
                       <MessageCircle size={18} aria-hidden="true" />
                     </span>
                     <span>
-                      <small>Soporte WhatsApp · Atención directa</small>
+                      <small>{tr('Soporte WhatsApp · Canal verificado', 'WhatsApp Support · Verified channel')}</small>
                       <b>{WHATSAPP_SUPPORT_DISPLAY}</b>
                     </span>
                     <ArrowUpRight size={18} className="reach__go" aria-hidden="true" />
                   </a>
                 </li>
                 <li>
-                  <a href="tel:+525541628890">
+                  <a href="mailto:jobs@wiseships.com">
                     <span className="reach__ico">
-                      <PhoneCall size={18} aria-hidden="true" />
+                      <Mail size={18} aria-hidden="true" />
                     </span>
                     <span>
-                      <small>Llámanos, Lun–Vie</small>
-                      <b>+52 55 4162 8890</b>
+                      <small>{tr('Talento y Vacantes (Careers)', 'Talent & Openings (Careers)')}</small>
+                      <b>jobs@wiseships.com</b>
                     </span>
                     <ArrowUpRight size={18} className="reach__go" aria-hidden="true" />
                   </a>
@@ -298,14 +385,14 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
                   <button
                     type="button"
                     className="w-full text-left cursor-pointer border-0"
-                    onClick={() => onOpenBooking('Videollamada operativa de 45 min')}
+                    onClick={() => onNavigate('signup')}
                   >
                     <span className="reach__ico">
-                      <Video size={18} aria-hidden="true" />
+                      <PhoneCall size={18} aria-hidden="true" />
                     </span>
                     <span>
-                      <small>Videollamada, 45 min · Lun–Vie CDMX</small>
-                      <b>Agendar reunión operativa</b>
+                      <small>{tr('Acceso directo al CRM en la nube', 'Direct access to cloud CRM')}</small>
+                      <b>{tr('Crear cuenta empresarial', 'Create company account')}</b>
                     </span>
                     <ArrowUpRight size={18} className="reach__go" aria-hidden="true" />
                   </button>
@@ -314,50 +401,23 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
 
               <div className="reach__reply">
                 <div className="reach__reply-top">
-                  <span>Primera respuesta promedio</span>
-                  <b>2h 14m</b>
+                  <span>{tr('Ventana de atención en vivo', 'Live support hours')}</span>
+                  <b>9:00 AM – 3:00 PM</b>
                 </div>
-                <div className="reach__days" aria-hidden="true">
-                  <span>
-                    <i className="h-60" />
-                    Lun
-                  </span>
-                  <span>
-                    <i className="h-40" />
-                    Mar
-                  </span>
-                  <span>
-                    <i className="h-50" />
-                    Mié
-                  </span>
-                  <span>
-                    <i className="h-30" />
-                    Jue
-                  </span>
-                  <span className="is-now">
-                    <i className="h-20" />
-                    Vie
-                  </span>
-                </div>
-                <p className="reach__team">
-                  <span className="hero-s__faces" aria-hidden="true">
-                    <img src={IMAGES.team2} alt="Sofía Martínez" referrerPolicy="no-referrer" />
-                    <img src={IMAGES.team1} alt="David Chen" referrerPolicy="no-referrer" />
-                    <img src={IMAGES.team5} alt="Emma Rodríguez" referrerPolicy="no-referrer" />
-                  </span>
-                  <span>
-                    <span className="dot" aria-hidden="true" />
-                    Sofía, David y Emma en línea
-                  </span>
+                <p className="m-0 text-xs text-[#5C5C56] leading-relaxed">
+                  {tr(
+                    'Sesiones técnicas de lunes a viernes (Hora Centro de México · CDMX) con el equipo de ingeniería WiseShips.',
+                    'Technical sessions Monday–Friday (Mexico City Time · CDMX) directly with WiseShips engineering.'
+                  )}
                 </p>
               </div>
             </aside>
 
             <div className="form-card reach__form reveal d-1">
               <div className="reach__head">
-                <h2>Envíanos un mensaje</h2>
+                <h2>{tr('Envíanos un mensaje', 'Send us a message')}</h2>
                 <span className="reach__note" aria-hidden="true">
-                  leemos cada mensaje
+                  {tr('leemos cada mensaje', 'we read every note')}
                   <svg viewBox="0 0 60 40">
                     <path d="M4 30 C 20 34, 40 26, 52 8" />
                     <path d="M42 10 L52 7 L54 18" />
@@ -367,13 +427,13 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
 
               <form onSubmit={handleSubmit} noValidate>
                 <fieldset className="choice">
-                  <legend>¿Cómo podemos ayudarte? *</legend>
+                  <legend>{tr('¿Cómo podemos ayudarte? *', 'How can we help? *')}</legend>
                   <div className="choice__list">
                     {[
-                      { value: 'CRM Forwarder', label: 'CRM Multimodal', icon: Wand2 },
-                      { value: 'CFDI y Carta Porte', label: 'CFDI / Aduanas', icon: Mic },
-                      { value: 'Alianza o Carriers', label: 'Alianza / Red', icon: Handshake },
-                      { value: 'Soporte Técnico', label: 'Soporte Clientes', icon: Headphones },
+                      { value: 'CRM Forwarder', label: tr('CRM Multimodal', 'Multimodal CRM'), icon: Wand2 },
+                      { value: 'CFDI y Carta Porte', label: tr('CFDI / Aduanas', 'CFDI / Customs'), icon: Mic },
+                      { value: 'Alianza o Carriers', label: tr('Alianza / Red', 'Carrier Alliance'), icon: Handshake },
+                      { value: 'Soporte Técnico', label: tr('Soporte Clientes', 'Client Support'), icon: Headphones },
                     ].map((opt) => {
                       const Icon = opt.icon;
                       return (
@@ -399,7 +459,7 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
 
                 <div className="form-row">
                   <div className="form-group">
-                    <label htmlFor="contactName">Nombre completo *</label>
+                    <label htmlFor="contactName">{tr('Nombre completo *', 'Full name *')}</label>
                     <input
                       className="form-control"
                       type="text"
@@ -412,14 +472,14 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
                     />
                   </div>
                   <div className="form-group">
-                    <label htmlFor="contactEmail">Correo corporativo *</label>
+                    <label htmlFor="contactEmail">{tr('Correo corporativo *', 'Corporate email *')}</label>
                     <input
                       className="form-control"
                       type="email"
                       id="contactEmail"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="alejandro@forwarder.com"
+                      placeholder={tr('alejandro@forwarder.com', 'alex@forwarder.com')}
                       autoComplete="email"
                       required
                     />
@@ -428,19 +488,19 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
 
                 <div className="form-row">
                   <div className="form-group">
-                    <label htmlFor="contactCompany">Empresa</label>
+                    <label htmlFor="contactCompany">{tr('Empresa', 'Company')}</label>
                     <input
                       className="form-control"
                       type="text"
                       id="contactCompany"
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
-                      placeholder="Vektor Cargo S.A."
+                      placeholder={tr('Operadora Logística Ejemplo S.A. de C.V.', 'Logistics Example Corp.')}
                       autoComplete="organization"
                     />
                   </div>
                   <div className="form-group">
-                    <label htmlFor="contactSize">Tamaño del equipo</label>
+                    <label htmlFor="contactSize">{tr('Tamaño del equipo', 'Team size')}</label>
                     <select
                       className="form-select"
                       id="contactSize"
@@ -448,43 +508,53 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
                       onChange={(e) => setTeamSize(e.target.value)}
                     >
                       <option value="" disabled>
-                        Selecciona tamaño
+                        {tr('Selecciona tamaño', 'Select team size')}
                       </option>
-                      <option value="1-10">1–10 personas</option>
-                      <option value="11-50">11–50 personas</option>
-                      <option value="51-200">51–200 personas</option>
-                      <option value="200+">200+ personas</option>
+                      <option value="1-10">{tr('1–10 personas', '1–10 people')}</option>
+                      <option value="11-50">{tr('11–50 personas', '11–50 people')}</option>
+                      <option value="51-200">{tr('51–200 personas', '51–200 people')}</option>
+                      <option value="200+">{tr('200+ personas', '200+ people')}</option>
                     </select>
                   </div>
                 </div>
 
                 <fieldset className="choice choice--sm">
-                  <legend>Embarques mensuales aprox.</legend>
+                  <legend>{tr('Embarques mensuales aprox.', 'Approx. monthly shipments')}</legend>
                   <div className="choice__list">
-                    {['1–50 cargas', '50–200 cargas', '200–1,000', '1,000+ cargas'].map((b) => (
-                      <label key={b}>
+                    {[
+                      { val: '1–50 cargas', label: tr('1–50 cargas', '1–50 loads') },
+                      { val: '50–200 cargas', label: tr('50–200 cargas', '50–200 loads') },
+                      { val: '200–1,000', label: tr('200–1,000', '200–1,000') },
+                      { val: '1,000+ cargas', label: tr('1,000+ cargas', '1,000+ loads') },
+                    ].map((b) => (
+                      <label key={b.val}>
                         <input
                           type="radio"
                           name="budget"
-                          value={b}
-                          checked={budget === b}
+                          value={b.val}
+                          checked={budget === b.val}
                           onChange={(e) => setBudget(e.target.value)}
                         />
-                        <span>{b}</span>
+                        <span>{b.label}</span>
                       </label>
                     ))}
                   </div>
                 </fieldset>
 
                 <div className="form-group">
-                  <label htmlFor="contactMessage">Cuéntanos qué deseas automatizar *</label>
+                  <label htmlFor="contactMessage">
+                    {tr('Cuéntanos qué deseas automatizar *', 'Tell us what you want to automate *')}
+                  </label>
                   <textarea
                     className="form-control"
                     id="contactMessage"
                     rows={4}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Por ejemplo: manejamos importación marítima en Manzanillo y queremos centralizar cotizaciones, tracking y timbrado Carta Porte."
+                    placeholder={tr(
+                      'Por ejemplo: manejamos importación marítima en Manzanillo y queremos centralizar cotizaciones, tracking y timbrado Carta Porte.',
+                      'For example: we run ocean imports through Pacific ports and want to centralize quoting, live tracking, and Carta Porte billing.'
+                    )}
                     required
                   />
                 </div>
@@ -498,32 +568,34 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
                     required
                   />
                   <label htmlFor="contactPrivacy">
-                    Acepto el{' '}
+                    {tr('Acepto el', 'I accept the')}{' '}
                     <a
                       href="#privacy"
                       onClick={(e) => {
                         e.preventDefault();
                         onOpenDetail({
                           tag: 'Legal',
-                          title: 'Aviso de Privacidad',
-                          summary:
+                          title: tr('Aviso de Privacidad', 'Privacy Notice'),
+                          summary: tr(
                             'WiseShips protege tu información operativa y tarifarios bajo estricta confidencialidad. Nunca compartimos datos de clientes ni tarifas con terceros.',
+                            'WiseShips protects your operational files and rate sheets under strict confidentiality. We never share client data or carrier rates with third parties.'
+                          ),
                           bullets: [
-                            'Almacenamiento y transmisión cifrada (TLS 1.3 / AES-256)',
-                            'Firma de NDA mutuo disponible antes de revisar flujos internos',
-                            'Control total y eliminación inmediata bajo solicitud',
+                            tr('Almacenamiento y transmisión cifrada (TLS 1.3 / AES-256)', 'Encrypted storage & transit (TLS 1.3 / AES-256)'),
+                            tr('Firma de NDA mutuo disponible antes de revisar flujos internos', 'Mutual NDA available prior to reviewing internal workflows'),
+                            tr('Control total y eliminación inmediata bajo solicitud', 'Full tenant ownership and immediate deletion upon request'),
                           ],
                         });
                       }}
                     >
-                      Aviso de Privacidad
+                      {tr('Aviso de Privacidad', 'Privacy Notice')}
                     </a>
                     .
                   </label>
                 </div>
 
                 <button className="btn-x btn-x--accent" type="submit">
-                  Enviar Mensaje
+                  {tr('Enviar Mensaje', 'Send Inquiry')}
                   <span className="btn-x__icon">
                     <ArrowUpRight size={18} aria-hidden="true" />
                   </span>
@@ -540,52 +612,56 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
         </div>
       </section>
 
-      {/* ===== Oficinas ===== */}
       <section className="sec sec--surface" id="offices">
         <div className="wrap">
           <div className="sec-head">
             <div className="reveal">
-              <span className="eyebrow">Nuestras Sedes</span>
+              <span className="eyebrow">{tr('Cobertura Operativa', 'Operational Coverage')}</span>
               <h2>
-                Tres nodos, <span className="serif">un solo equipo</span>
+                {tr('Tres corredores,', 'Three corridors,')}{' '}
+                <span className="serif">{tr('misma torre de control', 'one unified control tower')}</span>
               </h2>
             </div>
             <p className="reveal d-1">
-              Operamos junto a los principales corredores logísticos, puertos marítimos y aduanas fronterizas.
+              {tr(
+                'Implementación remota y soporte técnico alineado a los principales puertos marítimos, aeropuertos y aduanas fronterizas.',
+                'Remote implementation and live engineering support aligned with major ocean ports, air hubs, and border gateways.'
+              )}
             </p>
           </div>
 
           <div className="offices">
-            {OFFICES.map((office, idx) => {
-              const { timeStr, isOpen } = getOfficeTimeStatus(office.tz, now);
+            {corridorCoverage.map((corridor, idx) => {
+              const { timeStr, isOpen } = getOfficeTimeStatus(corridor.tz, now);
               return (
-                <article key={office.city} className={`office reveal${idx ? ` d-${idx}` : ''}`}>
+                <article key={corridor.city} className={`office reveal${idx ? ` d-${idx}` : ''}`}>
                   <div className="office__img">
-                    <img src={office.image} alt={office.alt} referrerPolicy="no-referrer" loading="lazy" />
+                    <img src={corridor.image} alt={corridor.alt} referrerPolicy="no-referrer" loading="lazy" />
                     <span className="office__time">
                       <span className="ic" aria-hidden="true">
                         <Clock size={14} />
                       </span>
-                      <b>{timeStr}</b>hora local
+                      <b>{timeStr}</b>
+                      {tr('hora local', 'local time')}
                     </span>
-                    <span className="office__tag">{office.tag}</span>
+                    <span className="office__tag">{corridor.tag}</span>
                   </div>
                   <div className="office__body">
-                    <h3>{office.city}</h3>
+                    <h3>{corridor.city}</h3>
                     <p>
-                      {office.addressLine1}
+                      {corridor.focusLine1}
                       <br />
-                      {office.addressLine2}
+                      {corridor.focusLine2}
                     </p>
                     <div className="office__foot">
-                      <a href={office.telHref}>
+                      <a href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer">
                         <span className="ic" aria-hidden="true">
-                          <PhoneCall size={14} />
+                          <MessageCircle size={14} />
                         </span>
-                        {office.phone}
+                        {corridor.channelLabel}
                       </a>
                       <span className={`office__status${isOpen ? '' : ' is-closed'}`}>
-                        {isOpen ? 'Abierto ahora' : 'Cerrado'}
+                        {isOpen ? tr('En horario CDMX', 'CDMX Hours Live') : tr('Fuera de horario', 'After Hours')}
                       </span>
                     </div>
                   </div>
@@ -596,36 +672,42 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
         </div>
       </section>
 
-      {/* ===== Respuestas Rápidas ===== */}
       <section className="sec" id="faq">
         <div className="wrap">
           <div className="faq-grid">
             <div className="reveal">
-              <span className="eyebrow">Antes de escribir</span>
+              <span className="eyebrow">{tr('Antes de escribir', 'Before reaching out')}</span>
               <h2>
-                Respuestas <span className="serif">rápidas</span>
+                {tr('Respuestas', 'Quick')} <span className="serif">{tr('rápidas', 'answers')}</span>
               </h2>
-              <p>Las dudas más frecuentes antes de agendar un recorrido personalizado.</p>
+              <p>
+                {tr(
+                  'Las dudas más frecuentes antes de agendar un recorrido personalizado.',
+                  'Most common questions before scheduling a tailored walkthrough.'
+                )}
+              </p>
               <div className="help-card">
                 <div className="help-card__top">
                   <span className="help-card__avatars" aria-hidden="true">
-                    <span className="person__av av-a">SM</span>
-                    <span className="person__av av-b">DC</span>
-                    <span className="person__av av-c">SL</span>
+                    <span className="person__av av-a">WS</span>
                   </span>
                   <span className="help-card__status">
-                    <span className="dot" />
-                    En línea ahora
+                    {tr('Lun–Vie · 9:00 AM–3:00 PM CDMX', 'Mon–Fri · 9:00 AM–3:00 PM CDMX')}
                   </span>
                 </div>
-                <h3>¿Más preguntas?</h3>
-                <p>Nuestra sección FAQ cubre seguridad S3, FacturAPI, implementación y soporte.</p>
+                <h3>{tr('¿Más preguntas?', 'More questions?')}</h3>
+                <p>
+                  {tr(
+                    'Nuestra sección FAQ cubre seguridad S3, FacturAPI, implementación y soporte.',
+                    'Our main FAQ covers AWS S3 security, FacturAPI billing, onboarding, and custom modules.'
+                  )}
+                </p>
                 <button
                   type="button"
                   className="btn-x btn-x--accent"
                   onClick={() => onNavigate('home-1', 'faq')}
                 >
-                  Ir a Preguntas Frecuentes
+                  {tr('Ir a Preguntas Frecuentes', 'Go to FAQ')}
                   <span className="btn-x__icon">
                     <ArrowUpRight size={18} aria-hidden="true" />
                   </span>
@@ -634,7 +716,7 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
             </div>
 
             <div className="faq faq--cards reveal d-1">
-              {QUICK_FAQS.map((item, idx) => (
+              {quickFaqs.map((item, idx) => (
                 <details className="faq__item" key={item.num} open={idx === 0}>
                   <summary>
                     <span className="faq__num">{item.num}</span>
@@ -650,30 +732,47 @@ export function ContactPage({ onNavigate, onOpenBooking, onOpenDetail }: Contact
 
       <Cta2Banner
         pt0
-        word="HABLEMOS"
-        kicker="¿Prefieres verlo en vivo?"
-        heading="Agenda una reunión de 45 minutos"
-        description="Elige el día que te convenga (Lun–Vie 9:00 AM – 3:00 PM CDMX). Revisamos juntos tu flujo actual y configuramos una prueba para que dejes atrás Excel."
-        primaryLabel="Agendar Reunión"
-        onPrimaryClick={() => onOpenBooking('Reunión operativa de 45 minutos')}
+        word={tr('HABLEMOS', 'LET’S TALK')}
+        kicker={tr('¿Prefieres verlo en vivo?', 'Prefer seeing it live?')}
+        heading={tr('Agenda una reunión de ~45 minutos', 'Book a ~45-minute walkthrough')}
+        description={tr(
+          'Elige el día que te convenga (Lun–Vie 9:00 AM – 3:00 PM CDMX). Revisamos juntos tu flujo actual y configuramos tu acceso para dejar atrás Excel.',
+          'Pick any day that suits your schedule (Mon–Fri 9:00 AM – 3:00 PM CDMX). We review your current spreadsheets and configure access to retire manual sheets.'
+        )}
+        primaryLabel={tr('Agendar Reunión', 'Book a Session')}
+        onPrimaryClick={() => onNavigate('book-call')}
         secondaryMode="booking"
-        secondaryLabel="Probar Plataforma"
+        secondaryLabel={tr('Probar Plataforma', 'Launch Platform')}
         onSecondaryClick={() => onNavigate('signup')}
-        perks={['Videollamada 45 min', 'Diagnóstico de horas en Excel', 'Módulos a la medida']}
+        perks={[
+          tr('Videollamada ~45 min', '~45 min Video Call'),
+          tr('Diagnóstico de flujo en Excel', 'Spreadsheet workflow audit'),
+          tr('Módulos a la medida', 'Custom modules'),
+        ]}
         chat={{
-          avatar: 'SL',
-          name: 'Sofía Martínez · Especialista WiseShips',
-          status: 'En línea · Equipo WiseShips',
-          msg1: '¡Hola! ¿Qué módulo te gustaría ver primero?',
-          msgMe: 'Control de embarques, inspecciones y timbrado Carta Porte.',
-          msg2: 'Excelente. Lo vemos funcionando paso a paso con desarrolladores propios en nuestra reunión.',
+          avatar: 'WS',
+          name: tr('Ingeniería WiseShips', 'WiseShips Engineering'),
+          status: tr('Lun–Vie 9:00 AM–3:00 PM CDMX', 'Mon–Fri 9:00 AM–3:00 PM CDMX'),
+          msg1: tr('¡Hola! ¿Qué módulo te gustaría ver primero?', 'Hi! Which module would you like to review first?'),
+          msgMe: tr(
+            'Control de embarques, inspecciones y timbrado Carta Porte.',
+            'Shipment control, pre-inspections, and Carta Porte billing.'
+          ),
+          msg2: tr(
+            'Con gusto. Lo revisamos paso a paso con el equipo técnico en nuestra sesión.',
+            'Gladly. We will walk through it step by step with our engineering team on the call.'
+          ),
         }}
-        badgeText="AGENDA REUNIÓN • AGENDA REUNIÓN • "
+        badgeText={tr('AGENDA REUNIÓN • AGENDA REUNIÓN • ', 'BOOK SESSION • BOOK SESSION • ')}
       />
 
       <BigMarqueeBanner
-        items={['Centraliza tu Freight Forwarder e Inspecciones', 'CDMX · Monterrey · Manzanillo', 'Actualizaciones cada semana']}
-        onClick={() => onOpenBooking('Reunión operativa de 45 minutos')}
+        items={[
+          tr('Centraliza tu Freight Forwarder e Inspecciones', 'Centralize Your Forwarder & Inspections'),
+          tr('Marítimo · Aéreo · Terrestre · CFDI 4.0', 'Ocean · Air · Ground · CFDI 4.0'),
+          tr('Ingeniería propia en español e inglés', 'In-house engineering · ES & EN'),
+        ]}
+        onClick={() => onNavigate('book-call')}
       />
     </>
   );

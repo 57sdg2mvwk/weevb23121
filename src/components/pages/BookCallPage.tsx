@@ -19,14 +19,13 @@ import {
   UserPlus,
   Wallet,
 } from 'lucide-react';
+import { useLanguage, type Lang } from '../../context/LanguageContext';
 import {
-  IMAGES,
-  ROUTE_TO_PATH,
   WHATSAPP_SUPPORT_DISPLAY,
   WHATSAPP_SUPPORT_URL,
   type RouteId,
 } from '../../data/assets';
-import { BigMarqueeBanner } from './SharedPageSections';
+import { BigMarqueeBanner, Cta2Banner, HeadNote, PageBanner } from './SharedPageSections';
 
 interface BookCallPageProps {
   onNavigate: (route: RouteId, hash?: string) => void;
@@ -49,29 +48,6 @@ const CDMX_SLOTS: TimeSlotOption[] = [
   { start24: '13:30', label: '01:30 PM', endLabel: '02:15 PM', minutes: 13 * 60 + 30 },
   { start24: '14:15', label: '02:15 PM', endLabel: '03:00 PM', minutes: 14 * 60 + 15 },
   { start24: '15:00', label: '03:00 PM', endLabel: '03:45 PM', minutes: 15 * 60 },
-];
-
-const BOOK_FAQS = [
-  {
-    num: '01',
-    q: '¿Cómo funciona la reunión operativa de ~45 minutos?',
-    a: 'Revisamos en vivo tus flujos actuales en Excel (embarques, contenedores, inspecciones o facturación), probamos la torre de control con tus rutas y definimos tu acceso.',
-  },
-  {
-    num: '02',
-    q: '¿Qué días y horarios tienen disponibles?',
-    a: 'Atendemos de lunes a viernes de 9:00 AM a 3:00 PM (Hora del Centro de México / CDMX), en bloques aproximados de 45 minutos por videollamada.',
-  },
-  {
-    num: '03',
-    q: '¿Pueden desarrollar módulos específicos para nuestra empresa?',
-    a: 'Sí. Al contar con desarrolladores propios en casa y liberar actualizaciones cada semana, adaptamos y construimos módulos a la medida de tu flujo.',
-  },
-  {
-    num: '04',
-    q: '¿Puedo reagendar si surge una urgencia portuaria o de despacho?',
-    a: 'Por supuesto. Cada invitación de calendario incluye enlace directo para mover el horario dentro de nuestra ventana de lunes a viernes sin fricción.',
-  },
 ];
 
 interface BusinessDay {
@@ -114,10 +90,10 @@ function getCdmxNow() {
   return { year, month, day, todayIso, currentMinutes, timeDisplay };
 }
 
-function buildCdmxBusinessDays(cdmxNow: ReturnType<typeof getCdmxNow>): BusinessDay[] {
+function buildCdmxBusinessDays(cdmxNow: ReturnType<typeof getCdmxNow>, lang: Lang): BusinessDay[] {
+  const locale = lang === 'en' ? 'en-US' : 'es-MX';
   const todayUtc = new Date(Date.UTC(cdmxNow.year, cdmxNow.month - 1, cdmxNow.day, 12, 0, 0));
-  const dayOfWeek = todayUtc.getUTCDay(); // 0=Dom..6=Sáb
-  // Lunes de la semana actual CDMX; si ya es Sáb/Dom arrancamos el lunes siguiente
+  const dayOfWeek = todayUtc.getUTCDay();
   const monday = new Date(todayUtc);
   if (dayOfWeek === 0) {
     monday.setUTCDate(todayUtc.getUTCDate() + 1);
@@ -127,9 +103,9 @@ function buildCdmxBusinessDays(cdmxNow: ReturnType<typeof getCdmxNow>): Business
     monday.setUTCDate(todayUtc.getUTCDate() - (dayOfWeek - 1));
   }
 
-  const fmtWeekday = new Intl.DateTimeFormat('es-MX', { weekday: 'short', timeZone: 'UTC' });
-  const fmtMonth = new Intl.DateTimeFormat('es-MX', { month: 'short', timeZone: 'UTC' });
-  const fmtFull = new Intl.DateTimeFormat('es-MX', {
+  const fmtWeekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
+  const fmtMonth = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' });
+  const fmtFull = new Intl.DateTimeFormat(locale, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -174,15 +150,16 @@ function downloadMeetingIcs({
   start24,
   company,
   name,
+  lang,
 }: {
   dateIso: string;
   start24: string;
   company: string;
   name: string;
+  lang: Lang;
 }) {
   const [y, m, d] = dateIso.split('-').map(Number);
   const [hh, mm] = start24.split(':').map(Number);
-  // CDMX es UTC-6 permanente
   const startUtc = new Date(Date.UTC(y, m - 1, d, hh + 6, mm, 0));
   const endUtc = new Date(startUtc.getTime() + 45 * 60 * 1000);
 
@@ -192,18 +169,23 @@ function downloadMeetingIcs({
       '0'
     )}T${String(dt.getUTCHours()).padStart(2, '0')}${String(dt.getUTCMinutes()).padStart(2, '0')}00Z`;
 
+  const isEn = lang === 'en';
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//WiseShips//Agenda Operativa//ES',
+    'PRODID:-//WiseShips//Operational Booking//EN',
     'BEGIN:VEVENT',
     `UID:wiseships-${dateIso}-${start24.replace(':', '')}@wiseships.com`,
     `DTSTAMP:${fmtUtc(new Date())}`,
     `DTSTART:${fmtUtc(startUtc)}`,
     `DTEND:${fmtUtc(endUtc)}`,
-    `SUMMARY:Sesión Operativa WiseShips · ${company || name}`,
-    'DESCRIPTION:Revisión en vivo de flujos en Excel, Torre de Control CRM, tracking ISO 6346 y módulos a la medida (~45 min, Hora CDMX).',
-    'LOCATION:Videollamada WiseShips',
+    `SUMMARY:${isEn ? 'WiseShips Operational Session' : 'Sesión Operativa WiseShips'} · ${company || name}`,
+    `DESCRIPTION:${
+      isEn
+        ? 'Live review of Excel spreadsheets, Control Tower CRM, ISO 6346 tracking, and custom modules (~45 min, CDMX time).'
+        : 'Revisión en vivo de flujos en Excel, Torre de Control CRM, tracking ISO 6346 y módulos a la medida (~45 min, Hora CDMX).'
+    }`,
+    `LOCATION:${isEn ? 'WiseShips Video Call' : 'Videollamada WiseShips'}`,
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n');
@@ -212,7 +194,7 @@ function downloadMeetingIcs({
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `WiseShips-Reunion-${dateIso}.ics`;
+  link.download = `WiseShips-${isEn ? 'Session' : 'Reunion'}-${dateIso}.ics`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -220,8 +202,9 @@ function downloadMeetingIcs({
 }
 
 export function BookCallPage({ onNavigate }: BookCallPageProps) {
+  const { lang, tr } = useLanguage();
   const cdmxNow = useMemo(() => getCdmxNow(), []);
-  const businessDays = useMemo(() => buildCdmxBusinessDays(cdmxNow), [cdmxNow]);
+  const businessDays = useMemo(() => buildCdmxBusinessDays(cdmxNow, lang), [cdmxNow, lang]);
 
   const initialDay = useMemo(
     () => businessDays.find((d) => !d.disabled)?.iso || businessDays[0]?.iso || '',
@@ -255,12 +238,59 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
   const [errorMsg, setErrorMsg] = useState('');
   const [booked, setBooked] = useState(false);
 
+  const bookFaqs = useMemo(
+    () => [
+      {
+        num: '01',
+        q: tr(
+          '¿Cómo funciona la reunión operativa de ~45 minutos?',
+          'How does the ~45-minute operational diagnostic work?'
+        ),
+        a: tr(
+          'Revisamos en vivo tus flujos actuales en Excel (embarques, contenedores, inspecciones o facturación), probamos la torre de control con tus rutas y definimos tu acceso.',
+          'We review your current Excel workflows live (shipments, containers, inspections, or billing), walk through the control tower using your routes, and define your onboarding.'
+        ),
+      },
+      {
+        num: '02',
+        q: tr('¿Qué días y horarios tienen disponibles?', 'What days and hours are available?'),
+        a: tr(
+          'Atendemos de lunes a viernes de 9:00 AM a 3:00 PM (Hora del Centro de México / CDMX), en bloques aproximados de 45 minutos por videollamada.',
+          'We run live sessions Monday through Friday, 9:00 AM to 3:00 PM (Mexico City Time / CDMX), in 45-minute video blocks.'
+        ),
+      },
+      {
+        num: '03',
+        q: tr(
+          '¿Pueden desarrollar módulos específicos para nuestra empresa?',
+          'Can you build custom modules tailored to our company?'
+        ),
+        a: tr(
+          'Sí. Al contar con desarrolladores propios en casa y evolución continua del producto, adaptamos y construimos módulos a la medida de tu flujo.',
+          'Yes. With our in-house engineering team and continuous weekly releases, we tailor and build modules directly for your operational workflow.'
+        ),
+      },
+      {
+        num: '04',
+        q: tr(
+          '¿Puedo reagendar si surge una urgencia portuaria o de despacho?',
+          'Can I reschedule if an urgent port release or dispatch comes up?'
+        ),
+        a: tr(
+          'Por supuesto. Cada invitación de calendario incluye referencia para mover el horario dentro de nuestra ventana de lunes a viernes sin fricción.',
+          'Of course. Every calendar invite makes it easy to move your slot within our Monday–Friday window at no friction.'
+        ),
+      },
+    ],
+    [tr]
+  );
+
   const slotsForSelectedDay = useMemo(
     () => getAvailableSlotsForDay(selectedDate),
     [selectedDate, cdmxNow.todayIso, cdmxNow.currentMinutes]
   );
 
-  const selectedDayObj = businessDays.find((d) => d.iso === selectedDate);
+  const selectedDayObj = businessDays.find((d) => d.iso === selectedDate) ?? businessDays[0];
   const selectedSlotObj =
     slotsForSelectedDay.find((s) => s.label === selectedTime && !s.disabled) ||
     slotsForSelectedDay.find((s) => !s.disabled) ||
@@ -284,7 +314,12 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
 
   const handleContinueToDetails = () => {
     if (!selectedDate || !selectedSlotObj || selectedSlotObj.disabled) {
-      setErrorMsg('Selecciona un día hábil de lunes a viernes y un horario entre 9:00 AM y 3:00 PM CDMX.');
+      setErrorMsg(
+        tr(
+          'Selecciona un día hábil de lunes a viernes y un horario entre 9:00 AM y 3:00 PM CDMX.',
+          'Select a Monday–Friday business day and a slot between 9:00 AM and 3:00 PM CDMX.'
+        )
+      );
       return;
     }
     setErrorMsg('');
@@ -294,15 +329,27 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !company.trim()) {
-      setErrorMsg('Ingresa tu nombre completo, correo corporativo y empresa.');
+      setErrorMsg(
+        tr(
+          'Ingresa tu nombre completo, correo corporativo y empresa.',
+          'Enter your full name, corporate email, and company name.'
+        )
+      );
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setErrorMsg('Ingresa un correo corporativo válido (ej. trafico@tuforwarder.com).');
+      setErrorMsg(
+        tr(
+          'Ingresa un correo corporativo válido (ej. trafico@tuforwarder.com).',
+          'Enter a valid corporate email (e.g. ops@yourforwarder.com).'
+        )
+      );
       return;
     }
     if (!selectedDate || !selectedSlotObj) {
-      setErrorMsg('Selecciona un día hábil y horario disponible.');
+      setErrorMsg(
+        tr('Selecciona un día hábil y horario disponible.', 'Select an available business day and slot.')
+      );
       setStep('schedule');
       return;
     }
@@ -310,216 +357,262 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
     setBooked(true);
   };
 
+  const scrollToBooking = () => {
+    document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <>
-      {/* ===== Encabezado Limpio de Agenda ===== */}
-      <section className="pt-[96px] sm:pt-[108px] pb-7 border-b border-[#ECECE7] bg-[#FFFFFF]" id="top">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
-          <nav className="flex items-center gap-2 text-[12.5px] font-medium text-[#6B6B65] mb-4" aria-label="Breadcrumb">
-            <a
-              href={ROUTE_TO_PATH['home-1']}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('home-1');
-              }}
-              className="hover:text-[#111111] transition"
-            >
-              Inicio
-            </a>
-            <span aria-hidden="true">/</span>
-            <span className="text-[#111111] font-semibold">Agendar Reunión</span>
-          </nav>
-
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-[700px]">
-              <p className="m-0 mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-[#5B7A00]">
-                Sesión Operativa en Vivo · Duración aprox. 45 minutos
-              </p>
-              <h1 className="m-0 mb-3 text-[2rem] sm:text-[2.75rem] font-extrabold tracking-[-0.03em] leading-[1.07] text-[#111111]">
-                Agenda tu demo y diagnóstico operativo
-              </h1>
-              <p className="m-0 text-[15px] sm:text-[16px] leading-relaxed text-[#5C5C56]">
-                Atención personalizada de <strong>lunes a viernes</strong>, entre{' '}
-                <strong>9:00 AM y 3:00 PM (Hora CDMX)</strong>. Analizamos tus archivos en Excel, seguimiento de
-                contenedores y módulos a la medida.
-              </p>
+      <PageBanner
+        word={tr('AGENDA', 'BOOKING')}
+        crumbs={[
+          { label: tr('Inicio', 'Home'), route: 'home-1' },
+          { label: tr('Agendar Reunión', 'Book a Call') },
+        ]}
+        titleLead={tr('Agenda tu diagnóstico', 'Book your operational')}
+        titleScribble={tr('operativo', 'session')}
+        lead={tr(
+          'Sesión 1-a-1 de ~45 minutos por videollamada con el equipo de ingeniería WiseShips. Analizamos tus hojas de Excel, rutas FCL/LCL, inspecciones y timbrado CFDI 4.0 de lunes a viernes, de 9:00 AM a 3:00 PM (Hora CDMX).',
+          '1-on-1 ~45-minute live video session with WiseShips engineering. We review your Excel workflows, FCL/LCL lanes, inspections, and CFDI 4.0 billing Monday–Friday, 9:00 AM–3:00 PM (CDMX Time).'
+        )}
+        primaryButton={{
+          label: tr('Elegir Día y Horario', 'Pick Day & Time'),
+          anchorId: 'booking',
+          icon: <Calendar size={18} aria-hidden="true" />,
+        }}
+        secondaryButton={{
+          label: tr('Probar Plataforma', 'Launch Platform'),
+          route: 'signup',
+          icon: <ArrowRight size={18} aria-hidden="true" />,
+        }}
+        trustHighlight={tr('Lun – Vie · 9:00 AM – 3:00 PM CDMX', 'Mon – Fri · 9:00 AM – 3:00 PM CDMX')}
+        trustText={tr('Videollamada ~45 min · Ingeniería WiseShips', '~45 min Video Call · WiseShips Engineering')}
+        onNavigate={onNavigate}
+        visual={
+          <div className="pbv pbv--cal reveal is-visible d-2" aria-hidden="true">
+            <div className="clock">
+              <span className="clock__h" />
+              <span className="clock__m" />
             </div>
 
-            <div className="grid grid-cols-3 gap-3 sm:gap-6 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[#ECECE7] lg:pl-7 tabular-nums shrink-0">
-              <div>
-                <strong className="block text-[15px] sm:text-[17px] font-extrabold text-[#111111]">~45 min</strong>
-                <span className="text-[11px] sm:text-[11.5px] text-[#6B6B65]">Duración aprox.</span>
+            <div className="dcal">
+              <div className="dcal__rings">
+                <i />
+                <i />
+                <i />
               </div>
-              <div>
-                <strong className="block text-[15px] sm:text-[17px] font-extrabold text-[#111111]">Lun – Vie</strong>
-                <span className="text-[11px] sm:text-[11.5px] text-[#6B6B65]">9:00 AM – 3:00 PM</span>
-              </div>
-              <div>
-                <strong className="block text-[15px] sm:text-[17px] font-extrabold text-[#5B7A00]">CDMX</strong>
-                <span className="text-[11px] sm:text-[11.5px] text-[#6B6B65]">Hora Centro</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* ===== Mesa Principal de Agendamiento ===== */}
-      <section className="py-10 sm:py-12 bg-[#FAF9F6]" id="booking">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-            {/* Columna Izquierda: Agenda y Anfitrión */}
-            <aside className="lg:col-span-5 rounded-[24px] bg-[#0B0E14] text-white p-6 sm:p-7 border border-slate-800/80 shadow-[0_24px_60px_-28px_rgba(11,14,20,0.45)]">
-              <div className="flex items-center justify-between gap-3 pb-5 border-b border-white/10">
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <img
-                    src={IMAGES.team1}
-                    alt="David Chávez, Director de Implementación WiseShips"
-                    width={52}
-                    height={52}
-                    referrerPolicy="no-referrer"
-                    className="h-13 w-13 rounded-xl object-cover shrink-0 border border-white/15"
-                  />
-                  <div className="min-w-0">
-                    <strong className="block text-[15px] font-bold text-white truncate">David Chávez</strong>
-                    <span className="block text-[12px] text-slate-300 truncate">
-                      Director de Producto &amp; Logística
-                    </span>
-                  </div>
-                </div>
-                <span className="shrink-0 text-[10.5px] font-bold uppercase tracking-wider text-[#D4FF3F]">
-                  Videollamada
+              <div className="dcal__head">
+                <b>{tr('Sesión Operativa WiseShips', 'WiseShips Operational Session')}</b>
+                <span>{tr('Hora Centro de México (CDMX) · ~45 min', 'Mexico City Time (CDMX) · ~45 min')}</span>
+              </div>
+
+              <div className="dcal__day tabular-nums">
+                <b>{String(selectedDayObj?.dayNum ?? 12).padStart(2, '0')}</b>
+                <span>
+                  {selectedDayObj?.weekdayShort} · {selectedDayObj?.monthShort}
+                  <small>{tr('Lunes a Viernes · 9:00 AM – 3:00 PM', 'Monday to Friday · 9:00 AM – 3:00 PM')}</small>
                 </span>
               </div>
 
-              {/* Ficha Técnica de la Sesión */}
-              <div className="grid grid-cols-2 gap-3 py-4 border-b border-white/10 text-left tabular-nums">
-                <div className="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2.5">
-                  <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
+              <ul className="dcal__slots tabular-nums">
+                {slotsForSelectedDay.slice(0, 6).map((slot) => {
+                  const isPicked = selectedSlotObj.label === slot.label && !slot.disabled;
+                  return (
+                    <li
+                      key={slot.label}
+                      className={slot.disabled ? 'is-taken' : isPicked ? 'is-pick' : undefined}
+                    >
+                      {slot.label.replace(':00 ', '').replace(':45 ', ':45').replace(':30 ', ':30')}
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div className="dcal__who">
+                <span className="person__av av-a">WS</span>
+                <span>{tr('Ingeniería & Producto · Migración sin Excel', 'Engineering & Product · Excel-Free Migration')}</span>
+              </div>
+            </div>
+
+            <span className="dcal__ok tabular-nums">
+              <CheckCircle2 size={16} />
+              {selectedSlotObj.label} CDMX {tr('disponible', 'available')}
+            </span>
+          </div>
+        }
+      />
+
+      <section className="sec" id="booking">
+        <div className="wrap">
+          <div className="reach">
+            <aside className="reach__side reveal">
+              <span className="eyebrow">{tr('Sesión Operativa · ~45 min', 'Operational Session · ~45 min')}</span>
+              <h2>
+                {tr('Recorrido en vivo', 'Live walkthrough')} <span className="serif">{tr('sin Excel', 'without Excel')}</span>
+              </h2>
+              <p>
+                {tr(
+                  'Revisión técnica directa con nuestro equipo en español o inglés: evaluamos tus tarifas, seguimiento de contenedores ISO 6346, bóveda AWS S3 y Carta Porte 3.1.',
+                  'Direct technical walkthrough with our team in English or Spanish: we review your rate sheets, ISO 6346 container tracking, AWS S3 vault, and Carta Porte 3.1.'
+                )}
+              </p>
+
+              <div className="grid grid-cols-2 gap-2.5 mb-6 tabular-nums">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-3">
+                  <span className="flex items-center gap-1.5 text-[11px] text-white/60">
                     <Clock size={12} className="text-[#D4FF3F]" aria-hidden="true" />
-                    Duración aprox.
+                    {tr('Duración', 'Duration')}
                   </span>
-                  <strong className="block text-[13.5px] font-bold text-white mt-0.5">45 minutos</strong>
+                  <strong className="block text-[14px] font-bold text-white mt-0.5">
+                    {tr('~45 minutos', '~45 minutes')}
+                  </strong>
                 </div>
-                <div className="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2.5">
-                  <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-3">
+                  <span className="flex items-center gap-1.5 text-[11px] text-white/60">
                     <Calendar size={12} className="text-[#D4FF3F]" aria-hidden="true" />
-                    Días hábiles
+                    {tr('Ventana CDMX', 'CDMX Window')}
                   </span>
-                  <strong className="block text-[13.5px] font-bold text-white mt-0.5">Lunes a Viernes</strong>
+                  <strong className="block text-[14px] font-bold text-white mt-0.5">
+                    {tr('Lun–Vie 9am–3pm', 'Mon–Fri 9am–3pm')}
+                  </strong>
                 </div>
-                <div className="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2.5">
-                  <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-3">
+                  <span className="flex items-center gap-1.5 text-[11px] text-white/60">
                     <Globe size={12} className="text-[#D4FF3F]" aria-hidden="true" />
-                    Horario CDMX
+                    {tr('Formato', 'Format')}
                   </span>
-                  <strong className="block text-[13.5px] font-bold text-white mt-0.5">9:00 AM – 3:00 PM</strong>
+                  <strong className="block text-[14px] font-bold text-white mt-0.5">
+                    {tr('Videollamada 1-a-1', '1-on-1 Video Call')}
+                  </strong>
                 </div>
-                <div className="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2.5">
-                  <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-3">
+                  <span className="flex items-center gap-1.5 text-[11px] text-white/60">
                     <ShieldCheck size={12} className="text-[#D4FF3F]" aria-hidden="true" />
-                    Confidencialidad
+                    {tr('Confidencialidad', 'Confidentiality')}
                   </span>
-                  <strong className="block text-[13.5px] font-bold text-white mt-0.5">NDA disponible</strong>
+                  <strong className="block text-[14px] font-bold text-white mt-0.5">
+                    {tr('NDA disponible', 'Mutual NDA Ready')}
+                  </strong>
                 </div>
               </div>
 
-              {/* Agenda de 45 min */}
-              <div className="py-5 border-b border-white/10">
-                <h2 className="m-0 mb-3.5 text-[15px] font-bold text-white">
-                  Agenda de la sesión (~45 min)
-                </h2>
+              <div className="mb-6 pb-6 border-b border-dashed border-white/20">
+                <h3 className="m-0 mb-3 text-[15px] font-bold text-white">
+                  {tr('Agenda de los 45 minutos', '45-Minute Agenda')}
+                </h3>
                 <ol className="space-y-3">
                   {[
                     {
                       range: '0–10 min',
-                      title: 'Auditoría de Excel y rutas',
-                      desc: 'Detectamos cuellos de botella en cotizaciones, embarques e inspecciones.',
+                      title: tr('Mapeo de archivos y tráfico', 'Spreadsheet & dispatch mapping'),
+                      desc: tr(
+                        'Detectamos dónde se duplican capturas entre cotización, BL y facturación.',
+                        'We pinpoint where double entry happens across quoting, BL tracking, and invoicing.'
+                      ),
                     },
                     {
                       range: '10–30 min',
-                      title: 'Recorrido en vivo del CRM',
-                      desc: 'Operación multimodal, tracking ISO 6346, bóveda AWS S3 y CFDI 4.0.',
+                      title: tr('Demo en vivo con tus rutas', 'Live demo with your lanes'),
+                      desc: tr(
+                        'Cotizador FCL/LCL/LTL/FTL, tracking público ISO 6346, S3 y CFDI 4.0.',
+                        'FCL/LCL/LTL/FTL quoting, public ISO 6346 links, S3 vault, and CFDI 4.0.'
+                      ),
                     },
                     {
                       range: '30–45 min',
-                      title: 'Módulos a medida y arranque',
-                      desc: 'Plan de migración sin detener tráfico y alcance con nuestros ingenieros.',
+                      title: tr('Módulos a medida y arranque', 'Custom modules & rollout plan'),
+                      desc: tr(
+                        'Plan ordenado de migración con soporte directo de nuestros desarrolladores.',
+                        'Structured rollout roadmap backed directly by our in-house engineers.'
+                      ),
                     },
                   ].map((item) => (
                     <li key={item.range} className="flex items-start gap-3">
-                      <span className="shrink-0 w-[68px] text-[11px] font-bold text-[#D4FF3F] tabular-nums pt-0.5">
+                      <span className="shrink-0 w-[64px] text-[11px] font-bold text-[#D4FF3F] tabular-nums pt-0.5">
                         {item.range}
                       </span>
                       <div className="min-w-0">
-                        <strong className="block text-[13px] font-bold text-white">{item.title}</strong>
-                        <span className="block text-[12px] text-slate-300/90 leading-snug mt-0.5">{item.desc}</span>
+                        <strong className="block text-[13.5px] font-bold text-white">{item.title}</strong>
+                        <span className="block text-[12px] text-white/65 leading-snug mt-0.5">{item.desc}</span>
                       </div>
                     </li>
                   ))}
                 </ol>
               </div>
 
-              {/* Qué te llevas + Testimonio */}
-              <div className="pt-5 space-y-4">
-                <ul className="space-y-1.5 text-[12.5px] text-slate-200">
-                  {[
-                    'Mapa de migración de Excel a WiseShips',
-                    'Estimación real de horas y demoras ahorradas',
-                    'Acceso de prueba configurado para tu equipo',
-                  ].map((perk) => (
-                    <li key={perk} className="flex items-center gap-2">
-                      <CheckCircle2 size={14} className="text-[#D4FF3F] shrink-0" aria-hidden="true" />
-                      <span>{perk}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <figure className="m-0 pt-4 border-t border-white/10">
-                  <blockquote className="m-0 text-[12.5px] italic text-slate-300 leading-relaxed">
-                    “Detectamos 18 horas semanales perdidas desde la primera llamada. Dos semanas después ya timbrábamos
-                    Carta Porte y cotizábamos dentro del CRM.”
-                  </blockquote>
-                  <figcaption className="mt-2.5 flex items-center gap-2.5 text-[11.5px] text-slate-300">
-                    <span className="person__av av-a !w-7 !h-7 !text-[10px]" aria-hidden="true">
-                      SJ
+              <ul className="reach__ways">
+                <li>
+                  <a href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+                    <span className="reach__ico">
+                      <MessageCircle size={18} aria-hidden="true" />
                     </span>
                     <span>
-                      <strong className="text-white font-bold">Sara Jiménez</strong> · COO, Praxis Aduanas
+                      <small>{tr('Soporte WhatsApp directo', 'Direct WhatsApp Support')}</small>
+                      <b>{WHATSAPP_SUPPORT_DISPLAY}</b>
                     </span>
-                  </figcaption>
-                </figure>
+                    <ArrowUpRight size={18} className="reach__go" aria-hidden="true" />
+                  </a>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className="w-full text-left cursor-pointer border-0"
+                    onClick={() => onNavigate('contact')}
+                  >
+                    <span className="reach__ico">
+                      <Mail size={18} aria-hidden="true" />
+                    </span>
+                    <span>
+                      <small>{tr('¿Prefieres enviarnos un escrito?', 'Prefer to send a written note?')}</small>
+                      <b>{tr('Formulario de Contacto', 'Contact Form')}</b>
+                    </span>
+                    <ArrowUpRight size={18} className="reach__go" aria-hidden="true" />
+                  </button>
+                </li>
+                <li>
+                  <a href="mailto:jobs@wiseships.com">
+                    <span className="reach__ico">
+                      <UserPlus size={18} aria-hidden="true" />
+                    </span>
+                    <span>
+                      <small>{tr('Talento y Vacantes (Careers)', 'Talent & Openings (Careers)')}</small>
+                      <b>jobs@wiseships.com</b>
+                    </span>
+                    <ArrowUpRight size={18} className="reach__go" aria-hidden="true" />
+                  </a>
+                </li>
+              </ul>
 
-                <a
-                  href={WHATSAPP_SUPPORT_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/15 px-3.5 py-2.5 transition"
-                >
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-[#0B141A]">
-                      <MessageCircle size={14} aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-[11px] text-slate-300 leading-tight">¿Dudas antes de agendar?</span>
-                      <strong className="block text-[12.5px] font-bold text-[#D4FF3F] tabular-nums">
-                        WhatsApp Soporte {WHATSAPP_SUPPORT_DISPLAY}
-                      </strong>
-                    </span>
-                  </span>
-                  <ArrowUpRight size={15} className="text-slate-300 shrink-0" aria-hidden="true" />
-                </a>
+              <div className="reach__reply tabular-nums">
+                <div className="reach__reply-top">
+                  <span>{tr('Hora actual CDMX', 'Current CDMX Time')}</span>
+                  <b>{cdmxNow.timeDisplay}</b>
+                </div>
+                <p className="m-0 text-xs text-white/65 leading-relaxed">
+                  {tr(
+                    'Sesiones disponibles de lunes a viernes (9:00 AM – 3:00 PM CDMX) con confirmación inmediata y archivo de calendario .ics.',
+                    'Live sessions available Monday–Friday (9:00 AM – 3:00 PM CDMX) with instant confirmation and downloadable .ics invite.'
+                  )}
+                </p>
               </div>
             </aside>
 
-            {/* Columna Derecha: Selector Interactivo Lun-Vie 9am-3pm CDMX */}
-            <div className="lg:col-span-7 rounded-[24px] border border-[#E2E2DC] bg-[#FFFFFF] p-5 sm:p-8 shadow-[0_18px_50px_-28px_rgba(17,17,17,0.12)]">
+            <div className="form-card reveal d-1">
               {!booked ? (
                 <>
-                  {/* Indicador Segmented de 2 Pasos */}
+                  <div className="reach__head">
+                    <div>
+                      <span className="eyebrow">{tr('Reserva en línea', 'Online Scheduling')}</span>
+                      <h2>{tr('Elige horario y confirma', 'Choose slot & confirm')}</h2>
+                    </div>
+                    <HeadNote text={tr('cupo lun–vie CDMX', 'mon–fri CDMX slots')} up />
+                  </div>
+
                   <div
-                    className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F3F3EE] border border-[#E5E5E0] mb-6"
+                    className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[#F5F5F0] border border-[#E2E2DA] mb-7"
                     role="tablist"
-                    aria-label="Pasos para agendar reunión"
+                    aria-label={tr('Pasos para agendar reunión', 'Booking steps')}
                   >
                     <button
                       type="button"
@@ -529,57 +622,47 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                         setErrorMsg('');
                         setStep('schedule');
                       }}
-                      className={`h-10 rounded-lg text-[12.5px] sm:text-[13px] font-bold transition whitespace-nowrap cursor-pointer ${
+                      className={`h-11 rounded-xl text-[13px] font-bold transition whitespace-nowrap cursor-pointer ${
                         step === 'schedule'
-                          ? 'bg-[#FFFFFF] text-[#111111] shadow-[0_1px_3px_rgba(17,17,17,0.08)]'
-                          : 'text-[#5C5C56] hover:text-[#111111]'
+                          ? 'bg-[#111111] text-[#D4FF3F]'
+                          : 'text-[#5C5C56] hover:text-[#111111] bg-transparent'
                       }`}
                     >
-                      1. Día y Horario (CDMX)
+                      {tr('1. Día y Horario (CDMX)', '1. Day & Time (CDMX)')}
                     </button>
                     <button
                       type="button"
                       role="tab"
                       aria-selected={step === 'details'}
                       onClick={handleContinueToDetails}
-                      className={`h-10 rounded-lg text-[12.5px] sm:text-[13px] font-bold transition whitespace-nowrap cursor-pointer ${
+                      className={`h-11 rounded-xl text-[13px] font-bold transition whitespace-nowrap cursor-pointer ${
                         step === 'details'
-                          ? 'bg-[#FFFFFF] text-[#111111] shadow-[0_1px_3px_rgba(17,17,17,0.08)]'
-                          : 'text-[#5C5C56] hover:text-[#111111]'
+                          ? 'bg-[#111111] text-[#D4FF3F]'
+                          : 'text-[#5C5C56] hover:text-[#111111] bg-transparent'
                       }`}
                     >
-                      2. Datos de tu Empresa
+                      {tr('2. Datos de tu Empresa', '2. Company Details')}
                     </button>
                   </div>
 
                   {step === 'schedule' ? (
-                    <div className="space-y-6">
-                      {/* Barra de Zona Horaria CDMX */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#ECECE7]">
-                        <div>
-                          <h2 className="m-0 text-[1.15rem] font-extrabold text-[#111111]">
-                            Elige día hábil y horario disponible
-                          </h2>
-                          <p className="m-0 mt-0.5 text-[12.5px] text-[#5C5C56]">
-                            Atención de lunes a viernes · 9:00 AM a 3:00 PM (~45 min)
-                          </p>
-                        </div>
-                        <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#111111] bg-[#F5F5F0] border border-[#E2E2DC] rounded-lg px-2.5 py-1.5 tabular-nums">
-                          <Globe size={13} className="text-[#5B7A00]" aria-hidden="true" />
-                          CDMX ahora: {cdmxNow.timeDisplay}
-                        </span>
-                      </div>
-
-                      {/* Selector de 10 Días Hábiles (Lun–Vie) */}
+                    <div className="space-y-7">
                       <div>
-                        <div className="flex items-center justify-between gap-2 mb-2.5">
-                          <span className="text-[12.5px] font-bold text-[#111111]">
-                            Días disponibles (Lunes a Viernes)
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                          <span className="text-[13px] font-bold text-[#111111]">
+                            {tr('Días hábiles disponibles (Lunes a Viernes)', 'Available business days (Mon–Fri)')}
                           </span>
-                          <span className="text-[11.5px] text-[#6B6B65]">Sáb y Dom sin atención</span>
+                          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#111111] bg-[#FAF9F6] border border-[#E2E2DA] rounded-lg px-2.5 py-1 tabular-nums">
+                            <Globe size={13} className="text-[#5B7A00]" aria-hidden="true" />
+                            {tr('Hora CDMX · Sáb y Dom cerrado', 'CDMX Time · Sat & Sun closed')}
+                          </span>
                         </div>
 
-                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2" role="group" aria-label="Días hábiles lunes a viernes">
+                        <div
+                          className="grid grid-cols-2 sm:grid-cols-5 gap-2.5"
+                          role="group"
+                          aria-label={tr('Días hábiles lunes a viernes', 'Monday to Friday business days')}
+                        >
                           {businessDays.map((d) => {
                             const active = selectedDate === d.iso && !d.disabled;
                             return (
@@ -589,27 +672,27 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                                 disabled={d.disabled}
                                 aria-pressed={active}
                                 onClick={() => handleSelectDay(d)}
-                                className={`flex flex-col items-center justify-center rounded-xl border py-2.5 px-2 transition tabular-nums min-h-[68px] ${
+                                className={`flex flex-col items-center justify-center rounded-2xl border py-3 px-2 transition tabular-nums min-h-[76px] ${
                                   d.disabled
-                                    ? 'border-[#ECECE7] bg-[#F8F8F5] text-[#B0B0A8] cursor-not-allowed'
+                                    ? 'border-[#ECECE7] bg-[#FAF9F6] text-[#B0B0A8] cursor-not-allowed'
                                     : active
-                                      ? 'border-[#111111] bg-[#111111] text-white shadow-[0_8px_18px_-10px_rgba(17,17,17,0.5)] cursor-pointer'
-                                      : 'border-[#E2E2DC] bg-[#FFFFFF] text-[#111111] hover:border-[#111111]/45 cursor-pointer'
+                                      ? 'border-[#111111] bg-[#111111] text-white cursor-pointer'
+                                      : 'border-[#E2E2DA] bg-[#FFFFFF] text-[#111111] hover:border-[#111111] cursor-pointer'
                                 }`}
                               >
                                 <span
                                   className={`text-[10.5px] font-bold uppercase tracking-wider ${
-                                    active ? 'text-[#D4FF3F]' : d.disabled ? 'text-[#B0B0A8]' : 'text-[#6B6B65]'
+                                    active ? 'text-[#D4FF3F]' : d.disabled ? 'text-[#B0B0A8]' : 'text-[#5C5C56]'
                                   }`}
                                 >
                                   {d.weekdayShort}
                                 </span>
-                                <strong className="text-[17px] font-extrabold leading-tight my-0.5">
+                                <strong className="text-[18px] font-extrabold leading-tight my-0.5">
                                   {d.dayNum}
                                 </strong>
                                 <span
-                                  className={`text-[10.5px] font-medium ${
-                                    active ? 'text-slate-300' : d.disabled ? 'text-[#B0B0A8]' : 'text-[#6B6B65]'
+                                  className={`text-[11px] font-medium ${
+                                    active ? 'text-white/75' : d.disabled ? 'text-[#B0B0A8]' : 'text-[#6B6B65]'
                                   }`}
                                 >
                                   {d.monthShort}
@@ -620,19 +703,23 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                         </div>
                       </div>
 
-                      {/* Selector de Horarios 9am - 3pm CDMX */}
                       <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                          <span className="text-[12.5px] font-bold text-[#111111]">
-                            Horarios en Hora CDMX (sesión de ~45 min)
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                          <span className="text-[13px] font-bold text-[#111111]">
+                            {tr('Horarios en Hora CDMX (bloques de ~45 min)', 'CDMX Time Slots (~45 min blocks)')}
                           </span>
-                          <span className="text-[11.5px] text-[#6B6B65]">Ventana 9:00 AM – 3:00 PM</span>
+                          <span className="text-[12px] text-[#5C5C56] tabular-nums">
+                            9:00 AM – 3:00 PM
+                          </span>
                         </div>
 
                         <div
                           className="grid grid-cols-2 sm:grid-cols-4 gap-2.5"
                           role="group"
-                          aria-label="Horarios disponibles entre 9:00 AM y 3:00 PM hora CDMX"
+                          aria-label={tr(
+                            'Horarios disponibles entre 9:00 AM y 3:00 PM hora CDMX',
+                            'Available time slots between 9:00 AM and 3:00 PM CDMX'
+                          )}
                         >
                           {slotsForSelectedDay.map((slot) => {
                             const active = selectedSlotObj.label === slot.label && !slot.disabled;
@@ -646,27 +733,29 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                                   setSelectedTime(slot.label);
                                   setErrorMsg('');
                                 }}
-                                className={`rounded-xl border px-3 py-2.5 text-left transition tabular-nums ${
+                                className={`rounded-2xl border px-3.5 py-3 text-left transition tabular-nums ${
                                   slot.disabled
-                                    ? 'border-[#ECECE7] bg-[#F8F8F5] text-[#B0B0A8] cursor-not-allowed'
+                                    ? 'border-[#ECECE7] bg-[#FAF9F6] text-[#B0B0A8] cursor-not-allowed'
                                     : active
                                       ? 'border-[#111111] bg-[#111111] text-white cursor-pointer'
-                                      : 'border-[#E2E2DC] bg-[#FFFFFF] text-[#111111] hover:border-[#111111]/45 cursor-pointer'
+                                      : 'border-[#E2E2DA] bg-[#FFFFFF] text-[#111111] hover:border-[#111111] cursor-pointer'
                                 }`}
                               >
                                 <strong
-                                  className={`block text-[13px] font-extrabold ${
+                                  className={`block text-[13.5px] font-extrabold ${
                                     active ? 'text-[#D4FF3F]' : slot.disabled ? 'text-[#B0B0A8]' : 'text-[#111111]'
                                   }`}
                                 >
                                   {slot.label}
                                 </strong>
                                 <span
-                                  className={`block text-[10.5px] mt-0.5 ${
-                                    active ? 'text-slate-300' : slot.disabled ? 'text-[#B0B0A8]' : 'text-[#6B6B65]'
+                                  className={`block text-[11px] mt-0.5 ${
+                                    active ? 'text-white/75' : slot.disabled ? 'text-[#B0B0A8]' : 'text-[#6B6B65]'
                                   }`}
                                 >
-                                  {slot.disabled ? 'Horario cerrado' : `Hasta ${slot.endLabel}`}
+                                  {slot.disabled
+                                    ? tr('Horario cerrado', 'Slot closed')
+                                    : `${tr('Hasta', 'Until')} ${slot.endLabel}`}
                                 </span>
                               </button>
                             );
@@ -674,13 +763,22 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                         </div>
                       </div>
 
-                      {/* Resumen y Siguiente */}
-                      <div className="pt-4 border-t border-[#ECECE7] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      {errorMsg && (
+                        <div
+                          aria-live="polite"
+                          className="rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3 text-[13px] font-semibold text-[#991B1B] flex items-center gap-2"
+                        >
+                          <AlertCircle size={16} className="text-[#DC2626] shrink-0" aria-hidden="true" />
+                          <span>{errorMsg}</span>
+                        </div>
+                      )}
+
+                      <div className="pt-5 border-t border-[#E2E2DA] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="text-left">
-                          <span className="block text-[11px] font-bold uppercase tracking-wider text-[#6B6B65]">
-                            Horario seleccionado
+                          <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5C5C56]">
+                            {tr('Horario seleccionado', 'Selected slot')}
                           </span>
-                          <strong className="block text-[14px] font-extrabold text-[#111111] capitalize mt-0.5 tabular-nums">
+                          <strong className="block text-[14.5px] font-extrabold text-[#111111] capitalize mt-0.5 tabular-nums">
                             {selectedDayObj?.fullLabel} · {selectedSlotObj.label} – {selectedSlotObj.endLabel} (CDMX)
                           </strong>
                         </div>
@@ -688,26 +786,29 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                         <button
                           type="button"
                           onClick={handleContinueToDetails}
-                          className="h-12 rounded-xl bg-[#111111] hover:bg-[#1F1F1F] text-white font-bold text-[13.5px] pl-5 pr-2.5 inline-flex items-center justify-center gap-3 transition whitespace-nowrap shrink-0 cursor-pointer"
+                          className="btn-x btn-x--accent shrink-0"
                         >
-                          <span>Continuar con tus datos</span>
-                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#D4FF3F] text-[#111111]">
-                            <ArrowRight size={16} aria-hidden="true" />
+                          {tr('Continuar con tus datos', 'Continue to details')}
+                          <span className="btn-x__icon">
+                            <ArrowRight size={18} aria-hidden="true" />
                           </span>
                         </button>
                       </div>
                     </div>
                   ) : (
-                    <form onSubmit={handleSubmit} noValidate className="space-y-4">
-                      {/* Banner compacto del horario elegido */}
-                      <div className="rounded-xl border border-[#DFDFD8] bg-[#F6F6F2] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <Calendar size={16} className="text-[#5B7A00] shrink-0" aria-hidden="true" />
-                          <div className="min-w-0 text-[12.5px]">
+                    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                      <div className="rounded-2xl border border-[#E2E2DA] bg-[#FAF9F6] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#111111] text-[#D4FF3F] shrink-0">
+                            <Calendar size={16} aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0 text-[13px]">
                             <strong className="block font-extrabold text-[#111111] capitalize truncate tabular-nums">
                               {selectedDayObj?.fullLabel} · {selectedSlotObj.label} – {selectedSlotObj.endLabel} CDMX
                             </strong>
-                            <span className="block text-[#5C5C56]">Sesión operativa · Duración aprox. 45 minutos</span>
+                            <span className="block text-[#5C5C56]">
+                              {tr('Sesión operativa · Duración aprox. 45 minutos', 'Operational session · Approx. 45 minutes')}
+                            </span>
                           </div>
                         </div>
                         <button
@@ -716,105 +817,109 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                             setErrorMsg('');
                             setStep('schedule');
                           }}
-                          className="text-[12px] font-bold text-[#111111] underline bg-transparent border-0 p-0 cursor-pointer whitespace-nowrap"
+                          className="text-[12.5px] font-bold text-[#111111] underline bg-transparent border-0 p-0 cursor-pointer whitespace-nowrap"
                         >
-                          Cambiar horario
+                          {tr('Cambiar horario', 'Change slot')}
                         </button>
                       </div>
 
-                      {/* Campos de Contacto en Grid Alineado */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div>
-                          <label htmlFor="wizName" className="block text-[12.5px] font-bold text-[#111111] mb-1.5">
-                            Nombre completo *
+                      <div className="form-row">
+                        <div className="form-group mb-0">
+                          <label htmlFor="wizName" className="inline-flex items-center gap-1.5">
+                            <User size={14} className="text-[#5C5C56]" aria-hidden="true" />
+                            {tr('Nombre completo *', 'Full name *')}
                           </label>
-                          <div className="flex items-center gap-2 h-11 px-3 rounded-xl border border-[#DFDFD8] bg-[#F8F8F5] focus-within:bg-[#FFFFFF] focus-within:border-[#111111] transition">
-                            <User size={15} className="text-[#787870] shrink-0" aria-hidden="true" />
-                            <input
-                              type="text"
-                              id="wizName"
-                              value={name}
-                              onChange={(e) => {
-                                setName(e.target.value);
-                                if (errorMsg) setErrorMsg('');
-                              }}
-                              placeholder="Alejandro Morales"
-                              autoComplete="name"
-                              required
-                              className="w-full h-full bg-transparent border-0 text-[13.5px] font-medium text-[#111111] placeholder:text-[#9A9A90] focus:outline-none"
-                            />
-                          </div>
+                          <input
+                            className="form-control"
+                            type="text"
+                            id="wizName"
+                            value={name}
+                            onChange={(e) => {
+                              setName(e.target.value);
+                              if (errorMsg) setErrorMsg('');
+                            }}
+                            placeholder="Alejandro Morales"
+                            autoComplete="name"
+                            required
+                          />
                         </div>
 
-                        <div>
-                          <label htmlFor="wizEmail" className="block text-[12.5px] font-bold text-[#111111] mb-1.5">
-                            Correo corporativo *
+                        <div className="form-group mb-0">
+                          <label htmlFor="wizEmail" className="inline-flex items-center gap-1.5">
+                            <Mail size={14} className="text-[#5C5C56]" aria-hidden="true" />
+                            {tr('Correo corporativo *', 'Corporate email *')}
                           </label>
-                          <div className="flex items-center gap-2 h-11 px-3 rounded-xl border border-[#DFDFD8] bg-[#F8F8F5] focus-within:bg-[#FFFFFF] focus-within:border-[#111111] transition">
-                            <Mail size={15} className="text-[#787870] shrink-0" aria-hidden="true" />
-                            <input
-                              type="email"
-                              id="wizEmail"
-                              value={email}
-                              onChange={(e) => {
-                                setEmail(e.target.value);
-                                if (errorMsg) setErrorMsg('');
-                              }}
-                              placeholder="alejandro@forwarder.com"
-                              autoComplete="email"
-                              required
-                              className="w-full h-full bg-transparent border-0 text-[13.5px] font-medium text-[#111111] placeholder:text-[#9A9A90] focus:outline-none"
-                            />
-                          </div>
+                          <input
+                            className="form-control"
+                            type="email"
+                            id="wizEmail"
+                            value={email}
+                            onChange={(e) => {
+                              setEmail(e.target.value);
+                              if (errorMsg) setErrorMsg('');
+                            }}
+                            placeholder={tr('alejandro@forwarder.com', 'alex@forwarder.com')}
+                            autoComplete="email"
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      <div className="form-row">
+                        <div className="form-group mb-0">
+                          <label htmlFor="wizCompany" className="inline-flex items-center gap-1.5">
+                            <Building2 size={14} className="text-[#5C5C56]" aria-hidden="true" />
+                            {tr('Empresa *', 'Company *')}
+                          </label>
+                          <input
+                            className="form-control"
+                            type="text"
+                            id="wizCompany"
+                            value={company}
+                            onChange={(e) => {
+                              setCompany(e.target.value);
+                              if (errorMsg) setErrorMsg('');
+                            }}
+                            placeholder={tr('Operadora Logística Ejemplo S.A. de C.V.', 'Global Freight Forwarders LLC')}
+                            autoComplete="organization"
+                            required
+                          />
                         </div>
 
-                        <div>
-                          <label htmlFor="wizCompany" className="block text-[12.5px] font-bold text-[#111111] mb-1.5">
-                            Empresa *
-                          </label>
-                          <div className="flex items-center gap-2 h-11 px-3 rounded-xl border border-[#DFDFD8] bg-[#F8F8F5] focus-within:bg-[#FFFFFF] focus-within:border-[#111111] transition">
-                            <Building2 size={15} className="text-[#787870] shrink-0" aria-hidden="true" />
-                            <input
-                              type="text"
-                              id="wizCompany"
-                              value={company}
-                              onChange={(e) => {
-                                setCompany(e.target.value);
-                                if (errorMsg) setErrorMsg('');
-                              }}
-                              placeholder="Navis Cargo S.A."
-                              autoComplete="organization"
-                              required
-                              className="w-full h-full bg-transparent border-0 text-[13.5px] font-medium text-[#111111] placeholder:text-[#9A9A90] focus:outline-none"
-                            />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label htmlFor="wizIndustry" className="block text-[12.5px] font-bold text-[#111111] mb-1.5">
-                            Giro operativo
-                          </label>
+                        <div className="form-group mb-0">
+                          <label htmlFor="wizIndustry">{tr('Giro operativo', 'Operation profile')}</label>
                           <select
                             id="wizIndustry"
                             value={industry}
                             onChange={(e) => setIndustry(e.target.value)}
-                            className="w-full h-11 px-3 rounded-xl border border-[#DFDFD8] bg-[#F8F8F5] text-[13.5px] font-semibold text-[#111111] focus:bg-[#FFFFFF] focus:border-[#111111] focus:outline-none cursor-pointer"
+                            className="form-select cursor-pointer"
                           >
-                            <option value="Freight Forwarder">Freight Forwarder / Agente de Carga</option>
-                            <option value="Empresa de Inspecciones">Empresa de Inspecciones y Previos</option>
-                            <option value="Agente Aduanal">Agencia Aduanal</option>
-                            <option value="Operador 3PL">Operador 3PL / Almacén Fiscal</option>
-                            <option value="Importador / Exportador">Importador / Exportador</option>
-                            <option value="Autotransporte">Autotransporte Nacional e Internacional</option>
+                            <option value="Freight Forwarder">
+                              {tr('Freight Forwarder / Agente de Carga', 'Freight Forwarder / NVOCC')}
+                            </option>
+                            <option value="Empresa de Inspecciones">
+                              {tr('Empresa de Inspecciones y Previos', 'Cargo Inspection & Pre-Check Firm')}
+                            </option>
+                            <option value="Agente Aduanal">
+                              {tr('Agencia Aduanal', 'Customs Brokerage')}
+                            </option>
+                            <option value="Operador 3PL">
+                              {tr('Operador 3PL / Almacén Fiscal', '3PL / Bonded Warehouse')}
+                            </option>
+                            <option value="Importador / Exportador">
+                              {tr('Importador / Exportador', 'Importer / Exporter')}
+                            </option>
+                            <option value="Autotransporte">
+                              {tr('Autotransporte Nacional e Internacional', 'Domestic & Cross-Border Trucking')}
+                            </option>
                           </select>
                         </div>
                       </div>
 
-                      {/* Equipo y Volumen */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <span className="block text-[12.5px] font-bold text-[#111111] mb-1.5">
-                            Tamaño del equipo
+                          <span className="block text-[0.88rem] font-bold text-[#111111] mb-2">
+                            {tr('Tamaño del equipo', 'Team size')}
                           </span>
                           <div className="grid grid-cols-4 gap-1.5">
                             {['1–10', '11–50', '51–200', '200+'].map((sz) => (
@@ -822,10 +927,10 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                                 key={sz}
                                 type="button"
                                 onClick={() => setTeamSize(sz)}
-                                className={`h-9 rounded-lg border text-[12px] font-bold transition cursor-pointer tabular-nums ${
+                                className={`h-10 rounded-xl border text-[12px] font-bold transition cursor-pointer tabular-nums ${
                                   teamSize === sz
-                                    ? 'border-[#111111] bg-[#111111] text-white'
-                                    : 'border-[#E2E2DC] bg-white text-[#5C5C56] hover:text-[#111111]'
+                                    ? 'border-[#111111] bg-[#111111] text-[#D4FF3F]'
+                                    : 'border-[#E2E2DA] bg-[#FAF9F6] text-[#5C5C56] hover:text-[#111111] hover:border-[#111111]'
                                 }`}
                               >
                                 {sz}
@@ -835,19 +940,19 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                         </div>
 
                         <div>
-                          <span className="block text-[12.5px] font-bold text-[#111111] mb-1.5">
-                            Embarques mensuales
+                          <span className="block text-[0.88rem] font-bold text-[#111111] mb-2">
+                            {tr('Embarques mensuales', 'Monthly shipments')}
                           </span>
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                          <div className="grid grid-cols-4 gap-1.5">
                             {['1–50 / mes', '51–200 / mes', '201–500 / mes', '500+ / mes'].map((vol) => (
                               <button
                                 key={vol}
                                 type="button"
                                 onClick={() => setMonthlyVolume(vol)}
-                                className={`h-9 rounded-lg border text-[11px] font-bold transition cursor-pointer tabular-nums px-1 truncate ${
+                                className={`h-10 rounded-xl border text-[11px] font-bold transition cursor-pointer tabular-nums px-1 truncate ${
                                   monthlyVolume === vol
-                                    ? 'border-[#111111] bg-[#111111] text-white'
-                                    : 'border-[#E2E2DC] bg-white text-[#5C5C56] hover:text-[#111111]'
+                                    ? 'border-[#111111] bg-[#111111] text-[#D4FF3F]'
+                                    : 'border-[#E2E2DA] bg-[#FAF9F6] text-[#5C5C56] hover:text-[#111111] hover:border-[#111111]'
                                 }`}
                               >
                                 {vol.replace(' / mes', '')}
@@ -857,17 +962,32 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                         </div>
                       </div>
 
-                      {/* Objetivos */}
                       <div>
-                        <span className="block text-[12.5px] font-bold text-[#111111] mb-1.5">
-                          ¿Qué módulos deseas revisar en la sesión?
+                        <span className="block text-[0.88rem] font-bold text-[#111111] mb-2">
+                          {tr('¿Qué módulos deseas revisar en la sesión?', 'Which modules should we review?')}
                         </span>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           {[
-                            { value: 'Ahorrar horas en tráfico', label: 'Ahorrar horas en tráfico / Excel', icon: Clock },
-                            { value: 'Control de márgenes', label: 'Márgenes, CFDI 4.0 y Carta Porte', icon: Wallet },
-                            { value: 'Tracking en vivo 24/7', label: 'Tracking en vivo para clientes', icon: Headphones },
-                            { value: 'Módulos a medida', label: 'Módulos e inspecciones a medida', icon: UserPlus },
+                            {
+                              value: 'Ahorrar horas en tráfico',
+                              label: tr('Ahorrar horas en tráfico / Excel', 'Save dispatch & Excel hours'),
+                              icon: Clock,
+                            },
+                            {
+                              value: 'Control de márgenes',
+                              label: tr('Márgenes, CFDI 4.0 y Carta Porte', 'Margins, CFDI 4.0 & Carta Porte'),
+                              icon: Wallet,
+                            },
+                            {
+                              value: 'Tracking en vivo 24/7',
+                              label: tr('Tracking en vivo para clientes', 'Live tracking links for clients'),
+                              icon: Headphones,
+                            },
+                            {
+                              value: 'Módulos a medida',
+                              label: tr('Módulos e inspecciones a medida', 'Custom modules & inspections'),
+                              icon: UserPlus,
+                            },
                           ].map((g) => {
                             const Icon = g.icon;
                             const active = goals.includes(g.value);
@@ -877,13 +997,13 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                                 type="button"
                                 onClick={() => toggleGoal(g.value)}
                                 aria-pressed={active}
-                                className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-[12.5px] font-semibold transition cursor-pointer ${
+                                className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-[13px] font-semibold transition cursor-pointer ${
                                   active
-                                    ? 'border-[#111111] bg-[#F5F9E4] text-[#111111]'
-                                    : 'border-[#E2E2DC] bg-white text-[#5C5C56] hover:border-[#111111]/40'
+                                    ? 'border-[#111111] bg-[#111111] text-white'
+                                    : 'border-[#E2E2DA] bg-[#FAF9F6] text-[#5C5C56] hover:border-[#111111]'
                                 }`}
                               >
-                                <Icon size={15} className={active ? 'text-[#5B7A00]' : 'text-[#8C8C84]'} aria-hidden="true" />
+                                <Icon size={16} className={active ? 'text-[#D4FF3F]' : 'text-[#8C8C84]'} aria-hidden="true" />
                                 <span className="truncate">{g.label}</span>
                               </button>
                             );
@@ -891,51 +1011,53 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                         </div>
                       </div>
 
-                      {/* Notas operativas */}
-                      <div>
-                        <label htmlFor="wizChallenge" className="block text-[12.5px] font-bold text-[#111111] mb-1.5">
-                          Proceso manual o módulo que quieres ver (opcional)
+                      <div className="form-group mb-0">
+                        <label htmlFor="wizChallenge">
+                          {tr(
+                            'Proceso manual o módulo que quieres ver (opcional)',
+                            'Manual process or module you want to focus on (optional)'
+                          )}
                         </label>
                         <textarea
                           id="wizChallenge"
                           rows={2}
                           value={challenge}
                           onChange={(e) => setChallenge(e.target.value)}
-                          placeholder="Ej. Seguimiento de contenedores en Manzanillo, actas de inspección o timbrado Carta Porte."
-                          className="w-full rounded-xl border border-[#DFDFD8] bg-[#F8F8F5] px-3.5 py-2.5 text-[13.5px] font-medium text-[#111111] placeholder:text-[#9A9A90] focus:bg-[#FFFFFF] focus:border-[#111111] focus:outline-none"
+                          placeholder={tr(
+                            'Ej. Seguimiento de contenedores en Manzanillo, actas de inspección o timbrado Carta Porte.',
+                            'E.g. Container tracking at port, pre-inspection photo reports, or Carta Porte billing.'
+                          )}
+                          className="form-control min-h-[84px]"
                         />
                       </div>
 
                       {errorMsg && (
                         <div
                           aria-live="polite"
-                          className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[12.5px] font-semibold text-rose-900 flex items-center gap-2"
+                          className="rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3 text-[13px] font-semibold text-[#991B1B] flex items-center gap-2"
                         >
-                          <AlertCircle size={16} className="text-rose-600 shrink-0" aria-hidden="true" />
+                          <AlertCircle size={16} className="text-[#DC2626] shrink-0" aria-hidden="true" />
                           <span>{errorMsg}</span>
                         </div>
                       )}
 
-                      <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+                      <div className="pt-4 border-t border-[#E2E2DA] flex flex-wrap items-center justify-between gap-3">
                         <button
                           type="button"
                           onClick={() => {
                             setErrorMsg('');
                             setStep('schedule');
                           }}
-                          className="h-11 rounded-xl border border-[#DFDFD8] bg-white hover:bg-[#F5F5F0] px-4 text-[13px] font-bold text-[#111111] inline-flex items-center gap-2 transition cursor-pointer"
+                          className="btn-x btn-x--ghost"
                         >
-                          <ArrowLeft size={15} aria-hidden="true" />
-                          Atrás
+                          <ArrowLeft size={16} aria-hidden="true" />
+                          {tr('Atrás', 'Back')}
                         </button>
 
-                        <button
-                          type="submit"
-                          className="h-12 rounded-xl bg-[#111111] hover:bg-[#1F1F1F] text-white font-bold text-[13.5px] pl-5 pr-2.5 inline-flex items-center gap-3 transition cursor-pointer"
-                        >
-                          <span>Confirmar Reunión (~45 min)</span>
-                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#D4FF3F] text-[#111111]">
-                            <CheckCheck size={16} aria-hidden="true" />
+                        <button type="submit" className="btn-x btn-x--accent">
+                          {tr('Confirmar Reunión (~45 min)', 'Confirm Session (~45 min)')}
+                          <span className="btn-x__icon">
+                            <CheckCheck size={17} aria-hidden="true" />
                           </span>
                         </button>
                       </div>
@@ -943,44 +1065,43 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                   )}
                 </>
               ) : (
-                <div className="py-6 sm:py-8 text-left space-y-5" aria-live="polite">
-                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#D4FF3F] text-[#111111]">
+                <div className="py-6 sm:py-8 text-left space-y-6" aria-live="polite">
+                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D4FF3F] text-[#111111]">
                     <CheckCheck size={24} aria-hidden="true" />
                   </div>
 
                   <div>
-                    <p className="m-0 mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#5B7A00]">
-                      Cita Confirmada · Hora CDMX
-                    </p>
-                    <h2 className="m-0 text-[1.6rem] sm:text-[1.9rem] font-extrabold tracking-tight text-[#111111]">
-                      ¡Tu sesión operativa quedó agendada!
+                    <span className="eyebrow">{tr('Cita Confirmada · Hora CDMX', 'Booking Confirmed · CDMX Time')}</span>
+                    <h2 className="m-0 text-[1.7rem] sm:text-[2rem] font-extrabold tracking-tight text-[#111111]">
+                      {tr('¡Tu sesión operativa quedó agendada!', 'Your operational session is scheduled!')}
                     </h2>
-                    <p className="m-0 mt-2 text-[14.5px] leading-relaxed text-[#5C5C56]">
-                      Preparamos el acceso de videollamada para <strong>{company}</strong> y enviamos los detalles a{' '}
+                    <p className="m-0 mt-2 text-[15px] leading-relaxed text-[#5C5C56]">
+                      {tr('Preparamos el acceso de videollamada para', 'We prepared the video invite for')}{' '}
+                      <strong>{company}</strong> {tr('y enviamos los detalles a', 'and sent details to')}{' '}
                       <strong>{email}</strong>.
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-[#E2E2DC] bg-[#F8F8F5] p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px] tabular-nums">
+                  <div className="rounded-2xl border border-[#E2E2DA] bg-[#FAF9F6] p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13.5px] tabular-nums">
                     <div>
-                      <span className="block text-[11px] font-bold uppercase tracking-wider text-[#6B6B65]">
-                        Fecha y horario CDMX
+                      <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5C5C56]">
+                        {tr('Fecha y horario CDMX', 'Date & CDMX Time')}
                       </span>
-                      <strong className="block font-extrabold text-[#111111] capitalize mt-0.5">
+                      <strong className="block font-extrabold text-[#111111] capitalize mt-1">
                         {selectedDayObj?.fullLabel} · {selectedSlotObj.label} – {selectedSlotObj.endLabel}
                       </strong>
                     </div>
                     <div>
-                      <span className="block text-[11px] font-bold uppercase tracking-wider text-[#6B6B65]">
-                        Duración y formato
+                      <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5C5C56]">
+                        {tr('Duración y formato', 'Duration & Format')}
                       </span>
-                      <strong className="block font-extrabold text-[#111111] mt-0.5">
-                        ~45 minutos · Videollamada con David Chávez
+                      <strong className="block font-extrabold text-[#111111] mt-1">
+                        {tr('~45 minutos · Videollamada con Ingeniería WiseShips', '~45 minutes · Video call with WiseShips Engineering')}
                       </strong>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
                     <button
                       type="button"
                       onClick={() =>
@@ -989,12 +1110,15 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                           start24: selectedSlotObj.start24,
                           company,
                           name,
+                          lang,
                         })
                       }
-                      className="h-11 rounded-xl bg-[#111111] hover:bg-[#1F1F1F] text-white px-4 text-[13px] font-bold inline-flex items-center gap-2 transition cursor-pointer"
+                      className="btn-x btn-x--accent"
                     >
-                      <CalendarPlus size={16} className="text-[#D4FF3F]" aria-hidden="true" />
-                      Agregar a Calendario (.ics)
+                      {tr('Agregar a Calendario (.ics)', 'Add to Calendar (.ics)')}
+                      <span className="btn-x__icon">
+                        <CalendarPlus size={17} aria-hidden="true" />
+                      </span>
                     </button>
 
                     <button
@@ -1003,17 +1127,17 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
                         setBooked(false);
                         setStep('schedule');
                       }}
-                      className="h-11 rounded-xl border border-[#DFDFD8] bg-white hover:bg-[#F5F5F0] px-4 text-[13px] font-bold text-[#111111] transition cursor-pointer"
+                      className="btn-x btn-x--ghost"
                     >
-                      Elegir otro horario
+                      {tr('Elegir otro horario', 'Pick another time')}
                     </button>
 
                     <button
                       type="button"
                       onClick={() => onNavigate('home-1')}
-                      className="h-11 px-3 text-[13px] font-bold text-[#5C5C56] hover:text-[#111111] bg-transparent border-0 cursor-pointer"
+                      className="px-3 py-2 text-[13.5px] font-bold text-[#5C5C56] hover:text-[#111111] bg-transparent border-0 cursor-pointer"
                     >
-                      Volver al Inicio →
+                      {tr('Volver al Inicio →', 'Back to Home →')}
                     </button>
                   </div>
                 </div>
@@ -1023,123 +1147,131 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
         </div>
       </section>
 
-      {/* ===== Results Section ===== */}
       <section className="sec sec--surface" id="results">
         <div className="wrap">
           <div className="sec-head">
             <div className="reveal">
-              <span className="eyebrow">Después de la sesión</span>
+              <span className="eyebrow">{tr('Qué obtienes en la sesión', 'What you get in 45 minutes')}</span>
               <h2>
-                Una reunión de 45 min, <span className="serif">resultados medibles</span>
+                {tr('Una reunión de ~45 min,', 'One ~45-min diagnostic,')}{' '}
+                <span className="serif">{tr('plan claro de acción', 'clear action roadmap')}</span>
               </h2>
             </div>
             <p className="reveal d-1">
-              La mayoría de los Freight Forwarders y Empresas de Inspecciones pasa de la reunión inicial a dejar atrás
-              Excel en menos de dos semanas.
+              {tr(
+                'Sin discursos genéricos: analizamos tus archivos actuales y definimos la ruta exacta para centralizar tus embarques e inspecciones.',
+                'No canned sales pitch: we inspect your live files and map the exact path to centralize shipments and inspections.'
+              )}
             </p>
           </div>
 
           <div className="callwins">
-            <figure className="callwin reveal">
+            <article className="callwin reveal">
               <span className="callwin__num">
-                <s>3 días</s>
-                <span className="ic" aria-hidden="true">
-                  <ArrowRight size={18} />
-                </span>
-                <b>45 min</b>
+                <b>01</b>
               </span>
-              <span className="callwin__what">Alta de importadores y tarifas</span>
+              <span className="callwin__what">{tr('Mapeo de Hojas de Excel', 'Spreadsheet Workflow Audit')}</span>
               <blockquote>
-                “La reunión nos dio la ruta exacta que necesitábamos. Cargar tarifas y configurar cuentas ahora toma
-                minutos.”
+                {tr(
+                  'Identificamos en qué pasos de cotización, seguimiento BL o cierre administrativo se duplica trabajo manual.',
+                  'We pinpoint exactly where quoting, BL tracking, and month-end reconciliation create duplicate manual work.'
+                )}
               </blockquote>
               <figcaption>
                 <span className="person__av av-b" aria-hidden="true">
-                  TW
+                  01
                 </span>
                 <span>
-                  <b>Tomás Vega</b>Director, Navis Cargo
+                  <b>{tr('Diagnóstico Operativo', 'Operations Audit')}</b>
+                  {tr('Tráfico, aduanas e inspecciones', 'Dispatch, customs & inspections')}
                 </span>
               </figcaption>
-            </figure>
+            </article>
 
-            <figure className="callwin callwin--dark reveal d-1">
+            <article className="callwin callwin--dark reveal d-1">
               <span className="callwin__num">
-                <s>0%</s>
-                <span className="ic" aria-hidden="true">
-                  <ArrowRight size={18} />
-                </span>
-                <b>40%</b>
+                <b>02</b>
               </span>
-              <span className="callwin__what">Seguimiento automatizado a clientes</span>
+              <span className="callwin__what">{tr('Recorrido con tus Rutas y CFDI 4.0', 'Live Tour with Your Lanes & CFDI 4.0')}</span>
               <blockquote>
-                “Dos semanas después del recorrido ya teníamos enlaces geoespaciales y alertas automáticas en cada carga.”
+                {tr(
+                  'Probamos en vivo el cotizador multimodal, seguimiento ISO 6346, compresor VUCEM y timbrado Carta Porte 3.1.',
+                  'Live test of the multimodal quoter, ISO 6346 container tracker, VUCEM PDF compressor, and Carta Porte 3.1.'
+                )}
               </blockquote>
               <figcaption>
                 <span className="person__av av-a" aria-hidden="true">
-                  RM
+                  02
                 </span>
                 <span>
-                  <b>Raquel Mora</b>VP Operaciones, Nordic 3PL
+                  <b>{tr('Demo Funcional', 'Functional Demo')}</b>
+                  {tr('Tarifarios, AWS S3 y FacturAPI', 'Rate sheets, AWS S3 & FacturAPI')}
                 </span>
               </figcaption>
-            </figure>
+            </article>
 
-            <figure className="callwin reveal d-2">
+            <article className="callwin reveal d-2">
               <span className="callwin__num">
-                <s>6h</s>
-                <span className="ic" aria-hidden="true">
-                  <ArrowRight size={18} />
-                </span>
-                <b>20 min</b>
+                <b>03</b>
               </span>
-              <span className="callwin__what">Timbrado CFDI y conciliación</span>
+              <span className="callwin__what">{tr('Alcance de Módulos a la Medida', 'Custom Module Scope')}</span>
               <blockquote>
-                “Llegamos buscando resolver retrasos de Carta Porte y salimos con un módulo hecho a nuestra medida.”
+                {tr(
+                  'Definimos qué reglas particulares, reportes financieros o integraciones ERP requiere tu empresa con nuestro equipo interno.',
+                  'We define which custom approval rules, financial P&L reports, or ERP connectors your business needs with our in-house engineers.'
+                )}
               </blockquote>
               <figcaption>
                 <span className="person__av av-c" aria-hidden="true">
-                  NP
+                  03
                 </span>
                 <span>
-                  <b>Nadia Paredes</b>Líder Financiera, Vektor Cargo
+                  <b>{tr('Plan de Implementación', 'Rollout Blueprint')}</b>
+                  {tr('Fases y migración ordenada', 'Phased migration from Excel')}
                 </span>
               </figcaption>
-            </figure>
+            </article>
           </div>
         </div>
       </section>
 
-      {/* ===== Call FAQ Section ===== */}
       <section className="sec" id="faq">
         <div className="wrap">
           <div className="faq-grid">
             <div className="reveal">
-              <span className="eyebrow">Antes de agendar</span>
+              <span className="eyebrow">{tr('Antes de agendar', 'Before booking')}</span>
               <h2>
-                Sobre la <span className="serif">reunión</span>
+                {tr('Sobre la', 'About the')} <span className="serif">{tr('reunión', 'session')}</span>
               </h2>
               <p>
-                Sesiones de lunes a viernes, de 9:00 AM a 3:00 PM (Hora CDMX), con duración aproximada de 45 minutos.
+                {tr(
+                  'Sesiones de lunes a viernes, de 9:00 AM a 3:00 PM (Hora CDMX), con duración aproximada de 45 minutos.',
+                  'Live sessions Monday through Friday, 9:00 AM to 3:00 PM (CDMX Time), lasting approx. 45 minutes.'
+                )}
               </p>
 
               <div className="help-card">
                 <div className="help-card__top">
                   <span className="help-card__avatars" aria-hidden="true">
-                    <span className="person__av av-a">DC</span>
-                    <span className="person__av av-b">SM</span>
-                    <span className="person__av av-c">SL</span>
+                    <span className="person__av av-a">WS</span>
                   </span>
-                  <span className="help-card__status">Lun–Vie · 9am–3pm CDMX</span>
+                  <span className="help-card__status">
+                    {tr('Lun–Vie · 9am–3pm CDMX', 'Mon–Fri · 9am–3pm CDMX')}
+                  </span>
                 </div>
-                <h3>¿Prefieres escribirnos?</h3>
-                <p>Envíanos un mensaje y te responderemos en menos de un día hábil.</p>
+                <h3>{tr('¿Prefieres escribirnos?', 'Prefer writing to us?')}</h3>
+                <p>
+                  {tr(
+                    `Envíanos un mensaje por formulario o WhatsApp directo en ${WHATSAPP_SUPPORT_DISPLAY}.`,
+                    `Send us a written inquiry via our form or direct WhatsApp at ${WHATSAPP_SUPPORT_DISPLAY}.`
+                  )}
+                </p>
                 <button
                   type="button"
                   className="btn-x btn-x--accent"
                   onClick={() => onNavigate('contact')}
                 >
-                  Contáctanos
+                  {tr('Formulario de Contacto', 'Contact Form')}
                   <span className="btn-x__icon">
                     <ArrowUpRight size={18} aria-hidden="true" />
                   </span>
@@ -1148,7 +1280,7 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
             </div>
 
             <div className="faq faq--cards reveal d-1">
-              {BOOK_FAQS.map((item, idx) => (
+              {bookFaqs.map((item, idx) => (
                 <details className="faq__item" key={item.num} open={idx === 0}>
                   <summary>
                     <span className="faq__num">{item.num}</span>
@@ -1162,9 +1294,52 @@ export function BookCallPage({ onNavigate }: BookCallPageProps) {
         </div>
       </section>
 
+      <Cta2Banner
+        pt0
+        word="WISESHIPS"
+        kicker={tr('¿Listo para centralizar tu operación?', 'Ready to centralize your operations?')}
+        heading={tr('Activa hoy tu panel o elige horario arriba', 'Activate your workspace or pick a slot above')}
+        description={tr(
+          'Si prefieres comenzar de inmediato sin esperar tu videollamada, crea tu cuenta empresarial y prueba las herramientas de cubicación CBM, compresión VUCEM y CRM Forwarder.',
+          'Prefer to start right away without waiting for your video call? Create your company account and test CBM load planning, VUCEM PDF compression, and Forwarder CRM.'
+        )}
+        primaryLabel={tr('Elegir Día y Horario', 'Pick Day & Time')}
+        onPrimaryClick={scrollToBooking}
+        secondaryMode="booking"
+        secondaryLabel={tr('Acceso Inmediato', 'Instant Access')}
+        onSecondaryClick={() => onNavigate('signup')}
+        perks={[
+          tr('Videollamada ~45 min CDMX', '~45 min Video Call CDMX'),
+          tr('Archivo calendario .ics al instante', 'Instant .ics calendar file'),
+          tr('Módulos propios a tu medida', 'Custom modules built in-house'),
+        ]}
+        chat={{
+          avatar: 'WS',
+          name: tr('Ingeniería WiseShips', 'WiseShips Engineering'),
+          status: tr('Lun–Vie 9:00 AM–3:00 PM CDMX', 'Mon–Fri 9:00 AM–3:00 PM CDMX'),
+          msg1: tr(
+            '¡Hola! ¿Qué flujo logístico te gustaría revisar en tu sesión?',
+            'Hi! Which logistics workflow would you like to review first?'
+          ),
+          msgMe: tr(
+            'Cotizador multimodal, seguimiento BL y Carta Porte 3.1.',
+            'Multimodal quoting, BL tracking, and Carta Porte 3.1 billing.'
+          ),
+          msg2: tr(
+            'Listo. En ~45 min trazamos tu migración desde Excel con tu equipo.',
+            'Sounds great. In ~45 min we will map your Excel migration with your team.'
+          ),
+        }}
+        badgeText={tr('AGENDAR SESIÓN • AGENDAR SESIÓN • ', 'BOOK SESSION • BOOK SESSION • ')}
+      />
+
       <BigMarqueeBanner
-        items={['Sesión operativa ~45 min', 'Lunes a Viernes · 9am–3pm CDMX', 'Módulos a tu medida']}
-        onClick={() => document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' })}
+        items={[
+          tr('Sesión operativa ~45 min', 'Operational session ~45 min'),
+          tr('Lunes a Viernes · 9am–3pm CDMX', 'Monday–Friday · 9am–3pm CDMX'),
+          tr('Módulos a tu medida', 'Custom-built modules'),
+        ]}
+        onClick={scrollToBooking}
       />
     </>
   );

@@ -1,5 +1,6 @@
 import { FormEvent, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   ROUTE_TO_PATH,
   WHATSAPP_SUPPORT_DISPLAY,
@@ -26,6 +27,7 @@ function deriveNameFromEmail(email: string) {
 }
 
 export function LoginPage({ onNavigate, onOpenDetail }: LoginPageProps) {
+  const { lang, setLang, tr } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -53,23 +55,35 @@ export function LoginPage({ onNavigate, onOpenDetail }: LoginPageProps) {
     e.preventDefault();
     if (!cleanEmail || !isEmailValid) {
       setGranted(false);
-      setFeedback({ text: 'Ingresa un correo corporativo válido (ej. trafico@tuforwarder.com).', type: 'error' });
+      setFeedback({
+        text: tr(
+          'Ingresa un correo corporativo válido (ej. trafico@tuforwarder.com).',
+          'Enter a valid corporate email address (e.g. ops@yourforwarder.com).'
+        ),
+        type: 'error',
+      });
       return;
     }
     if (!password) {
       setGranted(false);
-      setFeedback({ text: 'Ingresa tu contraseña para acceder al portal.', type: 'error' });
+      setFeedback({
+        text: tr('Ingresa tu contraseña para acceder al portal.', 'Enter your password to access the portal.'),
+        type: 'error',
+      });
       return;
     }
     setGranted(true);
     setFeedback({
-      text: `Acceso verificado para ${cleanEmail}. Tu Torre de Control y expedientes están listos.`,
+      text: tr(
+        `Acceso verificado para ${cleanEmail}. Tu Torre de Control y expedientes están listos.`,
+        `Verified access for ${cleanEmail}. Your Control Tower and files are ready.`
+      ),
       type: 'success',
     });
   };
 
   const handleFillDemo = () => {
-    setEmail('trafico@naviscargo.com');
+    setEmail('demo@wiseships.com');
     setPassword('WiseShips2026!');
     setGranted(false);
     setFeedback(null);
@@ -80,7 +94,7 @@ export function LoginPage({ onNavigate, onOpenDetail }: LoginPageProps) {
       <div className="auth__side">
         <div className="auth__top">
           <a
-            aria-label="Inicio de WiseShips"
+            aria-label={tr('Inicio de WiseShips', 'WiseShips Home')}
             className="brand whitespace-nowrap shrink-0"
             href={ROUTE_TO_PATH['home-1']}
             onClick={(e) => {
@@ -92,23 +106,54 @@ export function LoginPage({ onNavigate, onOpenDetail }: LoginPageProps) {
             WiseShips
           </a>
 
-          <a
-            className="link-x whitespace-nowrap shrink-0"
-            href={ROUTE_TO_PATH['home-1']}
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('home-1');
-            }}
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            Volver al inicio
-          </a>
+          <div className="flex items-center gap-3">
+            <div
+              className="inline-flex items-center rounded-full border border-[#DCDCD4] bg-white p-0.5 text-[11px] font-bold"
+              role="group"
+              aria-label={tr('Cambiar idioma', 'Switch language')}
+            >
+              <button
+                type="button"
+                onClick={() => setLang('es')}
+                className={`rounded-full px-2.5 py-1 border-0 cursor-pointer transition ${
+                  lang === 'es' ? 'bg-[#111111] text-[#D4FF3F]' : 'bg-transparent text-[#5C5C56]'
+                }`}
+              >
+                ES
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`rounded-full px-2.5 py-1 border-0 cursor-pointer transition ${
+                  lang === 'en' ? 'bg-[#111111] text-[#D4FF3F]' : 'bg-transparent text-[#5C5C56]'
+                }`}
+              >
+                EN
+              </button>
+            </div>
+
+            <a
+              className="link-x whitespace-nowrap shrink-0"
+              href={ROUTE_TO_PATH['home-1']}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('home-1');
+              }}
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              {tr('Volver al inicio', 'Back to home')}
+            </a>
+          </div>
         </div>
 
         <div className="auth__box">
-          <div className="auth__tabs" role="tablist" aria-label="Cambiar entre iniciar sesión y crear cuenta">
+          <div
+            className="auth__tabs"
+            role="tablist"
+            aria-label={tr('Cambiar entre iniciar sesión y crear cuenta', 'Switch between sign in and sign up')}
+          >
             <button type="button" role="tab" aria-selected="true" className="auth__tab is-active">
-              Iniciar sesión
+              {tr('Iniciar sesión', 'Sign in')}
             </button>
             <button
               type="button"
@@ -117,19 +162,22 @@ export function LoginPage({ onNavigate, onOpenDetail }: LoginPageProps) {
               className="auth__tab"
               onClick={() => onNavigate('signup')}
             >
-              Crear cuenta
+              {tr('Crear cuenta', 'Create account')}
             </button>
           </div>
 
-          <span className="eyebrow">Portal Operativo</span>
-          <h1>Bienvenido de nuevo</h1>
+          <span className="eyebrow">{tr('Portal Operativo', 'Operations Portal')}</span>
+          <h1>{tr('Bienvenido de nuevo', 'Welcome back')}</h1>
           <p className="auth__lead">
-            Accede con tu correo electrónico y contraseña para gestionar embarques, tarifarios y CFDI 4.0.
+            {tr(
+              'Accede con tu correo electrónico y contraseña para gestionar embarques, tarifarios y CFDI 4.0.',
+              'Sign in with your email and password to manage shipments, rate sheets, and CFDI 4.0.'
+            )}
           </p>
 
           <form id="loginForm" onSubmit={handleSubmit} noValidate>
             <div className="auth__field">
-              <label htmlFor="loginEmail">Correo electrónico</label>
+              <label htmlFor="loginEmail">{tr('Correo electrónico', 'Work email')}</label>
               <div className="auth__input">
                 <span className="ic" aria-hidden="true">
                   <Mail size={17} />
@@ -143,7 +191,7 @@ export function LoginPage({ onNavigate, onOpenDetail }: LoginPageProps) {
                     if (granted) setGranted(false);
                     if (feedback) setFeedback(null);
                   }}
-                  placeholder="trafico@tuforwarder.com"
+                  placeholder={tr('trafico@tuforwarder.com', 'ops@yourforwarder.com')}
                   autoComplete="email"
                   required
                 />
@@ -152,23 +200,28 @@ export function LoginPage({ onNavigate, onOpenDetail }: LoginPageProps) {
 
             <div className="auth__field">
               <div className="auth__label-row">
-                <label htmlFor="loginPassword">Contraseña</label>
+                <label htmlFor="loginPassword">{tr('Contraseña', 'Password')}</label>
                 <button
                   type="button"
                   onClick={() =>
                     onOpenDetail({
-                      tag: 'Recuperación de Acceso',
-                      title: 'Restablece tu contraseña de WiseShips',
-                      summary:
+                      tag: tr('Recuperación de Acceso', 'Access Recovery'),
+                      title: tr('Restablece tu contraseña de WiseShips', 'Reset your WiseShips password'),
+                      summary: tr(
                         'Confirma tu correo corporativo con tu administrador o contáctanos por WhatsApp soporte para restablecer tu acceso de inmediato.',
+                        'Confirm your work email with your workspace admin or reach out via WhatsApp support to restore access immediately.'
+                      ),
                       bullets: [
-                        'Envío inmediato de enlace seguro a tu correo registrado',
-                        `Soporte directo por WhatsApp: ${WHATSAPP_SUPPORT_DISPLAY}`,
+                        tr(
+                          'Envío inmediato de enlace seguro a tu correo registrado',
+                          'Immediate secure reset link sent to your registered email'
+                        ),
+                        `${tr('Soporte directo por WhatsApp', 'Direct WhatsApp support')}: ${WHATSAPP_SUPPORT_DISPLAY}`,
                       ],
                     })
                   }
                 >
-                  ¿Olvidaste tu contraseña?
+                  {tr('¿Olvidaste tu contraseña?', 'Forgot password?')}
                 </button>
               </div>
               <div className="auth__input">
@@ -184,7 +237,7 @@ export function LoginPage({ onNavigate, onOpenDetail }: LoginPageProps) {
                     if (granted) setGranted(false);
                     if (feedback) setFeedback(null);
                   }}
-                  placeholder="Tu contraseña"
+                  placeholder={tr('Tu contraseña', 'Your password')}
                   autoComplete="current-password"
                   required
                 />
@@ -193,7 +246,11 @@ export function LoginPage({ onNavigate, onOpenDetail }: LoginPageProps) {
                   className="auth__eye"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-controls="loginPassword"
-                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-label={
+                    showPassword
+                      ? tr('Ocultar contraseña', 'Hide password')
+                      : tr('Mostrar contraseña', 'Show password')
+                  }
                   aria-pressed={showPassword}
                 >
                   {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
@@ -209,16 +266,16 @@ export function LoginPage({ onNavigate, onOpenDetail }: LoginPageProps) {
                   checked={remember}
                   onChange={(e) => setRemember(e.target.checked)}
                 />
-                <label htmlFor="loginRemember">Mantener sesión por 30 días</label>
+                <label htmlFor="loginRemember">{tr('Mantener sesión por 30 días', 'Keep me signed in for 30 days')}</label>
               </div>
 
               <button type="button" className="auth__demo" onClick={handleFillDemo}>
-                Autocompletar demo
+                {tr('Autocompletar demo', 'Autofill demo')}
               </button>
             </div>
 
             <button className="btn-x btn-x--accent auth__submit cursor-pointer" type="submit">
-              <span>Iniciar Sesión</span>
+              <span>{tr('Iniciar Sesión', 'Sign In')}</span>
               <span className="btn-x__icon">
                 <ArrowRight size={18} aria-hidden="true" />
               </span>
@@ -233,7 +290,7 @@ export function LoginPage({ onNavigate, onOpenDetail }: LoginPageProps) {
                     onClick={() => onNavigate('home-1', 'live-platform')}
                     className="mt-2 inline-flex items-center gap-1 text-[12px] font-extrabold text-[#111111] underline bg-transparent border-0 p-0 cursor-pointer"
                   >
-                    Ir a la Torre de Control en vivo →
+                    {tr('Ir a la Torre de Control en vivo →', 'Go to Live Control Tower →')}
                   </button>
                 )}
               </div>
@@ -241,7 +298,7 @@ export function LoginPage({ onNavigate, onOpenDetail }: LoginPageProps) {
           </form>
 
           <p className="auth__switch">
-            ¿Tu forwarder aún no tiene cuenta?{' '}
+            {tr('¿Tu forwarder aún no tiene cuenta?', "Don't have a forwarder workspace yet?")}{' '}
             <a
               href={ROUTE_TO_PATH.signup}
               onClick={(e) => {
@@ -249,14 +306,14 @@ export function LoginPage({ onNavigate, onOpenDetail }: LoginPageProps) {
                 onNavigate('signup');
               }}
             >
-              Crear cuenta gratis
+              {tr('Crear cuenta gratis', 'Create free account')}
             </a>
           </p>
         </div>
 
         <div className="auth__foot">
           <span>© 2026 WiseShips</span>
-          <nav aria-label="Legal y soporte">
+          <nav aria-label={tr('Legal y soporte', 'Legal and support')}>
             <a href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer">
               WhatsApp {WHATSAPP_SUPPORT_DISPLAY}
             </a>
@@ -265,30 +322,43 @@ export function LoginPage({ onNavigate, onOpenDetail }: LoginPageProps) {
               onClick={() =>
                 onOpenDetail({
                   tag: 'Legal',
-                  title: 'Aviso de Privacidad',
-                  summary:
+                  title: tr('Aviso de Privacidad', 'Privacy Notice'),
+                  summary: tr(
                     'WiseShips procesa la información de embarques, clientes y tarifas bajo estrictos acuerdos de confidencialidad y cifrado.',
-                  bullets: ['Cifrado AES-256 en reposo', 'Tus tarifas y clientes nunca se comparten'],
+                    'WiseShips processes shipment, customer, and rate-sheet data under strict confidentiality and encryption controls.'
+                  ),
+                  bullets: [
+                    tr('Cifrado AES-256 en reposo', 'AES-256 encryption at rest'),
+                    tr('Tus tarifas y clientes nunca se comparten', 'Your rate sheets and accounts are never shared'),
+                  ],
                 })
               }
               className="bg-transparent border-0 p-0 cursor-pointer text-[inherit] text-[var(--muted)]"
             >
-              Privacidad
+              {tr('Privacidad', 'Privacy')}
             </button>
             <button
               type="button"
               onClick={() =>
                 onOpenDetail({
                   tag: 'Legal',
-                  title: 'Términos de Servicio',
-                  summary:
-                    'Acceso corporativo seguro con mejoras semanales de ingeniería y disponibilidad garantizada del 99.9%.',
-                  bullets: ['Propiedad total de tus datos', 'SLA de disponibilidad del 99.9%'],
+                  title: tr('Términos de Servicio', 'Terms of Service'),
+                  summary: tr(
+                    'Acceso corporativo seguro con mejoras continuas de ingeniería y respaldo en infraestructura AWS.',
+                    'Secure corporate access with continuous engineering updates and AWS infrastructure redundancy.'
+                  ),
+                  bullets: [
+                    tr('Propiedad total de tus datos', 'Full ownership of your data'),
+                    tr(
+                      'Infraestructura en la nube AWS con respaldo cifrado',
+                      'AWS cloud infrastructure with encrypted backups'
+                    ),
+                  ],
                 })
               }
               className="bg-transparent border-0 p-0 cursor-pointer text-[inherit] text-[var(--muted)]"
             >
-              Términos
+              {tr('Términos', 'Terms')}
             </button>
           </nav>
         </div>
@@ -298,12 +368,14 @@ export function LoginPage({ onNavigate, onOpenDetail }: LoginPageProps) {
         mode="login"
         initials={initials}
         displayTitle={displayName}
-        placeholderTitle="Operador Forwarder"
+        placeholderTitle={tr('Operador Forwarder', 'Forwarder Operator')}
         displayEmail={cleanEmail}
-        metaLeftLabel="Acceso"
-        metaLeftValue="Correo + Clave"
-        metaRightLabel="Estado"
-        metaRightValue={granted ? 'Sesión activa' : isReady ? 'Listo' : 'En espera'}
+        metaLeftLabel={tr('Acceso', 'Access')}
+        metaLeftValue={tr('Correo + Clave', 'Email + Pass')}
+        metaRightLabel={tr('Estado', 'Status')}
+        metaRightValue={
+          granted ? tr('Sesión activa', 'Session active') : isReady ? tr('Listo', 'Ready') : tr('En espera', 'Standby')
+        }
         isFilled={isFilled}
         isReady={isReady}
         granted={granted}

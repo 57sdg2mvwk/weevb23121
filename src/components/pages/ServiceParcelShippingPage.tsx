@@ -1,10 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   ArrowRight,
   ArrowUpRight,
   Barcode,
-  Box,
+  Boxes,
   CalendarClock,
   CheckCircle2,
   Clock,
@@ -20,8 +19,10 @@ import {
   ShieldCheck,
   Truck,
 } from 'lucide-react';
-import type { RouteId } from '../../data/assets';
+import { useLanguage } from '../../context/LanguageContext';
+import { IMAGES, type RouteId } from '../../data/assets';
 import type { ArticleOrDetail } from '../Modals';
+import { getParcelCarrierLogos } from './ParcelFreightBrands';
 import {
   AnimatedCounter,
   BigMarqueeBanner,
@@ -36,416 +37,661 @@ interface ServiceParcelShippingPageProps {
   onOpenDetail: (detail: ArticleOrDetail) => void;
 }
 
-interface ParcelScenario {
-  id: string;
-  index: string;
-  category: string;
-  title: string;
-  icon: typeof PackageCheck;
-  chaosSymptom: string;
-  realLoss: string;
-  chaosEvidence: string[];
-  wiseshipsFix: string;
-  fixBullets: string[];
-  impactMetric: string;
-  impactLabel: string;
-}
-
-const PARCEL_SCENARIOS: ParcelScenario[] = [
-  {
-    id: 'parcel-portals',
-    index: '01',
-    category: 'Captura Repetida',
-    title: 'Abrir 3 portales web distintos para comparar y emitir cada envío',
-    icon: Layers,
-    chaosSymptom:
-      'El equipo de tráfico teclea la misma dirección, código postal y medidas primero en FedEx, luego en Estafeta y después en DHL para ver qué servicio llega más rápido o cuesta menos.',
-    realLoss: 'Hasta 18 minutos perdidos por guía y errores de dedo en colonia o código postal.',
-    chaosEvidence: [
-      'Tres usuarios y tres contraseñas caducadas que solo conoce una persona',
-      'Captura repetida de RFC, contacto y referencias en cada sitio externo',
-      'Sin comparativa lado a lado de tiempos de tránsito antes de emitir',
-    ],
-    wiseshipsFix:
-      'Cotizador y emisión multi-carrier unificada dentro de tu sesión WiseShips: captura una vez y elige FedEx, Estafeta o DHL en segundos.',
-    fixBullets: [
-      'Directorio compartido de remitentes y destinatarios frecuentes sin recaptura',
-      'Comparativa transparente de servicio, tránsito y costo en una sola vista',
-      'Emisión inmediata de guía protegida bajo tu usuario corporativo (/login)',
-    ],
-    impactMetric: '1 clic',
-    impactLabel: 'para comparar 3 carriers',
-  },
-  {
-    id: 'parcel-extended',
-    index: '02',
-    category: 'Zonas Extendidas',
-    title: 'Cargos sorpresa de reexpedición que salen después en el estado de cuenta',
-    icon: MapPin,
-    chaosSymptom:
-      'Se envía un paquete o muestra urgente creyendo que la tarifa es estándar, pero semanas después llega el cargo por zona extendida cuando la factura al cliente ya se cerró.',
-    realLoss: 'Márgenes negativos en última milla y refacturaciones incómodas con el cliente.',
-    chaosEvidence: [
-      'Sin alerta automática cuando el código postal destino requiere reexpedición',
-      'Diferencias entre cobertura urbana de FedEx, Estafeta y DHL sin comparar',
-      'Sobrecargos absorbidos por el forwarder o la bodega al cierre de mes',
-    ],
-    wiseshipsFix:
-      'Validación preventiva de código postal y cobertura antes de confirmar la guía, mostrando exactamente qué carrier conviene más en esa ruta.',
-    fixBullets: [
-      'Detección temprana de Zona Extendida por código postal destino',
-      'Alternativa automática entre FedEx, Estafeta y DHL para optimizar costo',
-      'Transparencia total desde tu cuenta antes de timbrar el envío',
-    ],
-    impactMetric: '0',
-    impactLabel: 'cargos sorpresa en reexpedición',
-  },
-  {
-    id: 'parcel-volumetric',
-    index: '03',
-    category: 'Peso Volumétrico',
-    title: 'Ajustes de tarifa por diferencias entre peso báscula y volumen',
-    icon: Scale,
-    chaosSymptom:
-      'Al calcular precios “al tanteo” o sin aplicar (Largo × Ancho × Alto) ÷ 5,000, la paquetería reajusta el cobro por peso dimensional y reduce la utilidad del servicio.',
-    realLoss: 'Diferencias de 15% a 35% por ajustes posteriores de cubicación.',
-    chaosEvidence: [
-      'Cotizaciones hechas solo con kilos físicos sin validar dimensiones de caja',
-      'Cálculo manual distinto en cada escritorio sin estandarización',
-      'Sin historial de medidas para cajas recurrentes del mismo cliente',
-    ],
-    wiseshipsFix:
-      'Motor de cálculo dimensional integrado que determina el peso cobrable exacto antes de emitir cada guía dentro del portal.',
-    fixBullets: [
-      'Fórmula automática (L×A×H) ÷ 5,000 comparada frente al peso báscula',
-      'Plantillas de empaques y cajas frecuentes guardadas por sucursal',
-      'Tarifa final clara y auditable ligada al expediente operativo',
-    ],
-    impactMetric: '100%',
-    impactLabel: 'precisión en peso cobrable',
-  },
-  {
-    id: 'parcel-pickups',
-    index: '04',
-    category: 'Recolecciones',
-    title: 'Paquetes listos en bodega esperando recolección que nunca se solicitó',
-    icon: Truck,
-    chaosSymptom:
-      'Se imprime la etiqueta pero nadie levanta el ticket de recolección en el portal del transportista, o el folio queda perdido en una llamada telefónica sin evidencia.',
-    realLoss: 'Retrasos de 24 a 48 horas en entregas urgentes y clientes pidiendo explicación.',
-    chaosEvidence: [
-      'Horarios límite de corte distintos para FedEx, Estafeta y DHL',
-      'Sin folio visible de confirmación para vigilancia o recibo en almacén',
-      'Múltiples sucursales pidiendo unidades sin coordinación centralizada',
-    ],
-    wiseshipsFix:
-      'Programación directa de recolecciones desde WiseShips con ventanas horarias de tu bodega y número de folio confirmado en el expediente.',
-    fixBullets: [
-      'Solicitud de recolección en la misma pantalla al generar tus guías',
-      'Control de direcciones de almacén y horarios de corte por carrier',
-      'Folio de confirmación y manifiesto de entrega listos para imprimir',
-    ],
-    impactMetric: 'Hoy',
-    impactLabel: 'recolección con folio confirmado',
-  },
-  {
-    id: 'parcel-labels',
-    index: '05',
-    category: 'Etiquetas ZPL y PDF',
-    title: 'PDFs sueltos en descargas y problemas al imprimir en térmicas 4×6"',
-    icon: Printer,
-    chaosSymptom:
-      'Bodega tiene que recortar hojas carta a mano para pegar etiquetas o pierde minutos convirtiendo formatos porque el archivo descargado no sale listo para Zebra.',
-    realLoss: 'Cuellos de botella en empaque al despachar decenas de paquetes diarios.',
-    chaosEvidence: [
-      'Sin opción nativa de descarga térmica ZPL 4×6 pulgadas junto con PDF',
-      'Guías extraviadas en carpetas locales si alguien cierra el navegador',
-      'Imposible reimprimir rápido una etiqueta dañada sin volver al portal externo',
-    ],
-    wiseshipsFix:
-      'Generación dual en ZPL térmico 4×6" y PDF carta con respaldo automático por envío dentro de la bóveda AWS S3.',
-    fixBullets: [
-      'Formato Zebra ZPL/EPL listo para almacén e impresión carta estándar',
-      'Generación masiva en lote para campañas y entregas múltiples',
-      'Reimpresión instantánea las 24 h desde tu sesión en /login',
-    ],
-    impactMetric: '4×6"',
-    impactLabel: 'ZPL térmico y PDF en 1 clic',
-  },
-  {
-    id: 'parcel-cfdi',
-    index: '06',
-    category: 'Última Milla y CFDI',
-    title: 'Envíos nacionales desconectados del embarque principal y la facturación',
-    icon: FileSpreadsheet,
-    chaosSymptom:
-      'Despachas una carga marítima o aérea con muestras o última milla nacional, pero la guía queda aparte y nunca se cobra ni se respalda junto al expediente.',
-    realLoss: 'Fugas de refacturación y falta de trazabilidad de entrega final al importador.',
-    chaosEvidence: [
-      'El cliente pregunta por su entrega final y tráfico debe buscar el número en correos',
-      'Gastos de paquetería sin ligar al P&L ni a la factura CFDI 4.0 del cliente',
-      'Cero auditoría de qué coordinador generó cada guía y bajo qué RFC',
-    ],
-    wiseshipsFix:
-      'Cada guía generada vive vinculada a tu cuenta, cliente y embarque, alimentando el rastreo live y tu facturación CFDI 4.0.',
-    fixBullets: [
-      'Control de accesos y saldos por usuario y RFC autenticado en /login',
-      'Tracking automático visible para tu importador en el mismo enlace operativo',
-      'Listo para incluir o refacturar dentro de tu CFDI 4.0 en WiseShips',
-    ],
-    impactMetric: '360°',
-    impactLabel: 'trazabilidad envío + factura',
-  },
-];
-
-const REEL_ITEMS = [
-  { icon: Barcode, title: 'FedEx Express', desc: 'Guía ZPL 4×6 + recolección en bodega', stat: '24 h' },
-  { icon: Truck, title: 'Estafeta Nacional', desc: 'Cobertura total y validación de CP', stat: '1–3 d' },
-  { icon: PackageCheck, title: 'DHL Express', desc: 'Prioridad aérea y entrega garantizada', stat: '10:30' },
-  { icon: Printer, title: 'ZPL 4×6" + PDF', desc: 'Impresión térmica y carta en 1 clic', stat: '10 seg' },
-  { icon: CalendarClock, title: 'Recolecciones Hoy', desc: 'Folio directo en planta y manifiesto', stat: 'Folio' },
-  { icon: LockKeyhole, title: 'Exclusivo vía Login', desc: 'Tarifas, saldos y bóveda S3 protegidos', stat: 'RFC' },
-  { icon: Barcode, title: 'FedEx Express', desc: 'Guía ZPL 4×6 + recolección en bodega', stat: '24 h' },
-  { icon: Truck, title: 'Estafeta Nacional', desc: 'Cobertura total y validación de CP', stat: '1–3 d' },
-  { icon: PackageCheck, title: 'DHL Express', desc: 'Prioridad aérea y entrega garantizada', stat: '10:30' },
-];
-
-const PARCEL_CAPABILITIES = [
-  {
-    name: 'FedEx Express y Nacional',
-    stat: '24–48 h',
-    unit: 'tránsito ágil',
-    problem: 'Ingresar al portal de FedEx aparte para capturar dimensiones, etiquetas y recolecciones repetidas.',
-    solution: 'Cotiza, emite guías FedEx Express/Saver y confirma recolección en planta desde tu cuenta WiseShips.',
-    icon: Barcode,
-    variant: 'wide-dark',
-    bullets: [
-      'Emisión inmediata en formato ZPL térmico 4×6" o PDF carta',
-      'Programación de recolección en almacén con folio oficial FedEx',
-      'Seguimiento automático de estatus y prueba de entrega (POD) en S3',
-    ],
-  },
-  {
-    name: 'Estafeta Nacional',
-    stat: '1–3 d',
-    unit: 'capilaridad MX',
-    problem: 'Validar manualmente zonas extendidas y reexpediciones en envíos nacionales terrestres o día siguiente.',
-    solution: 'Tarifas Estafeta Terrestre y Día Siguiente con detección previa de cobertura y recolección programada.',
-    icon: Truck,
-    variant: 'default',
-    bullets: [
-      'Cobertura amplia en corredores industriales, aduanas y última milla',
-      'Validación automática de código postal antes de timbrar la guía',
-      'Historial por cliente y sucursal protegido en tu sesión de usuario',
-    ],
-  },
-  {
-    name: 'DHL Express y Global',
-    stat: '10:30',
-    unit: 'entrega prioritaria',
-    problem: 'Documentación aduanal urgente y muestras críticas atrasadas por portales lentos o falta de recolección.',
-    solution: 'Despacho prioritario DHL Domestic & Worldwide con seguimiento punto a punto y retiro exprés.',
-    icon: PackageCheck,
-    variant: 'lime',
-    bullets: [
-      'Ideal para documentos originales (BLs, certificados) y refacciones urgentes',
-      'Ventanas rápidas de recolección en oficina o bodega',
-      'Eventos de tránsito centralizados en el expediente de tu cliente',
-    ],
-  },
-  {
-    name: 'Impresión Térmica 4×6"',
-    stat: 'ZPL',
-    unit: 'y PDF estándar',
-    problem: 'Recortar etiquetas PDF tamaño carta en mesa de empaque o perder tiempo reconfigurando impresoras.',
-    solution: 'Descarga nativa en Zebra ZPL/EPL para bodegas de alto volumen y PDF listo para envío por correo.',
-    icon: Printer,
-    variant: 'default',
-    bullets: [
-      'Compatible directo con impresoras térmicas de almacén Zebra',
-      'Reimpresión ilimitada desde el historial del módulo en /login',
-      'Manifiesto de entrega agrupado por recolección diaria',
-    ],
-  },
-  {
-    name: 'Recolecciones Programadas',
-    stat: '1 clic',
-    unit: 'folio confirmado',
-    problem: 'Olvidar pedir la unidad tras emitir la etiqueta y perder un día completo de salida de almacén.',
-    solution: 'Solicita recolección en una o varias bodegas dentro del mismo flujo y guarda el folio de confirmación.',
-    icon: CalendarClock,
-    variant: 'default',
-    bullets: [
-      'Agenda recolecciones por carrier respetando ventanas de corte locales',
-      'Asigna dirección de bodega guardada y contacto de vigilancia',
-      'Trazabilidad del retiro vinculada directamente al número de guía',
-    ],
-  },
-  {
-    name: 'Generación Masiva en Lote',
-    stat: 'Lotes',
-    unit: 'emisión múltiple',
-    problem: 'Capturar decenas de guías una por una al distribuir mercancía nacional o envíos ecommerce.',
-    solution: 'Carga destinatarios por archivo o desde tu CRM y timbra decenas de guías de forma simultánea.',
-    icon: FileSpreadsheet,
-    variant: 'wide',
-    bullets: [
-      'Ideal tras desconsolidar contenedores LCL para distribución nacional',
-      'Asigna el mejor carrier por costo o velocidad de entrega en cada fila',
-      'Descarga un paquete consolidado de etiquetas ZPL o PDF al instante',
-    ],
-  },
-  {
-    name: 'Zona Extendida y Peso Vol.',
-    stat: '÷ 5,000',
-    unit: 'validación previa',
-    problem: 'Ajustes de paquetería al cierre de mes por exceso de volumen o cobertura de reexpedición no prevista.',
-    solution: 'Cálculo automático de peso cobrable y verificación de zona extendida antes de autorizar la emisión.',
-    icon: Scale,
-    variant: 'default',
-    bullets: [
-      'Calcula peso dimensional vs físico en tiempo real por caja',
-      'Advierte códigos postales con reexpedición antes de timbrar',
-      'Protege el margen cotizado en cada envío de última milla',
-    ],
-  },
-  {
-    name: 'Vínculo con Embarques y CFDI',
-    stat: '4.0',
-    unit: 'CFDI + AWS S3',
-    problem: 'Envíos de paquetería aislados sin integrarse al expediente del cliente ni a la facturación SAT.',
-    solution: 'Conecta cada guía nacional con tu embarque maestro, bóveda AWS S3 y timbrado CFDI 4.0.',
-    icon: ShieldCheck,
-    variant: 'default',
-    bullets: [
-      'Guarda evidencia documental, guía y factura en un mismo expediente',
-      'Auditoría completa por usuario, área y RFC registrado',
-      'Acceso seguro exclusivo para cuentas autenticadas vía /login',
-    ],
-  },
-] as const;
-
-const WORKFLOW_TABS = [
-  {
-    id: 'px-1',
-    label: 'Mesa de Tráfico',
-    icon: Layers,
-    icoClass: 'ico--c5',
-    heading: 'Cotiza 3 paqueterías y emite la guía desde el expediente operativo',
-    steps: [
-      { icon: LogIn, text: 'Inicia sesión en /login con tu usuario' },
-      { icon: Scale, text: 'Valida peso, medidas y zona destino' },
-      { icon: Barcode, text: 'Elige FedEx, Estafeta o DHL en 1 vista' },
-      { icon: CalendarClock, text: 'Confirma recolección y envía tracking' },
-    ],
-    metric: '10 seg',
-    metricLabel: 'para emitir sin cambiar portal',
-    note: 'Antes: abrir 3 webs distintas y copiar direcciones. En WiseShips: un solo flujo dentro de tu sesión.',
-    ctaLabel: 'Ir al Login para Emitir',
-  },
-  {
-    id: 'px-2',
-    label: 'Almacén y Bodega',
-    icon: Printer,
-    icoClass: 'ico--c2',
-    heading: 'Impresión térmica ZPL 4×6" y control exacto de recolecciones diarias',
-    steps: [
-      { icon: LogIn, text: 'Accede con perfil de bodega en /login' },
-      { icon: Printer, text: 'Imprime etiquetas ZPL 4×6" o PDF' },
-      { icon: FileText, text: 'Genera manifiesto del corte del día' },
-      { icon: Truck, text: 'Entrega con folio al operador' },
-    ],
-    metric: '4×6"',
-    metricLabel: 'formato térmico Zebra listo',
-    note: 'Cero recortes de hojas carta ni paquetes rezagados sin folio de recolección.',
-    ctaLabel: 'Entrar al Portal de Bodega',
-  },
-  {
-    id: 'px-3',
-    label: 'Ecommerce y Última Milla',
-    icon: Box,
-    icoClass: 'ico--c4',
-    heading: 'Distribuye carga consolidada y pedidos nacionales en lotes masivos',
-    steps: [
-      { icon: FileSpreadsheet, text: 'Carga lista de envíos desde tu cuenta' },
-      { icon: MapPin, text: 'Filtra cobertura urbana vs extendida' },
-      { icon: PackageCheck, text: 'Timbra guías FedEx/Estafeta/DHL' },
-      { icon: CheckCircle2, text: 'Cliente consulta estatus en tiempo real' },
-    ],
-    metric: '−75%',
-    metricLabel: 'tiempo en despachos masivos',
-    note: 'Convierte desconsolidaciones y entregas B2B/B2C en guías listas en minutos.',
-    ctaLabel: 'Acceder al Módulo en Login',
-  },
-  {
-    id: 'px-4',
-    label: 'Finanzas y CFDI 4.0',
-    icon: ShieldCheck,
-    icoClass: 'ico--c1',
-    heading: 'Cada guía auditada, conciliada y ligada al RFC de tu empresa',
-    steps: [
-      { icon: LockKeyhole, text: 'Control por RFC y saldos en /login' },
-      { icon: Scale, text: 'Concilia costo real vs tarifa cobrada' },
-      { icon: FileText, text: 'Resguarda etiquetas y POD en AWS S3' },
-      { icon: ShieldCheck, text: 'Refactura gastos en CFDI 4.0' },
-    ],
-    metric: '100%',
-    metricLabel: 'auditoría por RFC y embarque',
-    note: 'Olvídate de gastos de última milla pagados sin respaldo ni cobro al cliente.',
-    ctaLabel: 'Iniciar Sesión Corporativa',
-  },
-];
+type HeavyModeTab = 'ltl' | 'ftl-torton' | 'ftl-trailer' | 'parcel';
+type PalletFootprint = 'gma' | 'euro';
 
 export function ServiceParcelShippingPage({
   onNavigate,
   onOpenBooking,
   onOpenDetail,
 }: ServiceParcelShippingPageProps) {
+  const { tr } = useLanguage();
   const [activeTab, setActiveTab] = useState(0);
-  const [viewMode, setViewMode] = useState<'chaos' | 'control'>('chaos');
-  const [selectedScenarioId, setSelectedScenarioId] = useState<string>(PARCEL_SCENARIOS[0].id);
+  const [heavyMode, setHeavyMode] = useState<HeavyModeTab>('ltl');
+  const [palletType, setPalletType] = useState<PalletFootprint>('gma');
+  const [palletCount, setPalletCount] = useState<number>(6);
 
-  const currentTab = WORKFLOW_TABS[activeTab];
-  const selectedScenario =
-    PARCEL_SCENARIOS.find((s) => s.id === selectedScenarioId) ?? PARCEL_SCENARIOS[0];
+  const parcelCarrierLogos = useMemo(() => getParcelCarrierLogos(tr), [tr]);
+
+  const reelItems = [
+    {
+      icon: Barcode,
+      title: 'FedEx Express',
+      desc: tr('Guía ZPL 4×6" y recolección', 'ZPL 4×6" labels & pickups'),
+      stat: 'Express',
+    },
+    {
+      icon: Truck,
+      title: tr('Carga LTL Pallets', 'LTL Pallet Freight'),
+      desc: tr('Tarimas consolidadas por ruta', 'Consolidated pallets per lane'),
+      stat: 'LTL',
+    },
+    {
+      icon: PackageCheck,
+      title: 'Estafeta · DHL',
+      desc: tr('Validación CP y cobertura MX', 'Postal validation & MX coverage'),
+      stat: 'Parcel',
+    },
+    {
+      icon: Boxes,
+      title: tr("FTL Tráiler 48' / 53'", "FTL 48' / 53' Trailers"),
+      desc: tr('Cajas secas y unidades dedicadas', 'Dry vans & dedicated trucks'),
+      stat: 'FTL',
+    },
+    {
+      icon: Printer,
+      title: 'ZPL 4×6" + PDF',
+      desc: tr('Impresión térmica y manifiesto', 'Thermal labels & manifests'),
+      stat: tr('Bodega', 'Dock'),
+    },
+    {
+      icon: ShieldCheck,
+      title: 'Carta Porte 3.1',
+      desc: tr('Timbrado CFDI 4.0 y bóveda S3', 'CFDI 4.0 stamping & S3 vault'),
+      stat: 'SAT',
+    },
+    {
+      icon: Barcode,
+      title: 'FedEx Express',
+      desc: tr('Guía ZPL 4×6" y recolección', 'ZPL 4×6" labels & pickups'),
+      stat: 'Express',
+    },
+    {
+      icon: Truck,
+      title: tr('Carga LTL Pallets', 'LTL Pallet Freight'),
+      desc: tr('Tarimas consolidadas por ruta', 'Consolidated pallets per lane'),
+      stat: 'LTL',
+    },
+    {
+      icon: Boxes,
+      title: tr("FTL Tráiler 48' / 53'", "FTL 48' / 53' Trailers"),
+      desc: tr('Cajas secas y unidades dedicadas', 'Dry vans & dedicated trucks'),
+      stat: 'FTL',
+    },
+  ];
+
+  const fleetUnits = [
+    {
+      unit: tr('Carga Consolidada LTL', 'LTL Consolidated Freight'),
+      pallets: tr('1 a 8 pallets', '1 to 8 pallets'),
+      payload: '100 kg – 5,000 kg',
+      body: tr(
+        'Pago por espacio y tarima ocupada (GMA 1.20×1.00 m o Euro 1.20×0.80 m).',
+        'Pay strictly for occupied pallet positions (GMA 1.20×1.00 m or Euro 1.20×0.80 m).'
+      ),
+    },
+    {
+      unit: tr('Camioneta 3.5 Ton', '3.5-Ton Box Truck'),
+      pallets: tr('4 a 6 pallets', '4 to 6 pallets'),
+      payload: tr('Hasta 3,500 kg', 'Up to 3,500 kg'),
+      body: tr(
+        'Entregas urbanas rápidas, última milla corporativa y accesos restringidos.',
+        'Fast urban deliveries, corporate last-mile dispatch, and restricted-access docks.'
+      ),
+    },
+    {
+      unit: tr('Rabón / Torton FTL', 'FTL Medium Straight Truck'),
+      pallets: tr('8 a 14 pallets', '8 to 14 pallets'),
+      payload: '8,000 – 16,000 kg',
+      body: tr(
+        'Unidad cerrada dedicada punto a punto ideal para entregas en CEDIS.',
+        'Dedicated enclosed point-to-point truck built for distribution center (CEDIS) drops.'
+      ),
+    },
+    {
+      unit: tr("Tráiler Caja Seca 48' y 53'", "48' & 53' Dry Van Trailer"),
+      pallets: tr('24 a 26 pallets', '24 to 26 pallets'),
+      payload: tr('Hasta 24,000 – 26,000 kg', 'Up to 24,000 – 26,000 kg'),
+      body: tr(
+        'Servicio FTL dedicado nacional para alto volumen, tarimas y mercancía general.',
+        'Dedicated nationwide FTL capacity for high-volume pallets and general industrial cargo.'
+      ),
+    },
+  ];
+
+  const heavyModeDetails: Record<
+    HeavyModeTab,
+    {
+      badge: string;
+      title: string;
+      desc: string;
+      bullets: string[];
+      docs: string;
+    }
+  > = {
+    ltl: {
+      badge: 'LTL · Less Than Truckload',
+      title: tr(
+        'Carga consolidada en pallets sin pagar un camión completo',
+        'Consolidated pallet shipping without paying for a full trailer'
+      ),
+      desc: tr(
+        'Envía desde 1 tarima hasta lotes parciales compartiendo espacio en unidad terrestre. Controlamos medidas GMA/Euro, estibabilidad, peso bruto y citas de entrega en andén.',
+        'Ship from a single pallet up to partial freight loads by sharing linehaul truck space. Manage GMA/Euro footprints, stackability, gross weight, and dock delivery windows.'
+      ),
+      bullets: [
+        tr(
+          'Cálculo exacto por tarima GMA (1.20×1.00 m) o Euro Pallet (1.20×0.80 m)',
+          'Exact footprint planning for GMA (1.20×1.00 m) or Euro Pallets (1.20×0.80 m)'
+        ),
+        tr(
+          'Registro de altura, emplaye y restricción de carga apilable / no apilable',
+          'Height tracking, shrink-wrap validation, and stackable / non-stackable rules'
+        ),
+        tr(
+          'Complemento Carta Porte 3.1 y evidencia fotográfica POD en AWS S3',
+          'Carta Porte 3.1 tax compliance and photographic POD stored in AWS S3'
+        ),
+      ],
+      docs: tr(
+        'Guía de embarque · Carta Porte 3.1 · Cita de andén · POD en S3',
+        'Freight waybill · Carta Porte 3.1 · Dock appointment · S3 POD'
+      ),
+    },
+    'ftl-torton': {
+      badge: tr('FTL · Camionetas, Rabón y Torton Dedicado', 'FTL · Dedicated Box & Straight Trucks'),
+      title: tr(
+        'Unidades dedicadas medianas directas de bodega a CEDIS',
+        'Mid-size dedicated trucks direct from warehouse to distribution center'
+      ),
+      desc: tr(
+        'Cuando tu operación requiere viaje directo sin transbordos ni consolidación intermedia: camionetas 3.5t, rabones y tortons exclusivos para tu carga.',
+        'When your operation demands direct point-to-point transit with zero cross-docking: exclusive 3.5-ton box trucks and mid-size straight trucks.'
+      ),
+      bullets: [
+        tr(
+          'Viaje exclusivo puerta a puerta de 4 a 14 posiciones de pallet',
+          'Exclusive door-to-door runs from 4 up to 14 pallet positions'
+        ),
+        tr(
+          'Menor tiempo de tránsito y cero manipulación intermedia de tarimas',
+          'Faster transit times with zero intermediate pallet handling'
+        ),
+        tr(
+          'Seguimiento de ruta, placas, operador y folio de entrega en tu portal',
+          'Live route tracking, plate numbers, driver assignment, and delivery ID in portal'
+        ),
+      ],
+      docs: tr(
+        'Bitácora de operador · Carta Porte 3.1 · Folio de entrega · CFDI 4.0',
+        'Driver dispatch log · Carta Porte 3.1 · Delivery folio · CFDI 4.0'
+      ),
+    },
+    'ftl-trailer': {
+      badge: tr("FTL · Tráiler Caja Seca 48' y 53'", "FTL · 48' & 53' Dry Van Trailers"),
+      title: tr(
+        'Transporte pesado en tráiler completo para alto volumen nacional',
+        'Full truckload dry van service for high-volume domestic freight'
+      ),
+      desc: tr(
+        'Capacidad de hasta 26 pallets en planta estándar o 24–26 toneladas de carga útil con cajas secas de 48 y 53 pies, plataformas o unidades refrigeradas según ruta.',
+        'Carry up to 26 standard pallets or 24–26 metric tons of payload in dedicated 48’ and 53’ dry vans, flatbeds, or reefer trailers per corridor.'
+      ),
+      bullets: [
+        tr(
+          'Configuración para circuitos industriales, plantas de manufactura y retail',
+          'Configured for industrial circuits, manufacturing plants, and retail CEDIS'
+        ),
+        tr(
+          'Control de sellos de seguridad, ventanas de carga en andén y estadías',
+          'Security seal control, dock loading windows, and detention tracking'
+        ),
+        tr(
+          'Conciliación de flete, maniobras y facturación CFDI 4.0 ligada al expediente',
+          'Freight rate reconciliation, lumper fees, and CFDI 4.0 linked to the shipment file'
+        ),
+      ],
+      docs: tr(
+        'Carta Porte 3.1 · Registro de sello · Evidencia de arribo y descarga POD',
+        'Carta Porte 3.1 · Security seal log · Arrival & unloading POD proof'
+      ),
+    },
+    parcel: {
+      badge: tr('Paquetería · FedEx, Estafeta y DHL', 'Parcel · FedEx, Estafeta & DHL'),
+      title: tr(
+        'Guías ZPL 4×6", validación de zona extendida y recolecciones',
+        'Thermal ZPL 4×6" labels, extended-zone checks, and carrier pickups'
+      ),
+      desc: tr(
+        'Cotiza y emite guías nacionales o express de FedEx, Estafeta y DHL sin entrar a tres portales distintos, con respaldo automático en AWS S3.',
+        'Quote and issue domestic or express labels with FedEx, Estafeta, and DHL without jumping between three carrier portals—automatically archived to AWS S3.'
+      ),
+      bullets: [
+        tr(
+          'Detección previa de zonas extendidas por código postal antes de timbrar',
+          'Upfront postal-code extended-area check before generating any label'
+        ),
+        tr(
+          'Cálculo automático de peso cobrable (L × A × H) ÷ 5,000 frente a báscula',
+          'Automatic chargeable weight calculation (L × W × H) ÷ 5,000 vs scale weight'
+        ),
+        tr(
+          'Impresión térmica Zebra ZPL 4×6" o PDF y recolección con folio en bodega',
+          'Native Zebra ZPL 4×6" thermal or PDF output plus scheduled dock pickup ID'
+        ),
+      ],
+      docs: tr(
+        'Etiqueta ZPL / PDF · Manifiesto diario · Folio de recolección · POD',
+        'ZPL / PDF Label · Daily Manifest · Pickup Confirmation ID · POD'
+      ),
+    },
+  };
+
+  const platformCapabilities = [
+    {
+      name: tr('Servicio LTL (Less Than Truckload)', 'LTL Service (Less Than Truckload)'),
+      stat: 'LTL',
+      unit: tr('pallets consolidados', 'consolidated pallets'),
+      problem: tr(
+        'Pagar fletes completos por enviar solo 2 o 6 tarimas, o cotizar envíos pesados a ciegas por correo.',
+        'Overpaying for full trucks when moving only 2–6 pallets, or quoting freight blindly over email.'
+      ),
+      solution: tr(
+        'Coordina envíos terrestres LTL pagando únicamente el espacio de tus pallets con seguimiento y POD en portal.',
+        'Dispatch LTL pallet freight paying only for occupied floor space with live tracking and S3 POD.'
+      ),
+      icon: Boxes,
+      variant: 'wide-dark',
+      bullets: [
+        tr(
+          'Apto para 1 a 8 tarimas GMA (1.20×1.00 m) o Euro (1.20×0.80 m)',
+          'Ideal for 1–8 GMA (1.20×1.00 m) or Euro (1.20×0.80 m) pallets'
+        ),
+        tr(
+          'Registro de altura, peso bruto, flejado y estibabilidad desde la cotización',
+          'Height, gross weight, strapping, and stackability logged from quote stage'
+        ),
+        tr(
+          'Citas de recibo en CEDIS, maniobras y Carta Porte 3.1 en un expediente',
+          'CEDIS receiving appointments, accessorials, and Carta Porte 3.1 in one dossier'
+        ),
+      ],
+    },
+    {
+      name: tr("Servicio FTL (Tráileres 48'/53' y Cajas)", "FTL Service (48'/53' Trailers & Box Trucks)"),
+      stat: 'FTL',
+      unit: tr('unidad dedicada', 'dedicated truck'),
+      problem: tr(
+        'Cargas de alto volumen fragmentadas en correos sin control de unidad asignada, sello o ventana de andén.',
+        'High-volume FTL dispatches scattered across email threads with no truck ID, seal number, or dock slot tracking.'
+      ),
+      solution: tr(
+        'Asigna camionetas 3.5t, rabón, torton o tráiler caja seca 48’ y 53’ exclusivos puerta a puerta desde /login.',
+        'Assign dedicated 3.5t vans, straight trucks, or 48’ & 53’ dry vans door-to-door directly inside /login.'
+      ),
+      icon: Truck,
+      variant: 'lime',
+      bullets: [
+        tr(
+          'Unidades dedicadas: 3.5t, Rabón, Torton y Tráiler Caja Seca 48’ y 53’',
+          'Dedicated equipment: 3.5t Box, Straight Truck, and 48’ & 53’ Dry Van Trailers'
+        ),
+        tr(
+          'Cero transbordos: ruta directa de planta a destino con rastreo para cliente',
+          'Zero cross-docking: direct plant-to-door run with live client visibility'
+        ),
+        tr(
+          'Control de sellos, operador, placas, estadías y devolución de evidencia POD',
+          'Seal numbers, driver details, plates, detention, and POD return tracked end to end'
+        ),
+      ],
+    },
+    {
+      name: tr('FedEx Express y Nacional', 'FedEx Express & Domestic'),
+      stat: 'ZPL',
+      unit: tr('guías + recolección', 'labels + pickups'),
+      problem: tr(
+        'Entrar al portal de FedEx aparte para recapturar direcciones, pesos y solicitar cada recolección.',
+        'Logging into a separate FedEx portal to re-key addresses, weights, and pickup slots manually.'
+      ),
+      solution: tr(
+        'Cotiza, emite guías FedEx Express/Nacional en ZPL 4×6" o PDF y confirma recolección con folio en bodega.',
+        'Quote and print FedEx Express/Domestic ZPL 4×6" or PDF labels and book warehouse pickups in one screen.'
+      ),
+      icon: Barcode,
+      variant: 'default',
+      bullets: [
+        tr(
+          'Emisión inmediata en formato térmico Zebra ZPL 4×6" y PDF carta',
+          'Instant Zebra ZPL 4×6" thermal labels and letter PDF generation'
+        ),
+        tr(
+          'Directorio compartido de clientes y remitentes sin recapturas',
+          'Shared sender and consignee address book with zero re-typing'
+        ),
+        tr(
+          'Estatus y prueba de entrega (POD) archivados en bóveda AWS S3',
+          'Live tracking status and POD files archived in AWS S3'
+        ),
+      ],
+    },
+    {
+      name: tr('Estafeta Nacional', 'Estafeta Domestic'),
+      stat: 'CP',
+      unit: tr('zona y cobertura MX', 'MX zone & coverage'),
+      problem: tr(
+        'Cargos posteriores de reexpedición por no detectar zonas extendidas antes de despachar el paquete.',
+        'Surprise extended-zone surcharges triggered when postal coverage is not verified before shipping.'
+      ),
+      solution: tr(
+        'Validación previa de código postal para Estafeta Terrestre y Día Siguiente con recolección programada.',
+        'Upfront postal-code validation for Estafeta Ground & Next Day with scheduled carrier pickup.'
+      ),
+      icon: MapPin,
+      variant: 'default',
+      bullets: [
+        tr(
+          'Comparativa de tránsito y cobertura en corredores industriales MX',
+          'Transit time & coverage comparison across Mexican industrial corridors'
+        ),
+        tr(
+          'Alerta temprana de reexpedición o zona extendida antes de emitir',
+          'Early warning for extended delivery zones before issuing labels'
+        ),
+        tr(
+          'Historial auditable por usuario, área y RFC en tu cuenta',
+          'Auditable shipment history per user, branch, and corporate RFC'
+        ),
+      ],
+    },
+    {
+      name: tr('DHL Express y Global', 'DHL Express & Global'),
+      stat: 'AWB',
+      unit: tr('prioridad aérea', 'air priority'),
+      problem: tr(
+        'Documentación aduanal urgente o refacciones críticas demoradas por portales lentos o falta de retiro.',
+        'Urgent customs originals or critical spare parts delayed by slow portals or missed courier pickups.'
+      ),
+      solution: tr(
+        'Emisión prioritaria DHL Domestic & Worldwide centralizada en el expediente operativo de tu cliente.',
+        'Priority DHL Domestic & Worldwide label issuance linked straight to your client’s shipment dossier.'
+      ),
+      icon: PackageCheck,
+      variant: 'default',
+      bullets: [
+        tr(
+          'Ideal para documentos originales, muestras y refacciones urgentes',
+          'Built for original trade docs, samples, and time-critical spare parts'
+        ),
+        tr(
+          'Ventanas rápidas de recolección en oficina o planta',
+          'Rapid pickup scheduling from office or plant floor'
+        ),
+        tr(
+          'Trazabilidad en tiempo real visible para tu equipo y cliente',
+          'Live shipment tracking shared with both staff and client'
+        ),
+      ],
+    },
+    {
+      name: tr('Cajas, Pallets y Cubicación Exacta', 'Cartons, Pallets & Load Math'),
+      stat: '÷ 5,000',
+      unit: tr('y estiba en tarima', '& pallet planning'),
+      problem: tr(
+        'Ajustes de tarifa por diferencias entre peso báscula y volumétrico, o rechazos de tarima por altura/medida.',
+        'Carrier re-weigh chargebacks from dimensional weight gaps or dock rejections from pallet dimensions.'
+      ),
+      solution: tr(
+        'Calcula peso dimensional en paquetería y superficie de piso para pallets GMA o Euro antes de asignar unidad.',
+        'Calculate parcel dimensional weight and GMA/Euro pallet floor footprint before booking equipment.'
+      ),
+      icon: Scale,
+      variant: 'wide',
+      bullets: [
+        tr(
+          'Fórmula dimensional (L×A×H) ÷ 5,000 integrada para paquetes y lotes',
+          'Built-in (L×W×H) ÷ 5,000 dimensional weight check for cartons and batches'
+        ),
+        tr(
+          'Verificación de piso ocupado para tarimas GMA (1.20×1.00) y Euro (1.20×0.80)',
+          'Floor occupancy checks for GMA (1.20×1.00 m) and Euro (1.20×0.80 m) pallets'
+        ),
+        tr(
+          'Conexión directa con la Calculadora CBM 3D para validar estiba en cajas secas',
+          'Direct integration with our 3D CBM Calculator to validate trailer load plans'
+        ),
+      ],
+    },
+    {
+      name: tr('Impresión Térmica 4×6" y Lotes', 'Thermal 4×6" & Batch Printing'),
+      stat: '4×6"',
+      unit: tr('ZPL y PDF en lote', 'batch ZPL & PDF'),
+      problem: tr(
+        'Recortar PDFs tamaño carta a mano en almacén o capturar decenas de guías una por una al distribuir lotes.',
+        'Manually cropping letter PDFs in the warehouse or keying dozens of parcel shipments one by one.'
+      ),
+      solution: tr(
+        'Descarga nativa Zebra ZPL 4×6" o PDF en paquete consolidado, con reimpresión 24/7 y manifiesto diario.',
+        'Native Zebra ZPL 4×6" or consolidated PDF download with 24/7 reprinting and daily end-of-day manifests.'
+      ),
+      icon: Printer,
+      variant: 'default',
+      bullets: [
+        tr(
+          'Salida directa para impresoras térmicas de almacén Zebra ZPL/EPL',
+          'Direct print stream for Zebra ZPL/EPL warehouse thermal printers'
+        ),
+        tr(
+          'Generación masiva para distribución de mercancía nacional',
+          'Bulk label batching for domestic distribution runs'
+        ),
+        tr(
+          'Manifiesto de recolección agrupado por transportista',
+          'Consolidated driver pickup manifest grouped by carrier'
+        ),
+      ],
+    },
+    {
+      name: tr('Carta Porte 3.1, CFDI 4.0 y S3', 'Carta Porte 3.1, CFDI 4.0 & S3'),
+      stat: 'SAT 3.1',
+      unit: tr('resguardo AWS S3', 'AWS S3 vault'),
+      problem: tr(
+        'Fletes terrestres LTL/FTL y guías de paquetería aisladas sin vincularse a la factura ni al expediente fiscal.',
+        'LTL/FTL linehauls and parcel labels disconnected from client billing and tax audit dossiers.'
+      ),
+      solution: tr(
+        'Cada envío terrestre o de paquetería alimenta tu Complemento Carta Porte 3.1, CFDI 4.0 y bóveda S3.',
+        'Every parcel label or LTL/FTL dispatch feeds your Carta Porte 3.1, CFDI 4.0 XML, and AWS S3 vault.'
+      ),
+      icon: ShieldCheck,
+      variant: 'default',
+      bullets: [
+        tr(
+          'Timbrado SAT CFDI 4.0 y Carta Porte 3.1 vía FacturAPI sin recaptura',
+          'SAT CFDI 4.0 & Carta Porte 3.1 stamping via FacturAPI with zero re-entry'
+        ),
+        tr(
+          'Resguardo cifrado AES-256 en AWS S3 de guías, XML, PDF y POD',
+          'AES-256 encrypted AWS S3 archiving of labels, XML, PDF, and PODs'
+        ),
+        tr(
+          'Acceso controlado por roles y RFC corporativo dentro de /login',
+          'Role-based and corporate-RFC permission controls inside /login'
+        ),
+      ],
+    },
+  ] as const;
+
+  const workflowTabs = [
+    {
+      id: 'px-1',
+      label: tr('Mesa de Tráfico', 'Traffic Desk'),
+      icon: Layers,
+      icoClass: 'ico--c5',
+      heading: tr(
+        'Decide entre Paquetería, LTL en pallets o unidad FTL desde una vista',
+        'Pick between Parcel, LTL Pallets, or Dedicated FTL from a single view'
+      ),
+      steps: [
+        { icon: LogIn, text: tr('Inicia sesión en /login con tu usuario', 'Sign in at /login with your team role') },
+        { icon: Scale, text: tr('Evalúa cajas, peso, pallets GMA/Euro y destino', 'Review cartons, weights, GMA/Euro pallets & lane') },
+        { icon: Truck, text: tr('Elige FedEx/Estafeta/DHL, LTL o FTL dedicado', 'Select FedEx/Estafeta/DHL, LTL, or dedicated FTL') },
+        { icon: CalendarClock, text: tr('Confirma recolección o cita de andén', 'Confirm carrier pickup or dock slot') },
+      ],
+      metric: tr('1 Portal', '1 Portal'),
+      metricLabel: tr('paquetería y carga pesada unificadas', 'parcel & heavy freight unified'),
+      note: tr(
+        'Antes: portales separados para paquetes y hojas de Excel para cotizar camiones. Hoy: todo en WiseShips.',
+        'Before: isolated parcel portals and Excel sheets for trucks. Today: everything operates inside WiseShips.'
+      ),
+      ctaLabel: tr('Ir al Login para Operar', 'Go to Login to Operate'),
+    },
+    {
+      id: 'px-2',
+      label: tr('Almacén y Andén', 'Warehouse & Dock'),
+      icon: Printer,
+      icoClass: 'ico--c2',
+      heading: tr(
+        'Etiquetas ZPL 4×6", folios de recolección y carga ordenada en andén',
+        'Thermal ZPL 4×6" labels, pickup IDs, and organized dock loading'
+      ),
+      steps: [
+        { icon: LogIn, text: tr('Accede con perfil de almacén en /login', 'Sign in with warehouse permissions at /login') },
+        { icon: Printer, text: tr('Imprime guías ZPL 4×6" o manifiesto LTL/FTL', 'Print ZPL 4×6" labels or LTL/FTL manifest') },
+        { icon: Boxes, text: tr('Verifica tarimas, emplaye y orden de estiba', 'Verify pallet wrap, dimensions & load order') },
+        { icon: CheckCircle2, text: tr('Registra salida con folio y sello', 'Log departure with confirmation ID & seal') },
+      ],
+      metric: tr('ZPL + Andén', 'ZPL + Dock'),
+      metricLabel: tr('despacho diario sin cuellos de botella', 'daily dispatch without dock bottlenecks'),
+      note: tr(
+        'Cero recortes de hojas carta ni camiones esperando por falta de folio o manifiesto.',
+        'No cutting letter PDFs with scissors and no trucks stalled waiting for paperwork.'
+      ),
+      ctaLabel: tr('Entrar al Portal de Bodega', 'Open Warehouse Portal'),
+    },
+    {
+      id: 'px-3',
+      label: tr('Carga Pesada LTL / FTL', 'Heavy Freight LTL / FTL'),
+      icon: Boxes,
+      icoClass: 'ico--c4',
+      heading: tr(
+        'Coordina camionetas 3.5t, torton o tráileres 48’/53’ sin perder trazabilidad',
+        'Coordinate 3.5t box trucks, straight trucks, or 48’/53’ trailers with live visibility'
+      ),
+      steps: [
+        { icon: Boxes, text: tr('Define pallets LTL o tipo de unidad FTL', 'Specify LTL pallets or dedicated FTL truck') },
+        { icon: MapPin, text: tr('Asigna origen, CEDIS destino y ventana horaria', 'Assign origin, CEDIS drop & time window') },
+        { icon: Truck, text: tr('Monitorea tránsito y entrega con placas/operador', 'Monitor transit & delivery with plate/driver ID') },
+        { icon: FileText, text: tr('Archiva POD firmado en el expediente S3', 'Archive signed POD into the S3 dossier') },
+      ],
+      metric: 'LTL + FTL',
+      metricLabel: tr('desde 1 tarima hasta tráiler 53’', 'from 1 pallet to a full 53’ trailer'),
+      note: tr(
+        'Soluciones flexibles para envíos consolidados parciales o viajes dedicados puerta a puerta.',
+        'Flexible capacity for partial consolidated runs or dedicated door-to-door truckloads.'
+      ),
+      ctaLabel: tr('Coordinar Carga en /login', 'Dispatch Freight in /login'),
+    },
+    {
+      id: 'px-4',
+      label: tr('Finanzas y Carta Porte', 'Finance & Carta Porte'),
+      icon: ShieldCheck,
+      icoClass: 'ico--c1',
+      heading: tr(
+        'Cada guía y flete LTL/FTL respaldado con Carta Porte 3.1 y CFDI 4.0',
+        'Every parcel label and LTL/FTL haul backed by Carta Porte 3.1 & CFDI 4.0'
+      ),
+      steps: [
+        { icon: LockKeyhole, text: tr('Control por RFC, usuario y área en /login', 'Access controlled by RFC, role & branch in /login') },
+        { icon: FileSpreadsheet, text: tr('Concilia costo proveedor vs tarifa al cliente', 'Match carrier cost against client sell rate') },
+        { icon: ShieldCheck, text: tr('Genera Carta Porte 3.1 y CFDI 4.0 (FacturAPI)', 'Stamp Carta Porte 3.1 & CFDI 4.0 (FacturAPI)') },
+        { icon: FileText, text: tr('Resguarda XML, PDF, guías y POD en AWS S3', 'Archive XML, PDF, labels & PODs in AWS S3') },
+      ],
+      metric: 'CFDI + 3.1',
+      metricLabel: tr('auditoría fiscal y expediente completo', 'tax compliance & complete audit trail'),
+      note: tr(
+        'Olvídate de guías de paquetería o maniobras de andén que se pagan sin refacturar.',
+        'Never lose track of unbilled courier labels or dock accessorial charges again.'
+      ),
+      ctaLabel: tr('Iniciar Sesión Corporativa', 'Corporate Portal Sign-In'),
+    },
+  ];
+
+  const currentTab = workflowTabs[activeTab];
+  const currentHeavy = heavyModeDetails[heavyMode];
+
+  const fleetRecommendation = useMemo(() => {
+    const areaPerPallet = palletType === 'gma' ? 1.2 : 0.96;
+    const totalFloorSqm = palletCount * areaPerPallet;
+
+    let unit = tr('LTL · Carga Consolidada por Tarima', 'LTL · Consolidated Pallet Freight');
+    let note = tr(
+      'Conviene embarcar en LTL pagando únicamente por espacio de tarimas sin contratar unidad completa.',
+      'Best shipped via LTL, paying only for occupied pallet positions instead of a full truck.'
+    );
+
+    if (palletCount >= 18) {
+      unit = tr("FTL · Tráiler Caja Seca 48' / 53'", "FTL · 48' / 53' Dry Van Trailer");
+      note = tr(
+        'Capacidad de planta completa en tráiler dedicado puerta a puerta sin transbordos.',
+        'Full plant-volume capacity in a dedicated door-to-door trailer with zero transfers.'
+      );
+    } else if (palletCount >= 9) {
+      unit = tr('FTL · Camión Rabón o Torton Dedicado', 'FTL · Dedicated Medium Straight Truck');
+      note = tr(
+        'Volumen ideal para unidad dedicada mediana (8 a 14 pallets) directo a bodega o CEDIS.',
+        'Optimal volume for a mid-size dedicated truck (8–14 pallets) direct to warehouse or CEDIS.'
+      );
+    } else if (palletCount >= 5) {
+      unit = tr('LTL o Camioneta 3.5 Ton Dedicada', 'LTL or Dedicated 3.5-Ton Box Truck');
+      note = tr(
+        'Puedes operar en LTL consolidado o contratar unidad 3.5t exclusiva si la entrega es urgente.',
+        'Ship LTL consolidated or book an exclusive 3.5t box truck when transit is time-critical.'
+      );
+    }
+
+    return {
+      dims: palletType === 'gma' ? '1.20 × 1.00 m' : '1.20 × 0.80 m',
+      totalFloorSqm: totalFloorSqm.toFixed(1),
+      unit,
+      note,
+    };
+  }, [palletCount, palletType, tr]);
 
   return (
     <>
+      {/* ===== 1. HERO NATIVO DE PLATAFORMA (PageBanner) ===== */}
       <PageBanner
-        word="PAQUETERÍA"
+        word={tr('CARGA', 'FREIGHT')}
         crumbs={[
-          { label: 'Inicio', route: 'home-1' },
-          { label: 'Plataforma', route: 'service-document-processing' },
-          { label: 'Guías FedEx, Estafeta y DHL' },
+          { label: tr('Inicio', 'Home'), route: 'home-1' },
+          { label: tr('Plataforma', 'Platform'), route: 'service-document-processing' },
+          { label: tr('Paquetería, Pallets, LTL y FTL', 'Parcel, Pallets, LTL & FTL') },
         ]}
-        titleLead="Guías FedEx, Estafeta y"
-        titleScribble="DHL en tu portal"
-        lead="Nuevo módulo dentro de WiseShips para emitir guías nacionales e internacionales, imprimir etiquetas térmicas 4×6” y programar recolecciones en bodega desde tu sesión en /login."
+        titleLead={tr('Paquetería, LTL y', 'Parcel, LTL &')}
+        titleScribble={tr('FTL en tu portal', 'FTL in one portal')}
+        lead={tr(
+          'Emite guías FedEx, Estafeta y DHL en formato térmico ZPL 4×6” y coordina nuestro Servicio de Envío de Carga Pesada LTL y FTL con tarimas, rabones, torton y tráileres caja seca desde tu sesión en /login.',
+          'Generate FedEx, Estafeta, and DHL ZPL 4×6” thermal labels and coordinate Heavy Freight LTL & FTL—pallets, 3.5t box trucks, straight trucks, and 48’/53’ dry van trailers—right from /login.'
+        )}
         primaryButton={{
-          label: 'Ir al Login para Emitir Guías',
+          label: tr('Ir al Login para Operar', 'Go to Login to Operate'),
           onClick: () => onNavigate('login'),
           icon: <LogIn size={18} aria-hidden="true" />,
         }}
         secondaryButton={{
-          label: 'Explorar Módulo',
+          label: tr('Explorar LTL y FTL', 'Explore LTL & FTL'),
           onClick: () =>
-            document.getElementById('parcel-overview')?.scrollIntoView({ behavior: 'smooth' }),
+            document.getElementById('carga-pesada')?.scrollIntoView({ behavior: 'smooth' }),
           icon: <ArrowRight size={18} aria-hidden="true" />,
         }}
-        trustHighlight="3 carriers"
-        trustText="FedEx · Estafeta · DHL · acceso exclusivo vía Login"
+        trustHighlight={tr('Paquetería + Terrestre', 'Parcel + Ground Freight')}
+        trustText={tr(
+          'FedEx · Estafeta · DHL · Pallets LTL · Tráileres y Cajas FTL',
+          'FedEx · Estafeta · DHL · LTL Pallets · FTL Trailers & Box Trucks'
+        )}
         onNavigate={onNavigate}
         visual={
           <div className="pbv pbv--reel reveal d-2" aria-hidden="true">
             <div className="reel">
               <div className="reel__head">
-                <b>Módulo Paquetería · Login</b>
-                <span>FedEx · Estafeta · DHL</span>
+                <b>{tr('Módulo Terrestre · /login', 'Ground & Parcel Module · /login')}</b>
+                <span>Parcel · LTL · FTL</span>
               </div>
               <div className="reel__window">
                 <span className="reel__frame" />
                 <ul className="reel__track">
-                  {REEL_ITEMS.map((item, idx) => {
+                  {reelItems.map((item, idx) => {
                     const Icon = item.icon;
                     return (
                       <li key={idx}>
@@ -468,340 +714,532 @@ export function ServiceParcelShippingPage({
                 <path d="M4 30 C 20 34, 40 26, 52 8" />
                 <path d="M42 10 L52 7 L54 18" />
               </svg>
-              emite y recolecta
+              {tr('guías, LTL y tráileres', 'labels, LTL & trailers')}
               <br />
-              desde /login
+              {tr('desde /login', 'inside /login')}
             </span>
           </div>
         }
       />
 
-      {/* ===== Comparativa Informativa: Portales Dispersos vs Módulo WiseShips (/login) ===== */}
-      <section className="sec sec--surface" id="parcel-overview">
+      {/* ===== 2. PAQUETERÍAS INTEGRALES + SOLUCIONES TERRESTRES LTL / FTL ===== */}
+      <section className="sec sec--surface" id="carriers-y-flota">
         <div className="wrap min-w-0">
           <div className="sec-head">
             <div className="reveal">
               <span className="eyebrow">
                 <PackageCheck size={14} aria-hidden="true" />
-                Nuevo Módulo de Guías y Recolecciones
+                {tr('Cobertura de Paquetería y Flota Terrestre', 'Parcel Coverage & Ground Fleet')}
               </span>
               <h2>
-                Adiós a operar entre <span className="serif">3 portales distintos</span>
+                {tr('Tres paqueterías express y', 'Three express carriers and')}{' '}
+                <span className="serif">{tr('carga pesada LTL / FTL', 'heavy LTL / FTL freight')}</span>
               </h2>
             </div>
             <p className="reveal d-1">
-              Todo el proceso de cotización, impresión térmica y programación de recolecciones vive protegido dentro de
-              tu cuenta en WiseShips (/login), vinculado a tu RFC y operación.
+              {tr(
+                'Centraliza tus entregas desde un sobre o caja con guía ZPL hasta pallets consolidados LTL y tráileres dedicados FTL con Carta Porte 3.1 y respaldo en AWS S3.',
+                'Centralize deliveries from a single envelope or ZPL-labeled carton up to consolidated LTL pallets and dedicated FTL trailers with Carta Porte 3.1 and AWS S3 archiving.'
+              )}
             </p>
           </div>
 
-          {/* Selector de perspectiva */}
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E2E2DA] bg-white p-4">
-            <div className="min-w-0">
-              <p className="m-0 text-sm font-bold text-[#111111]">
-                Compara el trabajo manual por carrier frente al nuevo módulo centralizado en /login
-              </p>
-              <p className="m-0 text-xs text-[#55554F]">
-                Haz clic en cualquier escenario para revisar qué resuelve dentro del portal operativo.
-              </p>
-            </div>
+          <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-5 min-w-0">
+            <div className="rounded-3xl border border-[#E2E2DA] bg-white p-6 min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-[#ECECE6]">
+                <strong className="text-sm font-extrabold uppercase tracking-wider text-[#111111]">
+                  {tr('Paquetería Express y Nacional', 'Express & Domestic Parcel')}
+                </strong>
+                <span className="text-xs font-bold text-[#6A8F00]">
+                  {tr('ZPL 4×6" · PDF · Recolecciones', 'ZPL 4×6" · PDF · Pickups')}
+                </span>
+              </div>
 
-            <div
-              className="inline-flex items-center rounded-full border border-[#DCDCD4] bg-[#FAF9F6] p-1 shrink-0"
-              role="group"
-              aria-label="Modo de visualización del módulo de paquetería"
-            >
-              <button
-                type="button"
-                onClick={() => setViewMode('chaos')}
-                className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold transition cursor-pointer border-0 ${
-                  viewMode === 'chaos'
-                    ? 'bg-[#111111] text-[#FF8A8A]'
-                    : 'bg-transparent text-[#55554F] hover:text-[#111111]'
-                }`}
-              >
-                3 portales externos hoy
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('control')}
-                className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold transition cursor-pointer border-0 ${
-                  viewMode === 'control'
-                    ? 'bg-[#111111] text-[#D4FF3F]'
-                    : 'bg-transparent text-[#55554F] hover:text-[#111111]'
-                }`}
-              >
-                En WiseShips (/login)
-              </button>
-            </div>
-          </div>
-
-          {/* Grid de 6 escenarios informativos */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 min-w-0">
-            {PARCEL_SCENARIOS.map((item) => {
-              const Icon = item.icon;
-              const isSelected = item.id === selectedScenario.id;
-              const isControl = viewMode === 'control';
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setSelectedScenarioId(item.id)}
-                  className={`group flex flex-col justify-between text-left rounded-2xl border p-6 transition cursor-pointer min-w-0 ${
-                    isSelected
-                      ? 'border-[#111111] bg-[#111111] text-white shadow-[0_24px_60px_-28px_rgba(17,17,17,0.35)]'
-                      : 'border-[#E2E2DA] bg-white text-[#111111] hover:border-[#111111]'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-3 mb-4">
-                      <span
-                        className={`text-xs font-bold tracking-wide ${
-                          isSelected ? 'text-[#D4FF3F]' : 'text-[#55554F]'
-                        }`}
-                      >
-                        {item.index}. {item.category}
-                      </span>
-                      <span
-                        className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                          isSelected ? 'bg-[#D4FF3F] text-[#111111]' : 'bg-[#F5F5F0] text-[#111111]'
-                        }`}
-                      >
-                        <Icon size={18} aria-hidden="true" />
-                      </span>
-                    </div>
-
-                    <h3
-                      className={`text-lg font-bold leading-snug mb-3 ${
-                        isSelected ? 'text-white' : 'text-[#111111]'
-                      }`}
-                    >
-                      {item.title}
-                    </h3>
-
-                    {isControl ? (
-                      <p
-                        className={`text-sm leading-relaxed m-0 ${
-                          isSelected ? 'text-white/85' : 'text-[#464642]'
-                        }`}
-                      >
-                        {item.wiseshipsFix}
-                      </p>
-                    ) : (
-                      <p
-                        className={`text-sm leading-relaxed m-0 ${
-                          isSelected ? 'text-white/80' : 'text-[#55554F]'
-                        }`}
-                      >
-                        {item.chaosSymptom}
-                      </p>
-                    )}
-                  </div>
-
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+                {parcelCarrierLogos.map((brand) => (
                   <div
-                    className={`mt-5 pt-4 border-t flex items-center justify-between gap-2 ${
-                      isSelected ? 'border-white/15' : 'border-[#ECECE6]'
-                    }`}
+                    key={brand.id}
+                    className="flex flex-col justify-between rounded-2xl border border-[#ECECE6] bg-[#FAF9F6] p-4 min-h-[124px]"
                   >
-                    <div className="min-w-0">
-                      <strong
-                        className={`block text-xl font-extrabold tabular-nums ${
-                          isControl
-                            ? isSelected
-                              ? 'text-[#D4FF3F]'
-                              : 'text-[#12A150]'
-                            : isSelected
-                              ? 'text-[#FF9E9E]'
-                              : 'text-[#D92D20]'
-                        }`}
-                      >
-                        {isControl ? item.impactMetric : 'Fuga de tiempo'}
-                      </strong>
-                      <span
-                        className={`block text-xs truncate ${
-                          isSelected ? 'text-white/70' : 'text-[#6B6B65]'
-                        }`}
-                      >
-                        {isControl ? item.impactLabel : item.category}
-                      </span>
+                    <div className="mb-3 flex items-center">{brand.renderLogo()}</div>
+                    <div>
+                      <strong className="block text-xs font-bold text-[#111111] mb-0.5">{brand.scope}</strong>
+                      <span className="block text-[11px] text-[#55554F]">{brand.services}</span>
                     </div>
-
-                    <span
-                      className={`inline-flex items-center gap-1 text-xs font-bold shrink-0 ${
-                        isSelected ? 'text-[#D4FF3F]' : 'text-[#111111]'
-                      }`}
-                    >
-                      Ver detalle
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </span>
                   </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Panel Profundo de Detalle (Sin CRM vs Dentro de /login) */}
-          <div className="mt-6 grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-5 rounded-3xl border border-[#E2E2DA] bg-white p-6 md:p-8 min-w-0">
-            <div className="min-w-0 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 text-xs font-bold text-[#D92D20] mb-2">
-                  <AlertTriangle size={15} aria-hidden="true" />
-                  <span>Sin módulo centralizado · {selectedScenario.category}</span>
-                </div>
-                <h3 className="text-xl md:text-2xl font-bold text-[#111111] mb-3">
-                  {selectedScenario.title}
-                </h3>
-                <p className="text-sm text-[#55554F] mb-5">{selectedScenario.realLoss}</p>
-
-                <ul className="grid gap-3">
-                  {selectedScenario.chaosEvidence.map((bullet) => (
-                    <li
-                      key={bullet}
-                      className="flex items-start gap-3 rounded-xl border border-[#F2D0D0] bg-[#FFF8F8] px-4 py-3 text-sm text-[#111111]"
-                    >
-                      <AlertTriangle size={16} className="mt-0.5 shrink-0 text-[#D92D20]" aria-hidden="true" />
-                      <span>{bullet}</span>
-                    </li>
-                  ))}
-                </ul>
+                ))}
               </div>
 
-              <p className="m-0 mt-5 text-xs text-[#6B6B65]">
-                Para proteger tus tarifas preferenciales, saldos y directorios por RFC, la emisión de guías reales y
-                recolecciones opera exclusivamente tras iniciar sesión en WiseShips.
+              <p className="m-0 text-xs text-[#55554F] leading-relaxed">
+                {tr(
+                  'Compara tiempos y tarifas en una pantalla, valida cobertura de código postal y genera lotes masivos de etiquetas térmicas sin abrir tres portales externos.',
+                  'Compare transit speeds and rates on one screen, validate postal-code coverage upfront, and batch-print thermal labels without opening three external carrier portals.'
+                )}
               </p>
             </div>
 
-            <div className="min-w-0 rounded-2xl bg-[#111111] text-white p-6 md:p-7 flex flex-col justify-between">
+            <div className="rounded-3xl border border-[#111111] bg-[#111111] text-white p-6 flex flex-col justify-between min-w-0">
               <div>
-                <div className="flex items-center justify-between gap-3 mb-3">
-                  <span className="text-xs font-bold text-[#D4FF3F]">
-                    Dentro de tu Portal (/login) · {selectedScenario.impactMetric} {selectedScenario.impactLabel}
-                  </span>
-                  <CheckCircle2 size={18} className="text-[#D4FF3F] shrink-0" aria-hidden="true" />
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-white/15">
+                  <strong className="text-sm font-extrabold uppercase tracking-wider text-[#D4FF3F]">
+                    {tr(
+                      'Servicio de Envío de Carga Pesada: LTL y FTL',
+                      'Heavy Freight Shipping Service: LTL & FTL'
+                    )}
+                  </strong>
+                  <Truck size={18} className="text-[#D4FF3F] shrink-0" aria-hidden="true" />
                 </div>
 
-                <h4 className="text-lg md:text-xl font-bold text-white mb-4 leading-snug">
-                  {selectedScenario.wiseshipsFix}
-                </h4>
+                <p className="text-sm text-white/90 leading-relaxed mb-5">
+                  {tr('Ofrecemos soluciones especializadas en envíos', 'We provide specialized ground shipping solutions across')}{' '}
+                  <strong className="text-[#D4FF3F]">LTL (Less Than Truckload)</strong>{' '}
+                  {tr('y', 'and')}{' '}
+                  <strong className="text-[#D4FF3F]">FTL (Full Truckload)</strong>{' '}
+                  {tr(
+                    'para adaptarnos a las necesidades específicas de tu negocio: desde tarimas consolidadas hasta tráileres caja seca 48’ y 53’.',
+                    'tailored to your exact freight volume—from consolidated pallets up to dedicated 48’ and 53’ dry van trailers.'
+                  )}
+                </p>
 
-                <ul className="grid gap-2.5 mb-6">
-                  {selectedScenario.fixBullets.map((fix) => (
-                    <li
-                      key={fix}
-                      className="flex items-start gap-3 rounded-xl border border-white/12 bg-white/5 px-4 py-3 text-sm text-white/90"
-                    >
-                      <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#D4FF3F]" aria-hidden="true" />
-                      <span>{fix}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="rounded-2xl border border-white/15 bg-white/5 p-4">
+                    <strong className="block text-sm font-extrabold text-[#D4FF3F] mb-1">
+                      {tr('LTL · Tarimas Consolidadas', 'LTL · Consolidated Pallets')}
+                    </strong>
+                    <p className="m-0 text-white/75 leading-relaxed">
+                      {tr(
+                        'Para cargas parciales de 1 a 8 pallets GMA o Euro sin contratar una unidad completa.',
+                        'Designed for partial loads of 1 to 8 GMA or Euro pallets without hiring a full truck.'
+                      )}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-white/15 bg-white/5 p-4">
+                    <strong className="block text-sm font-extrabold text-white mb-1">
+                      {tr('FTL · Tráileres y Unidades', 'FTL · Trailers & Dedicated Trucks')}
+                    </strong>
+                    <p className="m-0 text-white/75 leading-relaxed">
+                      {tr(
+                        'Camionetas 3.5t, rabón, torton y tráiler caja seca 48’ / 53’ exclusivos puerta a puerta.',
+                        'Exclusive door-to-door 3.5t box trucks, straight trucks, and 48’ / 53’ dry van trailers.'
+                      )}
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-white/70">
+                  {tr('Citas en andén · Maniobras · Carta Porte 3.1', 'Dock windows · Accessorials · Carta Porte 3.1')}
+                </span>
                 <button
                   type="button"
                   onClick={() => onNavigate('login')}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#D4FF3F] px-5 py-3 text-xs font-extrabold text-[#111111] hover:brightness-95 transition cursor-pointer border-0 text-center sm:whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#D4FF3F] bg-transparent border-0 p-0 cursor-pointer hover:underline"
                 >
-                  Iniciar Sesión para Emitir Guías
-                  <LogIn size={15} aria-hidden="true" />
+                  {tr('Cotizar carga en /login', 'Quote freight in /login')}
+                  <ArrowRight size={14} aria-hidden="true" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('signup')}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-transparent px-4 py-3 text-xs font-bold text-white hover:bg-white/10 transition cursor-pointer text-center sm:whitespace-nowrap"
-                >
-                  Activar Cuenta con RFC
-                  <ArrowUpRight size={14} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Contraste directo: Portales sueltos vs Módulo en /login */}
-          <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-5 min-w-0">
-            <div className="rounded-3xl border border-[#E2E2DA] bg-[#FAF9F6] p-6 min-w-0">
-              <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[#E5E5DD]">
-                <strong className="text-sm font-bold text-[#111111]">
-                  Portales individuales por carrier (Operación fragmentada)
-                </strong>
-                <span className="text-xs font-bold text-[#D92D20]">Sin control</span>
-              </div>
-              <div className="grid gap-2.5 text-xs">
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#F2D0D0] bg-white px-3.5 py-2.5">
-                  <span className="font-semibold text-[#111111]">
-                    Guía FedEx CDMX → MTY · Dirección recapturada manualmente con error en CP
-                  </span>
-                  <span className="font-bold text-[#D92D20] shrink-0">Reexpedición</span>
-                </div>
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#F2D0D0] bg-white px-3.5 py-2.5">
-                  <span className="font-semibold text-[#111111]">
-                    Paquete Estafeta en almacén · Se imprimió guía sin pedir recolección
-                  </span>
-                  <span className="font-bold text-[#D92D20] shrink-0">+1 día parado</span>
-                </div>
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#F2D0D0] bg-white px-3.5 py-2.5">
-                  <span className="font-semibold text-[#111111]">
-                    Envío urgente DHL · Etiqueta PDF sin ligar a factura ni embarque
-                  </span>
-                  <span className="font-bold text-[#D92D20] shrink-0">Sin cobro</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-3xl border border-[#111111] bg-[#111111] text-white p-6 min-w-0">
-              <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-white/15">
-                <strong className="text-sm font-bold text-white">
-                  Misma operación dentro del módulo WiseShips (/login)
-                </strong>
-                <span className="text-xs font-bold text-[#D4FF3F]">Todo centralizado</span>
-              </div>
-              <div className="grid gap-2.5 text-xs">
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/5 px-3.5 py-2.5">
-                  <span className="font-semibold text-white">
-                    Guía FedEx · CP validado del directorio + etiqueta térmica ZPL 4×6" en S3
-                  </span>
-                  <span className="font-bold text-[#D4FF3F] shrink-0">Lista en 10 s</span>
-                </div>
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/5 px-3.5 py-2.5">
-                  <span className="font-semibold text-white">
-                    Estafeta Terrestre · Recolección confirmada en bodega hoy 14:00 – 18:00
-                  </span>
-                  <span className="font-bold text-[#D4FF3F] shrink-0">Folio activo</span>
-                </div>
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/5 px-3.5 py-2.5">
-                  <span className="font-semibold text-white">
-                    DHL Express · Tracking enviado al importador y ligado a CFDI 4.0
-                  </span>
-                  <span className="font-bold text-[#D4FF3F] shrink-0">Auditado</span>
-                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ===== Capacidades del Módulo (Estilo .indy de /use-cases) ===== */}
-      <section className="sec" id="carriers-capabilities">
-        <div className="wrap">
+      {/* ===== 3. SERVICIO DE ENVÍO DE CARGA PESADA: LTL, FTL, PALLETS Y PAQUETERÍA ===== */}
+      <section className="sec" id="carga-pesada">
+        <div className="wrap min-w-0">
           <div className="sec-head">
             <div className="reveal">
-              <span className="eyebrow">Cobertura y Herramientas</span>
+              <span className="eyebrow">
+                <Boxes size={14} aria-hidden="true" />
+                {tr('Carga Pesada LTL · FTL y Pallets', 'Heavy Freight LTL · FTL & Pallets')}
+              </span>
               <h2>
-                Capacidades del módulo de <span className="serif">guías y recolección</span>
-                <HeadNote text="vía login" />
+                {tr('Unidades, cajas secas y', 'Dedicated trucks, dry vans &')}{' '}
+                <span className="serif">{tr('tarimas bajo control', 'pallets under control')}</span>
+                <HeadNote text={tr('elige modalidad', 'choose mode')} />
               </h2>
             </div>
             <p className="reveal d-1">
-              Pasa el cursor o haz clic sobre cualquier tarjeta para ver el reto logístico que eliminamos y cómo opera
-              al iniciar sesión en WiseShips.
+              {tr(
+                'Ofrecemos soluciones especializadas en envíos LTL (Less Than Truckload) y FTL (Full Truckload) para adaptarnos a las necesidades específicas de tu negocio, integradas con paquetería express en el mismo panel.',
+                'Specialized LTL (Less Than Truckload) and FTL (Full Truckload) shipping tailored to your business needs, unified alongside express parcel carriers in the same workspace.'
+              )}
+            </p>
+          </div>
+
+          <div className="mb-7 grid grid-cols-1 md:grid-cols-3 gap-5 min-w-0">
+            <figure className="m-0 rounded-3xl border border-[#E2E2DA] bg-white overflow-hidden">
+              <div className="aspect-[16/10] w-full overflow-hidden">
+                <img
+                  src={IMAGES.parcelExpressDispatch}
+                  alt={tr(
+                    'Estación de despacho de paquetería express con impresora térmica de etiquetas ZPL 4x6 y cajas listas para recolección',
+                    'Express parcel dispatch station with ZPL 4x6 thermal printer and outbound boxes ready for pickup'
+                  )}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="p-4">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#6A8F00] mb-1">
+                  {tr('Paquetería · ZPL 4×6" y PDF', 'Parcel · ZPL 4×6" & PDF')}
+                </span>
+                <strong className="block text-sm font-bold text-[#111111] mb-1">
+                  {tr('FedEx, Estafeta y DHL en un flujo', 'FedEx, Estafeta & DHL in one flow')}
+                </strong>
+                <span className="block text-xs text-[#55554F]">
+                  {tr(
+                    'Validación previa de zona extendida, peso cobrable y recolección con folio en bodega.',
+                    'Upfront extended-zone checks, chargeable weight calculation, and warehouse pickup IDs.'
+                  )}
+                </span>
+              </figcaption>
+            </figure>
+
+            <figure className="m-0 rounded-3xl border border-[#E2E2DA] bg-white overflow-hidden">
+              <div className="aspect-[16/10] w-full overflow-hidden">
+                <img
+                  src={IMAGES.ltlPalletsWarehouse}
+                  alt={tr(
+                    'Almacén de consolidación LTL con tarimas industriales emplayadas organizadas en carriles de carga',
+                    'LTL consolidation warehouse staging stretch-wrapped industrial pallets in loading lanes'
+                  )}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="p-4">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#6A8F00] mb-1">
+                  {tr('Carga Consolidada · LTL', 'Consolidated Freight · LTL')}
+                </span>
+                <strong className="block text-sm font-bold text-[#111111] mb-1">
+                  {tr('Tarimas GMA y Euro por espacio ocupado', 'GMA & Euro pallets priced by space')}
+                </strong>
+                <span className="block text-xs text-[#55554F]">
+                  {tr(
+                    'Envía desde 1 tarima con control de estiba, citas en andén y Complemento Carta Porte 3.1.',
+                    'Ship from 1 pallet up with stackability rules, dock appointments, and Carta Porte 3.1.'
+                  )}
+                </span>
+              </figcaption>
+            </figure>
+
+            <figure className="m-0 rounded-3xl border border-[#E2E2DA] bg-white overflow-hidden">
+              <div className="aspect-[16/10] w-full overflow-hidden">
+                <img
+                  src={IMAGES.trailerFtlFleet}
+                  alt={tr(
+                    'Tractocamión con caja seca de 53 pies para servicio de carga pesada dedicada FTL',
+                    'Tractor trailer with 53-foot dry van for dedicated heavy FTL shipping'
+                  )}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="p-4">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#6A8F00] mb-1">
+                  {tr('Carga Completa · FTL', 'Full Truckload · FTL')}
+                </span>
+                <strong className="block text-sm font-bold text-[#111111] mb-1">
+                  {tr("Tráileres 48'/53', Tortón y 3.5t", "48'/53' Trailers, Straight Trucks & 3.5t")}
+                </strong>
+                <span className="block text-xs text-[#55554F]">
+                  {tr(
+                    'Unidades cerradas dedicadas puerta a puerta con sellos, operador asignado y POD en S3.',
+                    'Dedicated door-to-door enclosed units with security seals, assigned drivers, and S3 PODs.'
+                  )}
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div
+            className="mb-6 flex flex-wrap gap-2"
+            role="tablist"
+            aria-label={tr('Modalidades de carga pesada y paquetería', 'Heavy freight and parcel modes')}
+          >
+            {(
+              [
+                ['ltl', tr('LTL · Pallets Consolidados', 'LTL · Consolidated Pallets')],
+                ['ftl-torton', tr('FTL · Rabón y Torton', 'FTL · Medium Straight Trucks')],
+                ['ftl-trailer', tr("FTL · Tráiler Caja Seca 48' / 53'", "FTL · 48' / 53' Dry Van Trailer")],
+                ['parcel', tr('Paquetería · ZPL 4×6"', 'Parcel · ZPL 4×6"')],
+              ] as Array<[HeavyModeTab, string]>
+            ).map(([id, label]) => {
+              const active = heavyMode === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setHeavyMode(id)}
+                  className={`rounded-full px-4 py-2.5 text-xs font-extrabold transition cursor-pointer whitespace-nowrap border ${
+                    active
+                      ? 'border-[#111111] bg-[#111111] text-[#D4FF3F]'
+                      : 'border-[#DCDCD4] bg-white text-[#55554F] hover:border-[#111111] hover:text-[#111111]'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-6 items-start min-w-0">
+            <div className="rounded-3xl border border-[#E2E2DA] bg-white p-6 min-w-0">
+              <div className="mb-5 overflow-hidden rounded-2xl border border-[#E2E2DA] bg-[#FAF9F6]">
+                <div className="aspect-[16/9] w-full overflow-hidden">
+                  <img
+                    src={
+                      heavyMode === 'parcel'
+                        ? IMAGES.parcelExpressDispatch
+                        : heavyMode === 'ltl'
+                          ? IMAGES.ltlPalletsWarehouse
+                          : heavyMode === 'ftl-torton'
+                            ? IMAGES.customsWarehouse
+                            : IMAGES.trailerFtlFleet
+                    }
+                    alt={currentHeavy.title}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E2DA] bg-white px-4 py-3 text-xs">
+                  <strong className="font-bold text-[#111111]">{currentHeavy.badge}</strong>
+                  <span className="font-mono text-[11px] font-semibold text-[#55554F]">
+                    {tr('Operación supervisada desde /login', 'Managed end-to-end in /login')}
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-[#E2E2DA] bg-[#FAF9F6] p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <strong className="text-sm font-extrabold text-[#111111]">
+                    {tr('Calculador Rápido de Pallets (LTL vs Unidad FTL)', 'Quick Pallet Estimator (LTL vs Dedicated FTL)')}
+                  </strong>
+                  <span className="text-xs font-mono font-bold text-[#6A8F00] tabular-nums">
+                    {tr('Tarima', 'Pallet')} {fleetRecommendation.dims}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <label htmlFor="pallet-footprint" className="block text-xs font-bold text-[#55554F] mb-1.5">
+                      {tr('Tipo de tarima / pallet', 'Pallet footprint standard')}
+                    </label>
+                    <select
+                      id="pallet-footprint"
+                      value={palletType}
+                      onChange={(e) => setPalletType(e.target.value as PalletFootprint)}
+                      className="w-full rounded-xl border border-[#DCDCD4] bg-white px-3 py-2 text-xs font-bold text-[#111111]"
+                    >
+                      <option value="gma">
+                        {tr('Tarima GMA Americana (1.20 × 1.00 m)', 'GMA North American Pallet (1.20 × 1.00 m)')}
+                      </option>
+                      <option value="euro">
+                        {tr('Euro Pallet EPAL (1.20 × 0.80 m)', 'Euro Pallet EPAL (1.20 × 0.80 m)')}
+                      </option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="pallet-qty-range" className="block text-xs font-bold text-[#55554F] mb-1.5">
+                      {tr('Cantidad de tarimas', 'Pallet count')} ({palletCount})
+                    </label>
+                    <input
+                      id="pallet-qty-range"
+                      type="range"
+                      min={1}
+                      max={26}
+                      value={palletCount}
+                      onChange={(e) => setPalletCount(Number(e.target.value))}
+                      className="w-full accent-[#111111] cursor-pointer mt-2"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-[0.42fr_0.58fr] gap-3 rounded-xl border border-[#E2E2DA] bg-white p-3.5">
+                  <div>
+                    <span className="block text-[11px] font-semibold text-[#55554F]">
+                      {tr('Superficie en plataforma', 'Floor deck footprint')}
+                    </span>
+                    <strong className="text-lg font-extrabold text-[#111111] tabular-nums">
+                      {fleetRecommendation.totalFloorSqm} m²
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] font-semibold text-[#6A8F00]">
+                      {tr('Modalidad recomendada', 'Recommended mode')}
+                    </span>
+                    <strong className="block text-xs font-extrabold text-[#111111] mt-0.5">
+                      {fleetRecommendation.unit}
+                    </strong>
+                  </div>
+                </div>
+                <p className="m-0 mt-2.5 text-xs text-[#55554F]">{fleetRecommendation.note}</p>
+              </div>
+            </div>
+
+            <div className="grid gap-5 min-w-0">
+              <div className="rounded-3xl border border-[#111111] bg-[#111111] text-white p-6 md:p-7">
+                <span className="block text-xs font-extrabold uppercase tracking-wider text-[#D4FF3F] mb-2">
+                  {currentHeavy.badge}
+                </span>
+                <h3 className="text-xl md:text-2xl font-bold text-white leading-snug mb-3">{currentHeavy.title}</h3>
+                <p className="text-sm text-white/80 leading-relaxed mb-5">{currentHeavy.desc}</p>
+
+                <ul className="grid gap-2.5 mb-5 text-xs text-white/90">
+                  {currentHeavy.bullets.map((b) => (
+                    <li
+                      key={b}
+                      className="flex items-start gap-2.5 rounded-xl border border-white/12 bg-white/5 px-3.5 py-2.5"
+                    >
+                      <CheckCircle2 size={15} className="text-[#D4FF3F] shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <p className="m-0 mb-5 text-[11px] font-mono text-white/70 border-t border-white/15 pt-3">
+                  {tr('Respaldo documental:', 'Document trail:')} {currentHeavy.docs}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('login')}
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#D4FF3F] px-5 py-3 text-xs font-extrabold text-[#111111] hover:brightness-95 transition cursor-pointer border-0 whitespace-nowrap"
+                  >
+                    {tr('Operar en /login', 'Operate in /login')}
+                    <LogIn size={15} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenBooking(
+                        `${tr('Cotización y flujo', 'Quote & dispatch flow')} ${currentHeavy.badge}`
+                      )
+                    }
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-transparent px-4 py-3 text-xs font-bold text-white hover:bg-white/10 transition cursor-pointer whitespace-nowrap"
+                  >
+                    {tr('Agendar Diagnóstico 45 min', 'Book 45-Min Diagnostic')}
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-3xl border border-[#E2E2DA] bg-white p-5">
+                <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[#ECECE6]">
+                  <strong className="text-xs font-extrabold uppercase tracking-wider text-[#111111]">
+                    {tr('Estándar de Pallets Soportados (LTL / FTL)', 'Supported Pallet Standards (LTL / FTL)')}
+                  </strong>
+                  <span className="text-xs font-semibold text-[#6A8F00]">GMA &amp; Euro EPAL</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="rounded-2xl border border-[#ECECE6] bg-[#FAF9F6] p-4">
+                    <strong className="block text-sm font-extrabold text-[#111111] mb-1">
+                      {tr('Tarima GMA / Americana', 'GMA / North American Pallet')}
+                    </strong>
+                    <span className="block font-mono font-bold text-[#6A8F00] mb-1.5">
+                      {tr('1.20 × 1.00 m · 1.20 m² base', '1.20 × 1.00 m · 1.20 m² deck')}
+                    </span>
+                    <p className="m-0 text-[#55554F] leading-relaxed">
+                      {tr(
+                        'Estándar en México y Norteamérica. 4 entradas para montacargas, compatible con racks y cajas secas de 48’ y 53’.',
+                        'Standard across Mexico & US corridors. 4-way forklift entry compatible with racks and 48’/53’ dry vans.'
+                      )}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-[#ECECE6] bg-[#FAF9F6] p-4">
+                    <strong className="block text-sm font-extrabold text-[#111111] mb-1">
+                      Euro Pallet (EPAL)
+                    </strong>
+                    <span className="block font-mono font-bold text-[#6A8F00] mb-1.5">
+                      {tr('1.20 × 0.80 m · 0.96 m² base', '1.20 × 0.80 m · 0.96 m² deck')}
+                    </span>
+                    <p className="m-0 text-[#55554F] leading-relaxed">
+                      {tr(
+                        'Ideal para mercancía importada tratada ISPM-15. Control de altura, flejado y estibabilidad en andén.',
+                        'Built for ISPM-15 heat-treated imports with strict height, strapping, and dock stackability checks.'
+                      )}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 rounded-3xl border border-[#E2E2DA] bg-white p-6 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[#ECECE6]">
+              <div>
+                <h3 className="text-base font-extrabold text-[#111111] m-0">
+                  {tr('Unidades y Capacidades para Carga Pesada (LTL y FTL)', 'Heavy Freight Fleet & Capacities (LTL & FTL)')}
+                </h3>
+                <p className="m-0 text-xs text-[#55554F]">
+                  {tr(
+                    'Opciones flexibles desde envíos consolidados en tarimas hasta tráileres caja seca 48’ y 53’.',
+                    'Flexible truckload options scaling from consolidated LTL pallets up to 48’ and 53’ dry van trailers.'
+                  )}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('tools-cbm-calculator')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#DCDCD4] bg-[#FAF9F6] px-4 py-2 text-xs font-bold text-[#111111] hover:border-[#111111] transition cursor-pointer whitespace-nowrap"
+              >
+                {tr('Abrir Calculadora CBM 3D', 'Open 3D CBM Calculator')}
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-[#E2E2DA] text-[#55554F]">
+                    <th className="py-2.5 pr-4 font-bold">{tr('Modalidad / Unidad', 'Mode / Equipment')}</th>
+                    <th className="py-2.5 px-4 font-bold">{tr('Capacidad en Pallets', 'Pallet Capacity')}</th>
+                    <th className="py-2.5 px-4 font-bold">{tr('Carga Útil Aprox.', 'Approx. Payload')}</th>
+                    <th className="py-2.5 pl-4 font-bold">{tr('Aplicación Operativa', 'Operational Fit')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#ECECE6] text-[#111111] tabular-nums">
+                  {fleetUnits.map((row) => (
+                    <tr key={row.unit}>
+                      <td className="py-3 pr-4 font-extrabold whitespace-nowrap">{row.unit}</td>
+                      <td className="py-3 px-4 font-semibold whitespace-nowrap text-[#6A8F00]">{row.pallets}</td>
+                      <td className="py-3 px-4 font-mono whitespace-nowrap">{row.payload}</td>
+                      <td className="py-3 pl-4 text-[#55554F]">{row.body}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== 4. CAPACIDADES DEL MÓDULO (.indy) ===== */}
+      <section className="sec sec--surface" id="carriers-capabilities">
+        <div className="wrap min-w-0">
+          <div className="sec-head">
+            <div className="reveal">
+              <span className="eyebrow">
+                {tr('Cobertura Paquetería, Pallets y Flota', 'Parcel, Pallet & Fleet Coverage')}
+              </span>
+              <h2>
+                {tr('Todo lo que resuelve el módulo', 'Everything the module handles')}{' '}
+                <span className="serif">{tr('dentro de /login', 'inside /login')}</span>
+                <HeadNote text={tr('haz clic para detalle', 'click for details')} />
+              </h2>
+            </div>
+            <p className="reveal d-1">
+              {tr(
+                'Haz clic sobre cualquier tarjeta para revisar cómo eliminamos la operación fragmentada en paquetería express y transporte pesado LTL / FTL.',
+                'Click any capability card to inspect how we eliminate fragmented express parcel portals and manual LTL / FTL dispatch.'
+              )}
             </p>
           </div>
 
           <div className="indy">
-            {PARCEL_CAPABILITIES.map((cap, idx) => {
+            {platformCapabilities.map((cap, idx) => {
               const Icon = cap.icon;
               const modClass =
                 cap.variant === 'wide-dark'
@@ -820,8 +1258,8 @@ export function ServiceParcelShippingPage({
                   className={`indy__card${modClass} reveal${delay} text-left cursor-pointer`}
                   onClick={() =>
                     onOpenDetail({
-                      tag: `Módulo Paquetería · ${cap.name}`,
-                      title: `${cap.name}: ${cap.stat} ${cap.unit}`,
+                      tag: `${tr('Transporte y Paquetería', 'Parcel & Ground Freight')} · ${cap.name}`,
+                      title: `${cap.name} (${cap.stat} · ${cap.unit})`,
                       summary: `${cap.problem} ${cap.solution}`,
                       bullets: [...cap.bullets],
                     })
@@ -840,11 +1278,11 @@ export function ServiceParcelShippingPage({
                   <span className="indy__name">{cap.name}</span>
                   <span className="indy__ps">
                     <span className="indy__p">
-                      <em>Sin módulo</em>
+                      <em>{tr('Sin módulo', 'Without module')}</em>
                       {cap.problem}
                     </span>
                     <span className="indy__s">
-                      <em>En WiseShips (/login)</em>
+                      <em>{tr('En WiseShips (/login)', 'In WiseShips (/login)')}</em>
                       {cap.solution}
                     </span>
                   </span>
@@ -863,43 +1301,130 @@ export function ServiceParcelShippingPage({
               <span className="indy__plus" aria-hidden="true">
                 <LogIn size={24} />
               </span>
-              <span className="indy__name">Entrar al Módulo de Guías</span>
+              <span className="indy__name">{tr('Operar Paquetería y LTL / FTL', 'Operate Parcel & LTL / FTL')}</span>
               <span className="indy__asktxt">
-                Inicia sesión con tu correo y contraseña para cotizar tarifas reales, imprimir ZPL/PDF y pedir
-                recolecciones de paquetes.
+                {tr(
+                  'Inicia sesión en WiseShips para emitir guías ZPL/PDF, validar zonas extendidas y coordinar carga paletizada LTL o tráileres FTL.',
+                  'Sign in to WiseShips to generate ZPL/PDF labels, validate extended zones, and dispatch palletized LTL or FTL trailers.'
+                )}
               </span>
               <span className="indy__asklink">
-                Ir al Login ahora
+                {tr('Ir al Login ahora', 'Go to Login now')}
                 <ArrowUpRight size={16} aria-hidden="true" />
               </span>
             </button>
           </div>
+
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-5 min-w-0">
+            <div className="rounded-3xl border border-[#E2E2DA] bg-white p-6 min-w-0">
+              <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[#E5E5DD]">
+                <strong className="text-sm font-bold text-[#111111]">
+                  {tr('Portales dispersos y cotización manual en Excel', 'Scattered portals & manual Excel quoting')}
+                </strong>
+                <span className="text-xs font-bold text-[#D92D20]">{tr('Sin control', 'Fragmented')}</span>
+              </div>
+              <div className="grid gap-2.5 text-xs">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#F2D0D0] bg-[#FFF8F8] px-3.5 py-2.5">
+                  <span className="font-semibold text-[#111111]">
+                    {tr(
+                      'Recaptura en portales de FedEx, Estafeta y DHL sin detectar reexpedición',
+                      'Re-typing across FedEx, Estafeta & DHL portals with surprise extended-zone fees'
+                    )}
+                  </span>
+                  <span className="font-bold text-[#D92D20] shrink-0">{tr('Sobrecosto', 'Cost leak')}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#F2D0D0] bg-[#FFF8F8] px-3.5 py-2.5">
+                  <span className="font-semibold text-[#111111]">
+                    {tr(
+                      'Envío de tarimas sin validar medida GMA/Euro ni confirmar cita en andén',
+                      'Shipping pallets without checking GMA/Euro sizing or confirming dock slots'
+                    )}
+                  </span>
+                  <span className="font-bold text-[#D92D20] shrink-0">{tr('Rechazo CEDIS', 'Dock rejection')}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#F2D0D0] bg-[#FFF8F8] px-3.5 py-2.5">
+                  <span className="font-semibold text-[#111111]">
+                    {tr(
+                      'Unidades FTL y Carta Porte 3.1 desconectadas de la factura al cliente',
+                      'FTL linehauls & Carta Porte 3.1 disconnected from final client invoicing'
+                    )}
+                  </span>
+                  <span className="font-bold text-[#D92D20] shrink-0">{tr('Sin respaldo', 'Unreconciled')}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-[#111111] bg-[#111111] text-white p-6 min-w-0">
+              <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-white/15">
+                <strong className="text-sm font-bold text-white">
+                  {tr('Misma operación unificada dentro de WiseShips (/login)', 'Same workflow unified inside WiseShips (/login)')}
+                </strong>
+                <span className="text-xs font-bold text-[#D4FF3F]">{tr('Todo centralizado', 'Unified platform')}</span>
+              </div>
+              <div className="grid gap-2.5 text-xs">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/5 px-3.5 py-2.5">
+                  <span className="font-semibold text-white">
+                    {tr(
+                      'Guías ZPL 4×6" / PDF + validación previa de CP y recolección con folio',
+                      'ZPL 4×6" / PDF labels + upfront postal check & pickup confirmation ID'
+                    )}
+                  </span>
+                  <span className="font-bold text-[#D4FF3F] shrink-0">{tr('3 carriers', '3 carriers')}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/5 px-3.5 py-2.5">
+                  <span className="font-semibold text-white">
+                    {tr(
+                      "Servicio LTL en tarimas GMA / Euro o unidades FTL 3.5t, Tortón y Tráiler 53'",
+                      "LTL GMA / Euro pallets or dedicated FTL 3.5t, straight trucks & 53' trailers"
+                    )}
+                  </span>
+                  <span className="font-bold text-[#D4FF3F] shrink-0">{tr('LTL y FTL', 'LTL & FTL')}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/5 px-3.5 py-2.5">
+                  <span className="font-semibold text-white">
+                    {tr(
+                      'Carta Porte 3.1, CFDI 4.0 y evidencia POD archivados en bóveda AWS S3',
+                      'Carta Porte 3.1, CFDI 4.0 XML & signed POD archived in AWS S3 vault'
+                    )}
+                  </span>
+                  <span className="font-bold text-[#D4FF3F] shrink-0">{tr('Auditado', 'Audit-ready')}</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ===== Explorador de Flujo dentro del Portal (/login) ===== */}
-      <section className="sec sec--surface" id="parcel-workflow">
+      {/* ===== 5. EXPLORADOR DE FLUJO POR ÁREA (/login) ===== */}
+      <section className="sec" id="parcel-workflow">
         <div className="wrap">
           <div className="sec-head">
             <div className="reveal">
               <span className="eyebrow">
                 <LockKeyhole size={14} aria-hidden="true" />
-                Operación Autenticada en Portal
+                {tr('Operación Autenticada en Portal', 'Authenticated Portal Execution')}
               </span>
               <h2>
-                Así opera cada área <span className="serif">dentro de /login</span>
-                <HeadNote text="elige un perfil" />
+                {tr('Así opera cada área', 'How every desk runs')}{' '}
+                <span className="serif">{tr('dentro de /login', 'inside /login')}</span>
+                <HeadNote text={tr('elige un perfil', 'pick a role')} />
               </h2>
             </div>
             <p className="reveal d-1">
-              Selecciona un rol para revisar el flujo paso a paso desde el acceso seguro hasta la recolección y entrega
-              de cada guía.
+              {tr(
+                'Selecciona un rol para revisar cómo se coordinan paqueterías express, pallets LTL y unidades dedicadas FTL en la misma plataforma.',
+                'Select a role to see how express parcels, LTL pallets, and dedicated FTL trucks run together on one platform.'
+              )}
             </p>
           </div>
 
           <div className="uxp reveal">
-            <div className="uxp__tabs" role="tablist" aria-label="Perfiles del módulo de paquetería">
-              {WORKFLOW_TABS.map((tab, idx) => {
+            <div
+              className="uxp__tabs"
+              role="tablist"
+              aria-label={tr('Perfiles del módulo terrestre y paquetería', 'Ground and parcel module roles')}
+            >
+              {workflowTabs.map((tab, idx) => {
                 const Icon = tab.icon;
                 const isSelected = idx === activeTab;
                 return (
@@ -941,7 +1466,7 @@ export function ServiceParcelShippingPage({
                 </ol>
               </div>
               <div className="uxp__result">
-                <span>Ventaja en portal</span>
+                <span>{tr('Ventaja en portal', 'Portal advantage')}</span>
                 <b>{currentTab.metric}</b>
                 <p>
                   <strong>{currentTab.metricLabel}</strong>
@@ -962,12 +1487,12 @@ export function ServiceParcelShippingPage({
         </div>
       </section>
 
-      {/* ===== Cifras de Impacto ===== */}
-      <section className="sec pb-0" aria-label="Cifras del módulo de paquetería">
+      {/* ===== 6. CIFRAS DE COBERTURA OPERATIVA ===== */}
+      <section className="sec pb-0" aria-label={tr('Resumen de modalidades terrestres y paquetería', 'Ground and parcel summary')}>
         <div className="wrap">
           <div className="nums reveal">
             <span className="nums__word" aria-hidden="true">
-              PAQUETES
+              {tr('FLOTA', 'FLEET')}
             </span>
 
             <div className="nums__cell">
@@ -982,10 +1507,10 @@ export function ServiceParcelShippingPage({
                   <PackageCheck size={16} />
                 </span>
                 <span className="nchip">
-                  <Printer size={16} />
+                  <Boxes size={16} />
                 </span>
                 <span className="nchip">
-                  <MapPin size={16} />
+                  <Printer size={16} />
                 </span>
                 <span className="nchip">
                   <ShieldCheck size={16} />
@@ -994,8 +1519,8 @@ export function ServiceParcelShippingPage({
               <span className="stat__num">
                 <AnimatedCounter target={3} />
               </span>
-              <b className="nums__label">Carriers integrados</b>
-              <small>FedEx, Estafeta y DHL en un flujo</small>
+              <b className="nums__label">{tr('Paqueterías express', 'Express parcel carriers')}</b>
+              <small>{tr('FedEx, Estafeta y DHL en ZPL/PDF', 'FedEx, Estafeta & DHL in ZPL/PDF')}</small>
             </div>
 
             <div className="nums__cell">
@@ -1009,25 +1534,23 @@ export function ServiceParcelShippingPage({
                 <i className="h-100" />
               </div>
               <span className="stat__num">
-                <AnimatedCounter target={100} />
-                <em>%</em>
+                <AnimatedCounter target={2} />
               </span>
-              <b className="nums__label">Trazabilidad por RFC</b>
-              <small>Guías, folios y PODs en AWS S3</small>
+              <b className="nums__label">{tr('Esquemas carga pesada', 'Heavy freight schemes')}</b>
+              <small>{tr('LTL consolidado y FTL dedicado', 'Consolidated LTL & dedicated FTL')}</small>
             </div>
 
             <div className="nums__cell">
               <div className="nums__vis nums__vis--ring" aria-hidden="true">
                 <span>
-                  <b>ZPL</b>
+                  <b>53&apos;</b>
                 </span>
               </div>
               <span className="stat__num">
-                <AnimatedCounter target={10} />
-                <em>s</em>
+                <AnimatedCounter target={26} />
               </span>
-              <b className="nums__label">Para emitir y recolectar</b>
-              <small>Etiqueta térmica 4×6" o PDF al instante</small>
+              <b className="nums__label">{tr('Pallets máx. en tráiler', 'Max pallets per trailer')}</b>
+              <small>{tr('Cajas secas de 48’ y 53’ en FTL', '48’ & 53’ dry van trailers in FTL')}</small>
             </div>
 
             <div className="nums__cell nums__cell--hl">
@@ -1035,39 +1558,72 @@ export function ServiceParcelShippingPage({
                 <Clock size={22} />
               </div>
               <span className="stat__num">
-                <AnimatedCounter target={0} />
+                <AnimatedCounter target={1} />
               </span>
-              <b className="nums__label">Portales externos por abrir</b>
-              <small>Todo concentrado desde /login</small>
+              <b className="nums__label">{tr('Portal vía /login', 'Single portal via /login')}</b>
+              <small>{tr('Guías, LTL, FTL y Carta Porte 3.1', 'Labels, LTL, FTL & Carta Porte 3.1')}</small>
             </div>
           </div>
         </div>
       </section>
 
       <Cta2Banner
-        word="PORTAL"
-        kicker="Módulo de Guías y Recolecciones"
-        heading="Genera tus guías FedEx, Estafeta y DHL desde tu sesión"
-        description="Inicia sesión en WiseShips para emitir etiquetas térmicas o PDF, validar zonas extendidas y programar recolecciones en tu bodega sin cambiar de plataforma."
-        primaryLabel="Ir al Login del Módulo"
+        word={tr('FLOTA', 'FLEET')}
+        kicker={tr(
+          'Paquetería Express · Carga Pesada LTL y FTL',
+          'Express Parcel · Heavy Freight LTL & FTL'
+        )}
+        heading={tr(
+          'Opera tus guías y embarques LTL / FTL desde una sola cuenta',
+          'Manage parcel labels and LTL / FTL dispatches from one corporate login'
+        )}
+        description={tr(
+          'Inicia sesión en WiseShips para emitir etiquetas térmicas ZPL 4×6” (FedEx, Estafeta y DHL) y coordinar envíos consolidados LTL en pallets o unidades dedicadas FTL con Carta Porte 3.1 y bóveda AWS S3.',
+          'Sign in to WiseShips to issue ZPL 4×6” thermal labels (FedEx, Estafeta & DHL) and run LTL pallet consolidation or dedicated FTL trailers backed by Carta Porte 3.1 and AWS S3.'
+        )}
+        primaryLabel={tr('Ir al Login del Portal', 'Go to Portal Login')}
         onPrimaryClick={() => onNavigate('login')}
         secondaryMode="booking"
-        secondaryLabel="Agendar Demo 45 min"
-        onSecondaryClick={() => onOpenBooking('Demo módulo de Guías FedEx, Estafeta y DHL')}
-        perks={['FedEx · Estafeta · DHL', 'Impresión ZPL 4×6 y PDF', 'Recolección confirmada en bodega']}
+        secondaryLabel={tr('Agendar Demo 45 min', 'Book 45-Min Demo')}
+        onSecondaryClick={() =>
+          onOpenBooking(
+            tr(
+              'Demo Paquetería, Pallets LTL y Tráileres FTL',
+              'Demo: Parcel, LTL Pallets & FTL Trailers'
+            )
+          )
+        }
+        perks={[
+          tr('FedEx · Estafeta · DHL (ZPL 4×6" y PDF)', 'FedEx · Estafeta · DHL (ZPL 4×6" & PDF)'),
+          tr('Servicio LTL en tarimas GMA / Euro', 'LTL Service on GMA / Euro pallets'),
+          tr("FTL en 3.5t, Torton y Tráiler 48'/53'", "FTL in 3.5t, Straight Trucks & 48'/53' Trailers"),
+        ]}
         chat={{
           avatar: 'WS',
-          name: 'Módulo Paquetería · WiseShips',
-          status: 'Disponible en portal vía /login',
-          msg1: '¿Listo para emitir guías FedEx, Estafeta y DHL desde una sola sesión?',
-          msgMe: 'Sí, queremos centralizar etiquetas térmicas 4×6" y programar recolecciones.',
-          msg2: 'Solo entra desde /login con tu cuenta corporativa para acceder al módulo activo.',
+          name: tr('Mesa Terrestre · WiseShips', 'Ground Freight Desk · WiseShips'),
+          status: tr('Lun–Vie 9:00 AM–3:00 PM CDMX', 'Mon–Fri 9:00 AM–3:00 PM CDMX'),
+          msg1: tr(
+            '¿Necesitas emitir guías FedEx/Estafeta/DHL y coordinar envíos de carga pesada LTL o FTL?',
+            'Need to generate FedEx/Estafeta/DHL labels and coordinate LTL or FTL heavy freight?'
+          ),
+          msgMe: tr(
+            'Sí, movemos tarimas en LTL, tráileres caja seca en FTL y paquetería diaria.',
+            'Yes, we run daily parcels, LTL pallet shipments, and dedicated 53’ FTL trailers.'
+          ),
+          msg2: tr(
+            'Todo opera dentro de tu sesión en /login con Carta Porte 3.1 y respaldo en S3.',
+            'Everything operates inside your /login workspace with Carta Porte 3.1 and AWS S3 backup.'
+          ),
         }}
-        badgeText="IR AL LOGIN • EMITIR GUÍAS • "
+        badgeText={tr('IR AL LOGIN • LTL Y FTL • ', 'PORTAL LOGIN • LTL & FTL • ')}
       />
 
       <BigMarqueeBanner
-        items={['Guías FedEx · Estafeta · DHL', 'Recolección de Paquetes', 'Inicia Sesión en /login']}
+        items={[
+          tr('Guías FedEx · Estafeta · DHL', 'FedEx · Estafeta · DHL Labels'),
+          tr('Servicio de Carga Pesada LTL y FTL', 'Heavy Freight LTL & FTL Shipping'),
+          tr('Tráileres Caja Seca 48’ y 53’', '48’ & 53’ Dry Van Trailers'),
+        ]}
         onClick={() => onNavigate('login')}
       />
     </>

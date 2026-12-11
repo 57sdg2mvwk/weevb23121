@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { ArrowRight, ArrowUp, Instagram, Linkedin, MessageCircle, Twitter, Youtube } from 'lucide-react';
+import { ArrowRight, ArrowUp, Globe, Instagram, Linkedin, MessageCircle, Twitter, Youtube } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import {
   ROUTE_TO_PATH,
   WHATSAPP_SUPPORT_DISPLAY,
@@ -15,6 +16,7 @@ interface SiteFooterProps {
 }
 
 export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
+  const { lang, setLang, tr } = useLanguage();
   const [newsEmail, setNewsEmail] = useState('');
   const [newsMsg, setNewsMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [showTop, setShowTop] = useState(false);
@@ -30,10 +32,19 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
     e.preventDefault();
     const val = newsEmail.trim();
     if (!val || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
-      setNewsMsg({ text: 'Ingresa un correo electrónico válido.', type: 'error' });
+      setNewsMsg({
+        text: tr('Ingresa un correo electrónico válido.', 'Please enter a valid corporate email address.'),
+        type: 'error',
+      });
       return;
     }
-    setNewsMsg({ text: '¡Suscripción confirmada! Recibirás nuestro boletín logístico semanal.', type: 'success' });
+    setNewsMsg({
+      text: tr(
+        '¡Suscripción confirmada! Recibirás nuestro boletín logístico semanal.',
+        'Subscribed! You will receive our weekly freight operations digest.'
+      ),
+      type: 'success',
+    });
     setNewsEmail('');
   };
 
@@ -44,7 +55,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
           <div className="footer__top">
             <div className="footer__brand">
               <a
-                aria-label="Inicio WiseShips"
+                aria-label={tr('Inicio WiseShips', 'WiseShips Home')}
                 className="brand"
                 href={ROUTE_TO_PATH['home-1']}
                 onClick={(e) => {
@@ -56,8 +67,10 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                 WiseShips
               </a>
               <p className="footer__about">
-                Plataforma integral de gestión logística para Freight Forwarders y empresas de inspecciones: cotizador
-                multimodal, control de embarques y contenedores, bóveda S3 y CFDI 4.0 con mejoras cada semana.
+                {tr(
+                  'Plataforma integral de gestión logística para Freight Forwarders y empresas de inspecciones: cotizador multimodal, control de embarques y contenedores, bóveda S3 y CFDI 4.0 con mejoras cada semana.',
+                  'All-in-one cloud operating platform for Freight Forwarders and inspection teams: multimodal quoting, ISO container control, AWS S3 vaults, and SAT CFDI 4.0 shipped weekly by our in-house engineers.'
+                )}
               </p>
               <div className="footer__social">
                 <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
@@ -76,7 +89,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                   href={WHATSAPP_SUPPORT_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`WhatsApp Soporte ${WHATSAPP_SUPPORT_DISPLAY}`}
+                  aria-label={`WhatsApp ${WHATSAPP_SUPPORT_DISPLAY}`}
                 >
                   <MessageCircle size={18} aria-hidden="true" />
                 </a>
@@ -84,7 +97,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
             </div>
 
             <div>
-              <h2 className="footer__title">Empresa</h2>
+              <h2 className="footer__title">{tr('Empresa', 'Company')}</h2>
               <ul className="footer__links">
                 <li>
                   <a
@@ -94,7 +107,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                       onNavigate('about');
                     }}
                   >
-                    Nosotros
+                    {tr('Nosotros', 'About Us')}
                   </a>
                 </li>
                 <li>
@@ -105,7 +118,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                       onNavigate('home-1', 'process');
                     }}
                   >
-                    Implementación
+                    {tr('Implementación', 'Onboarding')}
                   </a>
                 </li>
                 <li>
@@ -116,7 +129,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                       onNavigate('signup');
                     }}
                   >
-                    Probar Plataforma
+                    {tr('Probar Plataforma', 'Try Platform')}
                   </a>
                 </li>
                 <li>
@@ -127,18 +140,18 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                       onNavigate('careers');
                     }}
                   >
-                    Empleo / Careers
+                    {tr('Empleo / Careers', 'Careers')}
                   </a>
                 </li>
                 <li>
                   <a
-                    href={ROUTE_TO_PATH.contact}
+                    href={ROUTE_TO_PATH['book-call']}
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigate('contact');
+                      onNavigate('book-call');
                     }}
                   >
-                    Contacto
+                    {tr('Contacto y Agenda', 'Contact & Book Demo')}
                   </a>
                 </li>
                 <li>
@@ -150,7 +163,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
             </div>
 
             <div>
-              <h2 className="footer__title">Plataforma</h2>
+              <h2 className="footer__title">{tr('Plataforma', 'Platform')}</h2>
               <ul className="footer__links">
                 <li>
                   <a
@@ -160,7 +173,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                       onNavigate('home-1', 'services');
                     }}
                   >
-                    CRM Forwarder
+                    {tr('CRM Forwarder', 'Forwarder CRM')}
                   </a>
                 </li>
                 <li>
@@ -171,7 +184,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                       onNavigate('service-parcel-shipping');
                     }}
                   >
-                    Guías FedEx, Estafeta y DHL
+                    {tr('Paquetería, LTL y FTL', 'Parcel, LTL & FTL')}
                   </a>
                 </li>
                 <li>
@@ -182,7 +195,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                       onNavigate('service-document-processing');
                     }}
                   >
-                    Aduanas y Bóveda S3
+                    {tr('Aduanas y Bóveda S3', 'Customs & AWS S3 Vault')}
                   </a>
                 </li>
                 <li>
@@ -193,18 +206,18 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                       onNavigate('use-cases');
                     }}
                   >
-                    Casos de Uso
+                    {tr('Casos de Uso', 'Use Cases')}
                   </a>
                 </li>
                 <li>
                   <a
-                    href="/home-1#custom-modules"
+                    href={ROUTE_TO_PATH.compare}
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigate('home-1', 'custom-modules');
+                      onNavigate('compare');
                     }}
                   >
-                    Módulos a la Medida
+                    {tr('WiseShips vs. Zoho y Kommo', 'WiseShips vs. Zoho & Kommo')}
                   </a>
                 </li>
                 <li>
@@ -215,14 +228,14 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                       onNavigate('home-1', 'demo');
                     }}
                   >
-                    Flujo CRM en Vivo
+                    {tr('Flujo CRM en Vivo', 'Live CRM Workflow')}
                   </a>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h2 className="footer__title">Tools y Recursos</h2>
+              <h2 className="footer__title">{tr('Tools y Recursos', 'Tools & Resources')}</h2>
               <ul className="footer__links">
                 <li>
                   <a
@@ -232,7 +245,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                       onNavigate('tools-glossary');
                     }}
                   >
-                    Glosario Logístico
+                    {tr('Glosario Logístico', 'Freight Glossary')}
                   </a>
                 </li>
                 <li>
@@ -243,7 +256,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                       onNavigate('tools-cbm-calculator');
                     }}
                   >
-                    Calculadora CBM
+                    {tr('Calculadora CBM 3D', '3D CBM Calculator')}
                   </a>
                 </li>
                 <li>
@@ -254,7 +267,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                       onNavigate('tools-pdf-compressor');
                     }}
                   >
-                    Compresor PDF VUCEM
+                    {tr('Compresor PDF VUCEM', 'VUCEM PDF Compressor')}
                   </a>
                 </li>
                 <li>
@@ -265,7 +278,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                       onNavigate('blog');
                     }}
                   >
-                    Blog Logístico
+                    {tr('Blog Logístico', 'Freight Blog')}
                   </a>
                 </li>
                 <li>
@@ -276,7 +289,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                       onNavigate('book-call');
                     }}
                   >
-                    Agendar Reunión
+                    {tr('Agendar Reunión', 'Book a Call')}
                   </a>
                 </li>
                 <li>
@@ -287,18 +300,23 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                       onNavigate('login');
                     }}
                   >
-                    Acceso Clientes
+                    {tr('Acceso Clientes', 'Client Portal')}
                   </a>
                 </li>
               </ul>
             </div>
 
             <div className="footer__news">
-              <h2 className="footer__title">Newsletter</h2>
-              <p>Guías semanales sobre operación Forwarder y CFDI.</p>
+              <h2 className="footer__title">{tr('Newsletter', 'Newsletter')}</h2>
+              <p>
+                {tr(
+                  'Guías semanales sobre operación Forwarder y CFDI.',
+                  'Weekly playbooks on freight forwarding and trade automation.'
+                )}
+              </p>
               <form className="footer__form" onSubmit={handleSubscribe} noValidate>
                 <label className="sr-only" htmlFor="newsEmail">
-                  Correo electrónico
+                  {tr('Correo electrónico', 'Email address')}
                 </label>
                 <input
                   type="email"
@@ -306,10 +324,10 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
                   name="email"
                   value={newsEmail}
                   onChange={(e) => setNewsEmail(e.target.value)}
-                  placeholder="tu@empresa.com"
+                  placeholder={tr('tu@empresa.com', 'you@company.com')}
                   required
                 />
-                <button type="submit" aria-label="Suscribirse">
+                <button type="submit" aria-label={tr('Suscribirse', 'Subscribe')}>
                   <ArrowRight size={18} aria-hidden="true" />
                 </button>
               </form>
@@ -326,47 +344,102 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
           </div>
 
           <div className="footer__bottom">
-            <span>© 2026 WiseShips. Todos los derechos reservados.</span>
-            <nav aria-label="Legal">
-              <a
-                href="#privacy"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onOpenDetail({
-                    tag: 'Legal',
-                    title: 'Aviso de Privacidad',
-                    summary:
-                      'WiseShips resguarda los expedientes de embarque, tarifas y documentos fiscales de cada cliente bajo acuerdos de confidencialidad y almacenamiento aislado por empresa.',
-                    bullets: [
-                      'Cifrado AES-256 en reposo (AWS S3) y TLS 1.3 en tránsito',
-                      'Aislamiento multi-empresa y control de permisos por rol',
-                      'Tus tarifas, clientes y pedimentos nunca se comparten con terceros',
-                    ],
-                  });
-                }}
+            <span>
+              {tr('© 2026 WiseShips. Todos los derechos reservados.', '© 2026 WiseShips. All rights reserved.')}
+            </span>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <div
+                className="inline-flex items-center rounded-full border border-white/15 bg-white/5 p-0.5"
+                role="group"
+                aria-label={tr('Idioma', 'Language')}
               >
-                Aviso de Privacidad
-              </a>
-              <a
-                href="#terms"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onOpenDetail({
-                    tag: 'Legal',
-                    title: 'Términos de Servicio',
-                    summary:
-                      'Acceso corporativo continuo a WiseShips con actualizaciones semanales liberadas por nuestro equipo propio de ingeniería.',
-                    bullets: [
-                      'Actualizaciones y mejoras cada semana desarrolladas en casa',
-                      'Exportación completa de tus embarques, inspecciones, clientes y XML/PDF en todo momento',
-                      'Desarrollo opcional de módulos a la medida y migración asistida desde Excel',
-                    ],
-                  });
-                }}
-              >
-                Términos
-              </a>
-            </nav>
+                <Globe size={12} className="ml-2 mr-1 text-white/60" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => setLang('es')}
+                  aria-pressed={lang === 'es'}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer border-0 ${
+                    lang === 'es' ? 'bg-[#D4FF3F] text-[#111111]' : 'bg-transparent text-white/75 hover:text-white'
+                  }`}
+                >
+                  Español
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLang('en')}
+                  aria-pressed={lang === 'en'}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer border-0 ${
+                    lang === 'en' ? 'bg-[#D4FF3F] text-[#111111]' : 'bg-transparent text-white/75 hover:text-white'
+                  }`}
+                >
+                  English
+                </button>
+              </div>
+
+              <nav aria-label={tr('Legal', 'Legal')}>
+                <a
+                  href="#privacy"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenDetail({
+                      tag: 'Legal',
+                      title: tr('Aviso de Privacidad', 'Privacy Notice'),
+                      summary: tr(
+                        'WiseShips resguarda los expedientes de embarque, tarifas y documentos fiscales de cada cliente bajo acuerdos de confidencialidad y almacenamiento aislado por empresa.',
+                        'WiseShips safeguards every client’s shipment records, carrier rate sheets, and customs files under strict confidentiality and tenant-isolated cloud storage.'
+                      ),
+                      bullets: [
+                        tr(
+                          'Cifrado AES-256 en reposo (AWS S3) y TLS 1.3 en tránsito',
+                          'AES-256 encryption at rest (AWS S3) and TLS 1.3 in transit'
+                        ),
+                        tr(
+                          'Aislamiento multi-empresa y control de permisos por rol',
+                          'Multi-tenant isolation and role-based access control'
+                        ),
+                        tr(
+                          'Tus tarifas, clientes y pedimentos nunca se comparten con terceros',
+                          'Your carrier rates, shippers, and customs entries are never shared with third parties'
+                        ),
+                      ],
+                    });
+                  }}
+                >
+                  {tr('Aviso de Privacidad', 'Privacy Policy')}
+                </a>
+                <a
+                  href="#terms"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenDetail({
+                      tag: 'Legal',
+                      title: tr('Términos de Servicio', 'Terms of Service'),
+                      summary: tr(
+                        'Acceso corporativo continuo a WiseShips con actualizaciones semanales liberadas por nuestro equipo propio de ingeniería.',
+                        'Continuous enterprise cloud access to WiseShips with weekly updates shipped by our in-house engineering team.'
+                      ),
+                      bullets: [
+                        tr(
+                          'Actualizaciones y mejoras cada semana desarrolladas en casa',
+                          'Weekly product releases built by our in-house engineers'
+                        ),
+                        tr(
+                          'Exportación completa de tus embarques, inspecciones, clientes y XML/PDF en todo momento',
+                          'Full data portability for shipments, inspection reports, and XML/PDF archives anytime'
+                        ),
+                        tr(
+                          'Desarrollo opcional de módulos a la medida y migración asistida desde Excel',
+                          'Optional custom module development and assisted migration from spreadsheets'
+                        ),
+                      ],
+                    });
+                  }}
+                >
+                  {tr('Términos', 'Terms')}
+                </a>
+              </nav>
+            </div>
           </div>
         </div>
       </footer>
@@ -374,7 +447,7 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
       <button
         className={`to-top${showTop ? ' is-visible' : ''}`}
         type="button"
-        aria-label="Volver arriba"
+        aria-label={tr('Volver arriba', 'Back to top')}
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       >
         <ArrowUp size={20} aria-hidden="true" />
@@ -385,12 +458,12 @@ export function SiteFooter({ onNavigate, onOpenDetail }: SiteFooterProps) {
         href={WHATSAPP_SUPPORT_URL}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Soporte por WhatsApp ${WHATSAPP_SUPPORT_DISPLAY}`}
+        aria-label={`${tr('Soporte por WhatsApp', 'WhatsApp Support')} ${WHATSAPP_SUPPORT_DISPLAY}`}
       >
         <span className="wa-support-fab__dot" aria-hidden="true">
           <MessageCircle size={16} />
         </span>
-        <span className="wa-support-fab__label">Soporte WhatsApp</span>
+        <span className="wa-support-fab__label">{tr('Soporte WhatsApp', 'WhatsApp Support')}</span>
         <span className="wa-support-fab__num">{WHATSAPP_SUPPORT_DISPLAY}</span>
       </a>
     </>

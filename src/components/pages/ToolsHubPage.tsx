@@ -7,6 +7,7 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import { type RouteId } from '../../data/assets';
 import { BigMarqueeBanner, Cta2Banner, PageBanner } from './SharedPageSections';
 
@@ -15,61 +16,78 @@ interface ToolsHubPageProps {
   onOpenBooking: (topic?: string) => void;
 }
 
-const TOOLS_CARDS: Array<{
-  route: RouteId;
-  pathLabel: string;
-  tag: string;
-  title: string;
-  desc: string;
-  cta: string;
-  icon: typeof BookOpen;
-  dark?: boolean;
-}> = [
-  {
-    route: 'tools-glossary',
-    pathLabel: '/tools/glossary',
-    tag: 'REFERENCIA OPERATIVA',
-    title: 'Glosario Logístico y Aduanal',
-    desc: 'Consulta siglas clave de comercio exterior, Incoterms 2020, Master/House BL, Carta Porte 3.1, VUCEM e inspecciones con ejemplos reales de tráfico.',
-    cta: 'Abrir Glosario',
-    icon: BookOpen,
-  },
-  {
-    route: 'tools-cbm-calculator',
-    pathLabel: '/tools/cbm-calculator',
-    tag: 'CUBICACIÓN EN VIVO',
-    title: 'Calculadora CBM y Contenedores',
-    desc: 'Calcula volumen en metros cúbicos, peso volumétrico aéreo, W/M LCL y ocupación real en contenedores 20’ Dry, 40’ Dry y 40’ High Cube.',
-    cta: 'Abrir Calculadora CBM',
-    icon: Box,
-    dark: true,
-  },
-  {
-    route: 'tools-pdf-compressor',
-    pathLabel: '/tools/pdf-compressor',
-    tag: '300 DPI · EN VIVO',
-    title: 'Compresor PDF VUCEM (300 DPI)',
-    desc: 'Comprime pedimentos, BLs y actas fotográficas directo en tu navegador a 300 DPI en escala de grises o color y descarga tu PDF listo.',
-    cta: 'Abrir Compresor PDF',
-    icon: FileText,
-  },
-];
-
 export function ToolsHubPage({ onNavigate, onOpenBooking }: ToolsHubPageProps) {
+  const { tr } = useLanguage();
+
+  const toolsCards: Array<{
+    route: RouteId;
+    pathLabel: string;
+    tag: string;
+    title: string;
+    desc: string;
+    cta: string;
+    icon: typeof BookOpen;
+    dark?: boolean;
+  }> = [
+    {
+      route: 'tools-glossary',
+      pathLabel: '/tools/glossary',
+      tag: tr('REFERENCIA OPERATIVA', 'OPERATIONAL REFERENCE'),
+      title: tr('Glosario Logístico y Aduanal', 'Freight & Customs Glossary'),
+      desc: tr(
+        'Consulta siglas clave de comercio exterior, Incoterms 2020, Master/House BL, Carta Porte 3.1, VUCEM e inspecciones con ejemplos reales de tráfico.',
+        'Look up key international trade terms, Incoterms 2020, Master/House BL, Carta Porte 3.1, VUCEM, and container inspections with real desk examples.'
+      ),
+      cta: tr('Abrir Glosario', 'Open Glossary'),
+      icon: BookOpen,
+    },
+    {
+      route: 'tools-cbm-calculator',
+      pathLabel: '/tools/cbm-calculator',
+      tag: tr('CUBICACIÓN EN VIVO', 'LIVE LOAD PLANNER'),
+      title: tr('Calculadora CBM y Contenedores', 'CBM & Container Calculator'),
+      desc: tr(
+        'Calcula volumen en metros cúbicos, peso volumétrico aéreo, W/M LCL y ocupación real en contenedores 20’ Dry, 40’ Dry y 40’ High Cube.',
+        'Calculate cubic meters, air chargeable volumetric weight, LCL W/M freight tons, and live 3D occupancy across 20’ Dry, 40’ Dry, and 40’ High Cube containers.'
+      ),
+      cta: tr('Abrir Calculadora CBM', 'Open CBM Calculator'),
+      icon: Box,
+      dark: true,
+    },
+    {
+      route: 'tools-pdf-compressor',
+      pathLabel: '/tools/pdf-compressor',
+      tag: tr('300 DPI · EN VIVO', '300 DPI · IN-BROWSER'),
+      title: tr('Compresor PDF VUCEM (300 DPI)', 'VUCEM PDF Compressor (300 DPI)'),
+      desc: tr(
+        'Comprime pedimentos, BLs y actas fotográficas directo en tu navegador a 300 DPI en escala de grises o color y descarga tu PDF listo.',
+        'Compress pedimentos, BLs, and inspection files directly in your browser at 300 DPI grayscale or color and download your ready-to-upload PDF.'
+      ),
+      cta: tr('Abrir Compresor PDF', 'Open PDF Compressor'),
+      icon: FileText,
+    },
+  ];
+
   return (
     <>
       <PageBanner
         word="TOOLS"
-        crumbs={[{ label: 'Inicio', route: 'home-1' }, { label: 'Tools Logísticas' }]}
-        titleLead="Tools para"
-        titleScribble="Forwarders"
-        lead="Herramientas especializadas diseñadas para agencias de carga, mesas de tráfico e inspectores en campo. Operación diaria sin Excel ni fricción."
+        crumbs={[
+          { label: tr('Inicio', 'Home'), route: 'home-1' },
+          { label: tr('Tools Logísticas', 'Freight Tools') },
+        ]}
+        titleLead={tr('Tools para', 'Freight Tools for')}
+        titleScribble={tr('Forwarders', 'Forwarders')}
+        lead={tr(
+          'Herramientas especializadas diseñadas para agencias de carga, mesas de tráfico e inspectores en campo. Operación diaria sin Excel ni fricción.',
+          'Purpose-built utilities designed for freight forwarders, traffic desks, and field inspectors. Daily logistics execution without spreadsheets.'
+        )}
         primaryButton={{
-          label: 'Explorar Tools',
+          label: tr('Explorar Tools', 'Explore Tools'),
           anchorId: 'tools-directory',
         }}
         secondaryButton={{
-          label: 'Activar CRM Completo',
+          label: tr('Activar CRM Completo', 'Activate Full CRM'),
           route: 'signup',
         }}
         onNavigate={onNavigate}
@@ -78,14 +96,14 @@ export function ToolsHubPage({ onNavigate, onOpenBooking }: ToolsHubPageProps) {
             <div className="flex items-center justify-between border-b border-white/15 pb-3 mb-4">
               <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#D4FF3F]">
                 <Wrench size={15} aria-hidden="true" />
-                WISESHIPS · SUITE DE TOOLS
+                {tr('WISESHIPS · SUITE DE TOOLS', 'WISESHIPS · TOOL SUITE')}
               </span>
               <span className="rounded-full bg-[#D4FF3F] px-2.5 py-0.5 text-[11px] font-extrabold text-[#111111]">
-                3 módulos
+                {tr('3 módulos', '3 modules')}
               </span>
             </div>
             <div className="grid gap-2.5">
-              {TOOLS_CARDS.map((t) => (
+              {toolsCards.map((t) => (
                 <button
                   key={t.route}
                   type="button"
@@ -108,19 +126,22 @@ export function ToolsHubPage({ onNavigate, onOpenBooking }: ToolsHubPageProps) {
         <div className="wrap">
           <div className="sec-head">
             <div className="reveal">
-              <span className="eyebrow">Herramientas Dedicadas WiseShips</span>
+              <span className="eyebrow">{tr('Herramientas Dedicadas WiseShips', 'Dedicated WiseShips Utilities')}</span>
               <h2>
-                Utilerías diseñadas para el <span className="serif grad-text">día a día logístico</span>
+                {tr('Utilerías diseñadas para el', 'Utilities built for')}{' '}
+                <span className="serif grad-text">{tr('día a día logístico', 'daily freight operations')}</span>
               </h2>
             </div>
             <p className="reveal d-1">
-              Accede directamente a cada herramienta o centraliza todo tu flujo de cotizaciones, embarques e inspecciones
-              dentro de WiseShips CRM.
+              {tr(
+                'Accede directamente a cada herramienta o centraliza todo tu flujo de cotizaciones, embarques e inspecciones dentro de WiseShips CRM.',
+                'Launch any utility directly or unify your entire quoting, shipment execution, and inspection workflow inside WiseShips CRM.'
+              )}
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            {TOOLS_CARDS.map((card) => {
+            {toolsCards.map((card) => {
               const Icon = card.icon;
               return (
                 <article
@@ -194,27 +215,60 @@ export function ToolsHubPage({ onNavigate, onOpenBooking }: ToolsHubPageProps) {
 
       <Cta2Banner
         word="WISESHIPS"
-        kicker="Más que utilerías sueltas: un CRM completo para Forwarders"
-        heading="Conecta cubicación, expedientes S3 y Carta Porte en tu plataforma"
-        description="Activa tu cuenta hoy para operar cotizaciones, contenedores ISO 6346 y CFDI 4.0 con desarrolladores propios cada semana."
-        primaryLabel="Activar Plataforma Hoy"
+        kicker={tr(
+          'Más que utilerías sueltas: un CRM completo para Forwarders',
+          'More than standalone utilities: a complete CRM for Freight Forwarders'
+        )}
+        heading={tr(
+          'Conecta cubicación, expedientes S3 y Carta Porte en tu plataforma',
+          'Connect volume planning, S3 vaults, and CFDI 4.0 inside one platform'
+        )}
+        description={tr(
+          'Activa tu cuenta hoy para operar cotizaciones, contenedores ISO 6346 y CFDI 4.0 con desarrolladores propios cada semana.',
+          'Activate your account today to manage quotes, ISO 6346 containers, and CFDI 4.0 billing with dedicated in-house engineers.'
+        )}
+        primaryLabel={tr('Activar Plataforma Hoy', 'Activate Platform Today')}
         onPrimaryClick={() => onNavigate('signup')}
         secondaryMode="booking"
-        secondaryLabel="Agendar Llamada"
-        onSecondaryClick={() => onOpenBooking('Reunión operativa: Suite de Tools y CRM WiseShips')}
-        perks={['Desarrolladores propios', 'Actualizaciones semanales', 'Módulos a la medida']}
+        secondaryLabel={tr('Agendar Llamada', 'Book a Call')}
+        onSecondaryClick={() =>
+          onOpenBooking(
+            tr(
+              'Reunión operativa: Suite de Tools y CRM WiseShips',
+              'Operations call: WiseShips Tools Suite & CRM'
+            )
+          )
+        }
+        perks={[
+          tr('Desarrolladores propios', 'In-house engineering team'),
+          tr('Actualizaciones semanales', 'Weekly releases'),
+          tr('Módulos a la medida', 'Custom workflow modules'),
+        ]}
         chat={{
-          avatar: 'DC',
-          name: 'David · Especialista Logístico',
-          status: 'En línea · responde en 2 h',
-          msg1: '¿Necesitas alguna herramienta adicional o flujo personalizado para tu mesa de tráfico?',
-          msgMe: 'Sí, queremos calcular márgenes y automatizar documentos de inspección.',
-          msg2: 'Lo revisamos en 45 minutos y nuestros desarrolladores lo integran directo en tu CRM.',
+          avatar: 'WS',
+          name: tr('Ingeniería WiseShips · Tools y CRM', 'WiseShips Engineering · Tools & CRM'),
+          status: tr('Lun–Vie · 9:00 AM – 3:00 PM CDMX', 'Mon–Fri · 9:00 AM – 3:00 PM CDMX'),
+          msg1: tr(
+            '¿Necesitas alguna herramienta adicional o flujo personalizado para tu mesa de tráfico?',
+            'Do you need an extra utility or custom workflow for your traffic desk?'
+          ),
+          msgMe: tr(
+            'Sí, queremos calcular márgenes y automatizar documentos de inspección.',
+            'Yes, we want to track shipment margins and automate inspection dossiers.'
+          ),
+          msg2: tr(
+            'Lo revisamos en 45 minutos y nuestros desarrolladores lo integran directo en tu CRM.',
+            'Let us review it in 45 minutes and our engineers will build it directly into your CRM.'
+          ),
         }}
-        badgeText="WISESHIPS • TOOLS & CRM • "
+        badgeText={tr('WISESHIPS • TOOLS & CRM • ', 'WISESHIPS • TOOLS & CRM • ')}
       />
 
-      <BigMarqueeBanner onClick={() => onOpenBooking('Agendar llamada operativa de 45 minutos')} />
+      <BigMarqueeBanner
+        onClick={() =>
+          onOpenBooking(tr('Agendar llamada operativa de 45 minutos', 'Schedule a 45-minute operations call'))
+        }
+      />
     </>
   );
 }

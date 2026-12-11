@@ -1,4 +1,5 @@
 import { Anchor, ShieldCheck } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface AuthKeypassPanelProps {
   mode: 'login' | 'signup';
@@ -24,7 +25,7 @@ export function AuthKeypassPanel({
   displayTitle,
   placeholderTitle,
   displayEmail,
-  placeholderEmail = 'trafico@tuforwarder.com',
+  placeholderEmail,
   rfcDisplay,
   rfcVerified = false,
   metaLeftLabel,
@@ -35,11 +36,19 @@ export function AuthKeypassPanel({
   isReady,
   granted,
 }: AuthKeypassPanelProps) {
+  const { tr } = useLanguage();
   const isLogin = mode === 'login';
-  const word = isLogin ? 'ACCESO' : 'ACTIVA';
-  const badgeText = granted ? 'Activo' : isLogin ? 'Acceso' : rfcVerified ? 'RFC SAT ✓' : 'Nuevo';
-  const lockText = granted ? 'Abierto' : isReady ? 'Listo' : 'Bloqueado';
-  const stampText = isLogin ? 'VERIFICADO' : 'ACTIVO';
+  const word = isLogin ? tr('ACCESO', 'ACCESS') : tr('ACTIVA', 'ACTIVE');
+  const badgeText = granted
+    ? tr('Activo', 'Active')
+    : isLogin
+      ? tr('Acceso', 'Access')
+      : rfcVerified
+        ? tr('RFC SAT ✓', 'SAT RFC ✓')
+        : tr('Nuevo', 'New');
+  const lockText = granted ? tr('Abierto', 'Unlocked') : isReady ? tr('Listo', 'Ready') : tr('Bloqueado', 'Locked');
+  const stampText = isLogin ? tr('VERIFICADO', 'VERIFIED') : tr('ACTIVO', 'ACTIVE');
+  const resolvedPlaceholderEmail = placeholderEmail ?? tr('trafico@tuforwarder.com', 'traffic@yourforwarder.com');
 
   return (
     <aside className="auth__panel" aria-hidden="true">
@@ -69,7 +78,7 @@ export function AuthKeypassPanel({
             {displayTitle || placeholderTitle}
           </strong>
           <span className={`keypass__mail${!displayEmail ? ' is-empty' : ''}`}>
-            {displayEmail || placeholderEmail}
+            {displayEmail || resolvedPlaceholderEmail}
           </span>
 
           {rfcDisplay !== undefined && (
@@ -77,7 +86,7 @@ export function AuthKeypassPanel({
               <span
                 className={`h-2 w-2 rounded-full ${rfcVerified ? 'bg-[#12A150]' : 'bg-[#B4B4AE]'}`}
               />
-              <span>RFC: {rfcDisplay || 'PENDIENTE'}</span>
+              <span>RFC: {rfcDisplay || tr('PENDIENTE', 'PENDING')}</span>
             </div>
           )}
 
@@ -108,7 +117,7 @@ export function AuthKeypassPanel({
       </div>
 
       <span className="auth__note">
-        {isLogin ? 'tu pase se valida en vivo' : 'tu RFC se verifica en vivo'}
+        {isLogin ? tr('tu pase se valida en vivo', 'your pass validates live') : tr('tu RFC se verifica en vivo', 'your RFC validates live')}
         <svg viewBox="0 0 60 40" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
           <path d="M4 30 C 20 34, 40 26, 52 8" />
           <path d="M42 10 L52 7 L54 18" />
@@ -119,14 +128,14 @@ export function AuthKeypassPanel({
         <span className="ic">
           <ShieldCheck size={15} />
         </span>
-        Validación SAT · CFDI 4.0
+        {tr('Validación SAT · CFDI 4.0', 'SAT Validation · CFDI 4.0')}
       </span>
 
       <span className="auth__chip auth__chip--b">
         <span className="ic">
           <Anchor size={15} />
         </span>
-        +200 Forwarders operando
+        {tr('Operación Multimodal 4 Modos', '4-Mode Multimodal Freight Ops')}
       </span>
     </aside>
   );

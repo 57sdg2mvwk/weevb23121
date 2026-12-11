@@ -17,6 +17,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { IMAGES, type RouteId } from '../data/assets';
+import { useLanguage } from '../context/LanguageContext';
 import type { ArticleOrDetail } from './Modals';
 
 interface ProblemServicesProps {
@@ -25,82 +26,13 @@ interface ProblemServicesProps {
   onNavigate: (route: RouteId, hash?: string) => void;
 }
 
-const SERVICE_DETAILS: Record<string, ArticleOrDetail> = {
-  maritime: {
-    tag: 'Vertical 01 · Marítimo FCL / LCL',
-    title: 'Despacho Marítimo y Control de Contenedores ISO 6346',
-    summary:
-      'Centraliza reservas Master BL, House BL, contenedores FCL 20’/40’HC y consolidados LCL con alertas preventivas de días libres y demoras en puerto.',
-    bullets: [
-      'Seguimiento en vivo por número ISO 6346, naviera (Maersk, COSCO, CMA CGM) y puerto de descarga',
-      'Control preventivo de días libres, estadías, revalidaciones y previos en terminal',
-      'Rentabilidad real por contenedor calculada automáticamente en USD, MXN o EUR',
-    ],
-  },
-  air: {
-    tag: 'Vertical 02 · Carga Aérea Internacional',
-    title: 'Guías AWB, Carga Prioritaria y Tracking Express',
-    summary:
-      'Opera embarques aéreos urgentes hacia AIFA, AICM, Guadalajara y Monterrey con control de ULD, cálculo cobrable peso/volumen (W/M) y trazabilidad por vuelo.',
-    bullets: [
-      'Gestión de Master & House AWB con validaciones de volumen y peso cobrable IATA',
-      'Enlaces públicos de tracking geoespacial para que tu importador siga la guía sin llamarte',
-      'Integración directa con tarifas de aerolíneas cargueras y couriers globales (DHL, Lufthansa Cargo)',
-    ],
-  },
-  land: {
-    tag: 'Vertical 03 · Autotransporte y Cruces Fronterizos',
-    title: 'Flete Terrestre, Citas en Andén y Carta Porte 4.0',
-    summary:
-      'Coordina cajas secas de 53 ft, portacontenedores desde Manzanillo/Veracruz y cruces Nuevo Laredo–Monterrey con timbrado nativo de Complemento Carta Porte 4.0.',
-    bullets: [
-      'Confirmación de citas de carga/descarga, placas, operador y pruebas de entrega (POD) en S3',
-      'Timbrado oficial CFDI 4.0 + Complemento Carta Porte vía FacturAPI alimentado sin recaptura',
-      'Control de transferencias en frontera EE. UU.–México y estatus GPS en tiempo real',
-    ],
-  },
-  customs: {
-    tag: 'Vertical 04 · Aduanas, Inspecciones y Bóveda S3',
-    title: 'Expediente Aduanal, Inspecciones y Compresor VUCEM',
-    summary:
-      'Digitaliza actas de inspección fotográfica, pedimentos, COVE y cartas encomienda en bóvedas privadas AWS S3 con compresión automática apta para Ventanilla Única (VUCEM).',
-    bullets: [
-      'Compresión integrada de expedientes PDF bajo límite de 3 MB manteniendo códigos QR y sellos nítidos',
-      'Bitácora auditable por patente aduanal, previo, reconocimiento y liberación de mercancía',
-      'Acceso controlado por permisos para inspectores en patio, tráfico y clientes finales',
-    ],
-  },
-  network: {
-    tag: 'Vertical 05 · Red de Carriers y Cotizador',
-    title: 'Tarifarios de Navieras, Aerolíneas y Tracking Compartible',
-    summary:
-      'Administra tarifas de compra/venta por corredor marítimo, aéreo y terrestre, convierte cotizaciones aprobadas en embarques con un clic y comparte enlaces live 24/7.',
-    bullets: [
-      'Catálogo centralizado de navieras, líneas aéreas y transportistas con vigencias y márgenes',
-      'Cotizaciones compartibles por enlace web con la marca de tu forwarder en menos de 10 segundos',
-      'Conversión instantánea de lead a cliente con reglas fiscales SAT y divisa preconfigurada',
-    ],
-  },
-  customDev: {
-    tag: 'Vertical 06 · Ingeniería Logística y APIs',
-    title: 'Módulos a la Medida, Bancos y Conectores ERP',
-    summary:
-      'Nuestro equipo de desarrolladores propios libera mejoras semanales y construye flujos, reportes o integraciones ERP (SAP, NetSuite, CONTPAQi, Odoo) hechas para tu operación.',
-    bullets: [
-      'Conciliación bancaria multimoneda USD/MXN y cobranza automatizada ligada a cada BL',
-      'Webhooks y API REST para conectar portales portuarios, GPS satelitales y WMS de almacén',
-      'Desarrollo ágil de módulos específicos para forwarders, NVOCCs y empresas de inspecciones',
-    ],
-  },
-};
-
 const LOGOS = [
-  { key: 'a', label: 'Navis Cargo', cls: 'logo-mark--a', icon: Anchor },
-  { key: 'b', label: 'Vektor Freight', cls: 'logo-mark--b', icon: Container },
-  { key: 'c', label: 'Praxis Aduanas', cls: 'logo-mark--c', icon: ShieldCheck },
-  { key: 'd', label: 'Nordic 3PL', cls: 'logo-mark--d', icon: Truck },
-  { key: 'e', label: 'altamar.', cls: 'logo-mark--e', icon: Globe2 },
-  { key: 'f', label: 'Meridian', bold: 'Port', cls: 'logo-mark--f', icon: Plane },
+  { key: 'a', label: 'Maersk Line', cls: 'logo-mark--a', icon: Anchor },
+  { key: 'b', label: 'CMA CGM · COSCO', cls: 'logo-mark--b', icon: Container },
+  { key: 'c', label: 'FacturAPI 4.0', cls: 'logo-mark--c', icon: ShieldCheck },
+  { key: 'd', label: 'FedEx · Estafeta', cls: 'logo-mark--d', icon: Truck },
+  { key: 'e', label: 'AWS S3 · VUCEM', cls: 'logo-mark--e', icon: Globe2 },
+  { key: 'f', label: 'DHL', bold: 'Express', cls: 'logo-mark--f', icon: Plane },
 ];
 
 const CORRIDORS = [
@@ -110,25 +42,14 @@ const CORRIDORS = [
   'Altamira',
   'Nuevo Laredo',
   'AIFA / AICM',
-  'Shanghái',
+  'Shanghai',
   'Ningbo',
   'Rotterdam',
-  'Los Ángeles',
-];
-
-const TASK_CHIPS = [
-  'Contenedor FCL liberado',
-  'Carta Porte 4.0 timbrada',
-  'Cotización multimodal enviada',
-  'Pedimento VUCEM comprimido en S3',
-  'Ruta GPS actualizada en mapa',
-  'Tarifa de naviera asignada',
-  'Acta de inspección sellada',
-  'Conciliación USD/MXN al día',
+  'Los Angeles',
 ];
 
 interface VerticalCard {
-  id: keyof typeof SERVICE_DETAILS;
+  id: 'maritime' | 'air' | 'land' | 'customs' | 'network' | 'customDev';
   num: string;
   tag: string;
   title: string;
@@ -140,92 +61,183 @@ interface VerticalCard {
   isCustom?: boolean;
 }
 
-const LOGISTICS_VERTICALS: VerticalCard[] = [
-  {
-    id: 'maritime',
-    num: '01',
-    tag: 'MARÍTIMO FCL / LCL',
-    title: 'Despacho Marítimo y Contenedores ISO',
-    desc: 'Controla Master & House BL, días libres en puerto y demoras en tiempo real desde un solo tablero operativo.',
-    image: IMAGES.portTerminal,
-    alt: 'Terminal portuaria con grúas pórtico cargando contenedores ISO en buque carguero',
-    corridorLine: 'Manzanillo · Veracruz · Lázaro Cárdenas',
-    ctaLabel: 'Ver detalle marítimo',
-  },
-  {
-    id: 'air',
-    num: '02',
-    tag: 'CARGA AÉREA INTERNACIONAL',
-    title: 'Guías AWB y Embarques Prioritarios',
-    desc: 'Gestiona carga urgente IATA, cubicación cobrable W/M y tracking en vivo hacia AIFA, AICM y hubs globales.',
-    image: IMAGES.airFreight,
-    alt: 'Avión carguero de fuselaje ancho en plataforma aeroportuaria cargando contenedores ULD',
-    corridorLine: 'Fráncfort · AIFA · Los Ángeles · Shanghái',
-    ctaLabel: 'Ver detalle aéreo',
-  },
-  {
-    id: 'land',
-    num: '03',
-    tag: 'AUTOTRANSPORTE Y FRONTERA',
-    title: 'Flete Terrestre y Carta Porte 4.0',
-    desc: 'Coordina cajas 53 ft, portacontenedores y cruces fronterizos con timbrado CFDI + Carta Porte sin recaptura.',
-    image: IMAGES.dispatchDesk,
-    alt: 'Tráiler y coordinación de despacho terrestre hacia terminal intermodal y cruce fronterizo',
-    corridorLine: 'Nuevo Laredo · Monterrey · Bajío · CDMX',
-    ctaLabel: 'Ver detalle terrestre',
-  },
-  {
-    id: 'customs',
-    num: '04',
-    tag: 'ADUANAS E INSPECCIONES',
-    title: 'Previos, Bóveda AWS S3 y VUCEM',
-    desc: 'Resguarda pedimentos comprimidos bajo 3 MB, actas fotográficas de inspección y evidencia auditable por patente.',
-    image: IMAGES.customsWarehouse,
-    alt: 'Supervisor aduanal inspeccionando tarimas y expediente logístico en almacén fiscalizado',
-    corridorLine: 'Compresor VUCEM · Actas S3 · Patente Aduanal',
-    ctaLabel: 'Ver detalle aduanal',
-  },
-  {
-    id: 'network',
-    num: '05',
-    tag: 'CARRIERS Y TRACKING LIVE',
-    title: 'Red de Carriers y Cotizador Live',
-    desc: 'Centraliza tarifas de navieras y aerolíneas, responde RFQs en segundos y comparte mapas live sin contraseña.',
-    image: IMAGES.intermodalHub,
-    alt: 'Terminal intermodal ferroviaria y portuaria conectando múltiples modos de transporte',
-    corridorLine: 'Maersk · COSCO · DHL · Kuehne+Nagel',
-    ctaLabel: 'Ver red y cotizador',
-  },
-  {
-    id: 'customDev',
-    num: '06',
-    tag: 'INGENIERÍA Y MÓDULOS PROPIOS',
-    title: '¿Necesitas un módulo a la medida?',
-    desc: 'Desarrolladores propios y mejoras semanales para adaptar el CRM, bancos y conectores ERP exactamente a tu operación.',
-    image: IMAGES.controlTower,
-    alt: 'Torre de control de operaciones logísticas WiseShips monitoreando rutas globales',
-    corridorLine: 'SAP · Odoo · CONTPAQi · FacturAPI 4.0',
-    ctaLabel: 'Agendar Reunión',
-    isCustom: true,
-  },
-];
+export function ProblemServicesSection({ onOpenDetail, onNavigate }: ProblemServicesProps) {
+  const { tr } = useLanguage();
 
-export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate }: ProblemServicesProps) {
+  const SERVICE_DETAILS: Record<VerticalCard['id'], ArticleOrDetail> = {
+    maritime: {
+      tag: tr('Vertical 01 · Marítimo FCL / LCL', 'Vertical 01 · Ocean Freight FCL / LCL'),
+      title: tr('Despacho Marítimo y Control de Contenedores ISO 6346', 'Ocean Dispatch & ISO 6346 Container Control'),
+      summary: tr(
+        'Centraliza reservas Master BL, House BL, contenedores FCL 20’/40’HC y consolidados LCL con alertas preventivas de días libres y demoras en puerto.',
+        'Centralize Master BL, House BL, FCL 20’/40’HC containers, and LCL consolidations with preventive free-time and port demurrage alerts.'
+      ),
+      bullets: [
+        tr('Seguimiento en vivo por número ISO 6346, naviera (Maersk, COSCO, CMA CGM) y puerto de descarga', 'Live tracking by ISO 6346 unit number, ocean carrier (Maersk, COSCO, CMA CGM), and discharge port'),
+        tr('Control preventivo de días libres, estadías, revalidaciones y previos en terminal', 'Preventive tracking of free days, detention, BL releases, and terminal inspections'),
+        tr('Rentabilidad real por contenedor calculada automáticamente en USD, MXN o EUR', 'Per-container P&L margin automatically tracked across USD, MXN, or EUR'),
+      ],
+    },
+    air: {
+      tag: tr('Vertical 02 · Carga Aérea Internacional', 'Vertical 02 · International Air Freight'),
+      title: tr('Guías AWB, Carga Prioritaria y Tracking Express', 'AWB Air Waybills, Priority Cargo & Express Tracking'),
+      summary: tr(
+        'Opera embarques aéreos urgentes hacia AIFA, AICM, Guadalajara y Monterrey con control de ULD, cálculo cobrable peso/volumen (W/M) y trazabilidad por vuelo.',
+        'Manage urgent air shipments with ULD visibility, automated chargeable weight/volume calculations (IATA W/M), and flight milestone tracking.'
+      ),
+      bullets: [
+        tr('Gestión de Master & House AWB con validaciones de volumen y peso cobrable IATA', 'Master & House AWB workflows with IATA chargeable weight and volume validation'),
+        tr('Enlaces públicos de tracking geoespacial para que tu importador siga la guía sin llamarte', 'Shareable geospatial tracking links so shippers check status without calling operations'),
+        tr('Integración directa con tarifas de aerolíneas cargueras y couriers globales (DHL, Lufthansa Cargo)', 'Direct rate sheet comparison across cargo airlines and express couriers'),
+      ],
+    },
+    land: {
+      tag: tr('Vertical 03 · Autotransporte y Cruces Fronterizos', 'Vertical 03 · Road Freight & Cross-Border'),
+      title: tr('Flete Terrestre, Citas en Andén y Carta Porte 4.0', 'Trucking, Dock Appointments & Carta Porte 4.0'),
+      summary: tr(
+        'Coordina cajas secas de 53 ft, portacontenedores desde Manzanillo/Veracruz y cruces Nuevo Laredo–Monterrey con timbrado nativo de Complemento Carta Porte 4.0.',
+        'Coordinate 53ft dry vans, drayage from major ports, and US–Mexico cross-border transfers with native Carta Porte 4.0 stamping.'
+      ),
+      bullets: [
+        tr('Confirmación de citas de carga/descarga, placas, operador y pruebas de entrega (POD) en S3', 'Dock appointment logs, license plates, driver IDs, and POD files stored in AWS S3'),
+        tr('Timbrado oficial CFDI 4.0 + Complemento Carta Porte vía FacturAPI alimentado sin recaptura', 'Official CFDI 4.0 + Carta Porte stamping via FacturAPI directly from shipment records'),
+        tr('Control de transferencias en frontera EE. UU.–México y estatus GPS en tiempo real', 'Cross-border transfer milestones and real-time route tracking visibility'),
+      ],
+    },
+    customs: {
+      tag: tr('Vertical 04 · Aduanas, Inspecciones y Bóveda S3', 'Vertical 04 · Customs, Inspections & S3 Vault'),
+      title: tr('Expediente Aduanal, Inspecciones y Compresor VUCEM', 'Customs Dossier, Field Inspections & VUCEM PDF Tool'),
+      summary: tr(
+        'Digitaliza actas de inspección fotográfica, pedimentos, COVE y cartas encomienda en bóvedas privadas AWS S3 con compresión automática apta para Ventanilla Única (VUCEM).',
+        'Store photographic inspection logs, customs entries, and compliance paperwork in isolated AWS S3 vaults with built-in VUCEM PDF compression.'
+      ),
+      bullets: [
+        tr('Compresión integrada de expedientes PDF bajo límite de 3 MB manteniendo códigos QR y sellos nítidos', 'Built-in 300 DPI PDF compression under 3 MB keeping QR codes and customs stamps legible'),
+        tr('Bitácora auditable por patente aduanal, previo, reconocimiento y liberación de mercancía', 'Auditable timeline by customs broker ID, pre-clearance inspection, and cargo release'),
+        tr('Acceso controlado por permisos para inspectores en patio, tráfico y clientes finales', 'Role-based permissions for field inspectors, traffic desks, and external clients'),
+      ],
+    },
+    network: {
+      tag: tr('Vertical 05 · Red de Carriers y Cotizador', 'Vertical 05 · Carrier Network & Quoting'),
+      title: tr('Tarifarios de Navieras, Aerolíneas y Tracking Compartible', 'Ocean/Air Rate Cards & Shareable Client Tracking'),
+      summary: tr(
+        'Administra tarifas de compra/venta por corredor marítimo, aéreo y terrestre, convierte cotizaciones aprobadas en embarques con un clic y comparte enlaces live 24/7.',
+        'Manage buy/sell tariffs by ocean, air, and road lane, convert approved quotes into active shipments in 1 click, and share live tracking 24/7.'
+      ),
+      bullets: [
+        tr('Catálogo centralizado de navieras, líneas aéreas y transportistas con vigencias y márgenes', 'Centralized carrier rate catalog with validity dates and markup rules'),
+        tr('Cotizaciones compartibles por enlace web con la marca de tu forwarder desde tus tarifarios cargados', 'Branded web quote links built straight from your loaded carrier rate cards'),
+        tr('Conversión instantánea de lead a cliente con reglas fiscales SAT y divisa preconfigurada', 'Instant lead-to-client conversion with preconfigured tax IDs and billing currencies'),
+      ],
+    },
+    customDev: {
+      tag: tr('Vertical 06 · Ingeniería Logística y APIs', 'Vertical 06 · Logistics Engineering & APIs'),
+      title: tr('Módulos a la Medida, Bancos y Conectores ERP', 'Custom Modules, Banking & ERP Connectors'),
+      summary: tr(
+        'Nuestro equipo de desarrolladores internos libera mejoras continuas y construye flujos, reportes o integraciones ERP (SAP, NetSuite, CONTPAQi, Odoo) hechas para tu operación.',
+        'Our in-house engineering team ships continuous improvements and tailors workflows, reports, or ERP connectors (SAP, NetSuite, CONTPAQi, Odoo) for your operation.'
+      ),
+      bullets: [
+        tr('Conciliación bancaria multimoneda USD/MXN y cobranza automatizada ligada a cada BL', 'Multi-currency USD/MXN bank reconciliation and AR tracking tied to each BL'),
+        tr('Webhooks y API REST para conectar portales portuarios, GPS satelitales y WMS de almacén', 'REST API & Webhooks connecting port portals, GPS trackers, and WMS platforms'),
+        tr('Desarrollo ágil de módulos específicos para forwarders, NVOCCs y empresas de inspecciones', 'Rapid custom engineering built specifically for forwarders, NVOCCs, and cargo inspectors'),
+      ],
+    },
+  };
+
+  const TASK_CHIPS = [
+    tr('Contenedor FCL liberado', 'FCL container released'),
+    tr('Carta Porte 4.0 timbrada', 'Carta Porte 4.0 stamped'),
+    tr('Cotización multimodal enviada', 'Multimodal quote shared'),
+    tr('Pedimento VUCEM comprimido en S3', 'VUCEM dossier compressed in S3'),
+    tr('Ruta GPS actualizada en mapa', 'Route live on tracking map'),
+    tr('Tarifa de naviera asignada', 'Carrier rate assigned'),
+    tr('Acta de inspección sellada', 'Inspection report sealed'),
+    tr('Conciliación USD/MXN al día', 'USD/MXN billing reconciled'),
+  ];
+
+  const LOGISTICS_VERTICALS: VerticalCard[] = [
+    {
+      id: 'maritime',
+      num: '01',
+      tag: tr('MARÍTIMO FCL / LCL', 'OCEAN FCL / LCL'),
+      title: tr('Despacho Marítimo y Contenedores ISO', 'Ocean Dispatch & ISO Containers'),
+      desc: tr('Controla Master & House BL, días libres en puerto y demoras desde un solo tablero operativo.', 'Track Master & House BLs, port free-time days, and demurrage alerts from one control board.'),
+      image: IMAGES.portTerminal,
+      alt: tr('Terminal portuaria con grúas pórtico cargando contenedores ISO en buque carguero', 'Container port terminal loading ISO boxes onto cargo vessel'),
+      corridorLine: 'Manzanillo · Veracruz · Lázaro Cárdenas',
+      ctaLabel: tr('Ver detalle marítimo', 'View ocean specs'),
+    },
+    {
+      id: 'air',
+      num: '02',
+      tag: tr('CARGA AÉREA INTERNACIONAL', 'INTERNATIONAL AIR FREIGHT'),
+      title: tr('Guías AWB y Embarques Prioritarios', 'Air Waybills & Priority Freight'),
+      desc: tr('Gestiona carga urgente IATA, cubicación cobrable W/M y seguimiento hacia AIFA, AICM y hubs globales.', 'Handle urgent IATA shipments, chargeable weight calculations, and tracking across global air hubs.'),
+      image: IMAGES.airFreight,
+      alt: tr('Avión carguero de fuselaje ancho en plataforma aeroportuaria cargando contenedores ULD', 'Wide-body freighter aircraft loading ULD cargo pallets'),
+      corridorLine: 'Frankfurt · AIFA · Los Angeles · Shanghai',
+      ctaLabel: tr('Ver detalle aéreo', 'View air specs'),
+    },
+    {
+      id: 'land',
+      num: '03',
+      tag: tr('AUTOTRANSPORTE Y FRONTERA', 'ROAD & CROSS-BORDER'),
+      title: tr('Flete Terrestre y Carta Porte 4.0', 'Road Freight & Carta Porte 4.0'),
+      desc: tr('Coordina cajas 53 ft, portacontenedores y cruces fronterizos con timbrado CFDI + Carta Porte sin recaptura.', 'Coordinate 53ft dry vans, port drayage, and border crossings with automated Carta Porte stamping.'),
+      image: IMAGES.dispatchDesk,
+      alt: tr('Tráiler y coordinación de despacho terrestre hacia terminal intermodal y cruce fronterizo', 'Semi-truck freight dispatch toward intermodal yard and border crossing'),
+      corridorLine: 'Nuevo Laredo · Monterrey · Bajío · CDMX',
+      ctaLabel: tr('Ver detalle terrestre', 'View road specs'),
+    },
+    {
+      id: 'customs',
+      num: '04',
+      tag: tr('ADUANAS E INSPECCIONES', 'CUSTOMS & INSPECTIONS'),
+      title: tr('Previos, Bóveda AWS S3 y VUCEM', 'Inspections, AWS S3 Vault & VUCEM'),
+      desc: tr('Resguarda pedimentos comprimidos bajo 3 MB, actas fotográficas de inspección y evidencia auditable por patente.', 'Store compressed PDF customs entries under 3 MB, photo inspection logs, and audit trails in S3.'),
+      image: IMAGES.customsWarehouse,
+      alt: tr('Supervisor aduanal inspeccionando tarimas y expediente logístico en almacén fiscalizado', 'Customs supervisor inspecting cargo pallets in bonded warehouse'),
+      corridorLine: tr('Compresor VUCEM · Actas S3 · Patente Aduanal', 'VUCEM Compressor · S3 Vault · Customs Broker'),
+      ctaLabel: tr('Ver detalle aduanal', 'View customs specs'),
+    },
+    {
+      id: 'network',
+      num: '05',
+      tag: tr('CARRIERS Y TRACKING LIVE', 'CARRIERS & LIVE TRACKING'),
+      title: tr('Red de Carriers y Cotizador Live', 'Carrier Network & Live Quoting'),
+      desc: tr('Centraliza tarifas de navieras y aerolíneas, arma RFQs con tus márgenes y comparte mapas live sin contraseña.', 'Centralize ocean/air buy rates, quote with custom markups, and share zero-login live tracking maps.'),
+      image: IMAGES.intermodalHub,
+      alt: tr('Terminal intermodal ferroviaria y portuaria conectando múltiples modos de transporte', 'Intermodal rail and port terminal connecting multi-modal freight'),
+      corridorLine: 'Maersk · COSCO · DHL · Kuehne+Nagel',
+      ctaLabel: tr('Ver red y cotizador', 'View network & quoting'),
+    },
+    {
+      id: 'customDev',
+      num: '06',
+      tag: tr('INGENIERÍA Y MÓDULOS PROPIOS', 'IN-HOUSE ENGINEERING'),
+      title: tr('¿Necesitas un módulo a la medida?', 'Need a custom operational module?'),
+      desc: tr('Desarrolladores internos y mejoras continuas para adaptar el CRM, bancos y conectores ERP a tu operación.', 'In-house developers shipping continuous releases to tailor the CRM, bank sync, and ERP links.'),
+      image: IMAGES.controlTower,
+      alt: tr('Torre de control de operaciones logísticas WiseShips monitoreando rutas globales', 'WiseShips logistics control tower monitoring global trade routes'),
+      corridorLine: 'SAP · Odoo · CONTPAQi · FacturAPI 4.0',
+      ctaLabel: tr('Agendar Diagnóstico', 'Book Engineering Call'),
+      isCustom: true,
+    },
+  ];
+
   return (
     <>
-      {/* ===== Logos de Clientes y Corredores Portuarios ===== */}
-      <section className="sec--tight logos" aria-label="Empresas y puertos conectados en WiseShips">
+      {/* ===== Ecosistema de Carriers y Estándares Portuarios ===== */}
+      <section className="sec--tight logos" aria-label={tr('Carriers, estándares fiscales y puertos compatibles en WiseShips', 'Compatible carriers, tax standards, and ports in WiseShips')}>
         <div className="wrap">
           <div className="logos__inner">
             <div className="logos__intro">
-              <strong className="logos__num">200+</strong>
+              <strong className="logos__num">{tr('4 Modos', '4 Modes')}</strong>
               <p>
-                Forwarders, NVOCCs y 3PLs operando con WiseShips
+                {tr('Marítimo, Aéreo, Terrestre y Paquetería en una arquitectura unificada', 'Ocean, Air, Road, and Parcel freight in one unified architecture')}
                 <span className="logos__rating">
-                  <span className="stars" aria-hidden="true">
-                    ★★★★★
-                  </span>{' '}
-                  4.9/5 calificación
+                  {tr('Compatible con carriers internacionales, FacturAPI SAT y bóveda AWS S3', 'Compatible with global carriers, tax automation APIs, and AWS S3 storage')}
                 </span>
               </p>
             </div>
@@ -250,7 +262,7 @@ export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate
 
           <div className="mt-5 pt-4 border-t border-[#E5E5E0] flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C5C56]">
             <span className="font-bold uppercase tracking-[0.12em] text-[#111111]">
-              Corredores y aduanas operados
+              {tr('Corredores y aduanas soportados', 'Supported corridors & customs hubs')}
             </span>
             <p className="m-0 font-medium text-[#4A4A45] leading-relaxed">
               {CORRIDORS.join(' · ')}
@@ -264,11 +276,16 @@ export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate
         <div className="wrap">
           <div className="sec-head">
             <h2 className="reveal">
-              Seguir en Excel le está <span className="serif grad-text">costando clientes y utilidad a tu operación.</span>
+              {tr('Seguir en Excel o CRMs genéricos le está', 'Staying on Excel or generic CRMs is')}{' '}
+              <span className="serif grad-text">
+                {tr('costando clientes y utilidad a tu operación.', 'costing your operation clients and margin.')}
+              </span>
             </h2>
             <p className="reveal d-1">
-              Mientras tu mesa de tráfico busca archivos sueltos y contesta estatus por WhatsApp, tus competidores ya
-              cotizan en 10 segundos y entregan tracking en vivo desde el primer embarque.
+              {tr(
+                'Mientras tu mesa de tráfico busca archivos sueltos o intenta adaptar CRMs genéricos de ventas, una operación en WiseShips cotiza desde tarifarios cargados y controla BLs, bóveda S3 y Carta Porte en un solo lugar.',
+                'While dispatch hunts scattered files or forces generic sales CRMs into logistics workflows, teams on WiseShips quote directly from loaded carrier rate sheets and control BLs, S3 vaults, and billing in one place.'
+              )}
             </p>
           </div>
 
@@ -276,36 +293,36 @@ export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate
             <div className="versus__side versus__side--before reveal">
               <span className="versus__label">
                 <AlertCircle size={16} aria-hidden="true" />
-                El costo oculto de seguir en Excel
+                {tr('El costo oculto de seguir en Excel', 'The hidden cost of staying in Excel')}
               </span>
-              <h3>Cada hora manual frena tu crecimiento</h3>
+              <h3>{tr('Cada hora manual frena tu crecimiento', 'Every manual hour slows down growth')}</h3>
               <div className="chaos">
                 <div className="chaos__note">
                   <Copy size={20} aria-hidden="true" />
                   <span>
-                    Cotizaciones lentas en hojas de cálculo
-                    <small>Pierdes embarques frente a forwarders más ágiles</small>
+                    {tr('Cotizaciones lentas en hojas de cálculo', 'Slow quotes in spreadsheet tabs')}
+                    <small>{tr('Pierdes embarques frente a forwarders más ágiles', 'Lose bookings to faster freight forwarders')}</small>
                   </span>
                 </div>
                 <div className="chaos__note">
                   <Clock size={20} aria-hidden="true" />
                   <span>
-                    Llamadas de “¿dónde viene mi carga?”
-                    <small>Horas diarias perdidas dando estatus por teléfono</small>
+                    {tr('Llamadas de “¿dónde viene mi carga?”', 'Constant “where is my cargo?” calls')}
+                    <small>{tr('Horas diarias perdidas dando estatus por teléfono', 'Daily hours wasted sending manual WhatsApp updates')}</small>
                   </span>
                 </div>
                 <div className="chaos__note">
                   <Server size={20} aria-hidden="true" />
                   <span>
-                    BLs, días libres y aduanas sin control
-                    <small>Errores de captura, demoras y margen oculto</small>
+                    {tr('BLs, días libres y aduanas sin control', 'BLs, free days, and customs untracked')}
+                    <small>{tr('Errores de captura, demoras y margen oculto', 'Re-entry errors, demurrage fees, and hidden margin loss')}</small>
                   </span>
                 </div>
                 <div className="chaos__note">
                   <DollarSign size={20} aria-hidden="true" />
                   <span>
-                    Carta Porte y cobranza desconectadas
-                    <small>Recaptura manual entre tráfico y administración</small>
+                    {tr('Carta Porte y cobranza desconectadas', 'Invoicing and collections disconnected')}
+                    <small>{tr('Recaptura manual entre tráfico y administración', 'Manual double-entry between traffic and finance')}</small>
                   </span>
                 </div>
               </div>
@@ -318,41 +335,43 @@ export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate
             <div className="versus__side versus__side--after reveal d-2">
               <span className="versus__label">
                 <PackageCheck size={16} aria-hidden="true" />
-                Con WiseShips
+                {tr('Con WiseShips', 'With WiseShips')}
               </span>
-              <h3>Control logístico multimodal unificado.</h3>
+              <h3>{tr('Control logístico multimodal unificado.', 'Unified multimodal freight control.')}</h3>
               <p>
-                Cotizador de fletes, expedientes Master/House BL, tracking geoespacial, facturación CFDI 4.0 y P&amp;L
-                por embarque en un solo centro operativo.
+                {tr(
+                  'Cotizador de fletes, expedientes Master/House BL, tracking geoespacial, facturación CFDI 4.0 y P&L por embarque en un solo centro operativo.',
+                  'Freight quoting engine, Master/House BL files, geospatial tracking links, tax invoicing, and per-shipment P&L from one control center.'
+                )}
               </p>
               <ul className="auto-list">
                 <li>
                   <span className="auto-check" aria-hidden="true">
                     <CheckCheck size={16} />
                   </span>
-                  Marítimo FCL/LCL, aéreo, terrestre e intermodal
-                  <span className="auto-tag">tiempo real</span>
+                  {tr('Marítimo FCL/LCL, aéreo, terrestre e intermodal', 'Ocean FCL/LCL, air, road, and intermodal freight')}
+                  <span className="auto-tag">Multimodal</span>
                 </li>
                 <li>
                   <span className="auto-check" aria-hidden="true">
                     <CheckCheck size={16} />
                   </span>
-                  Cotizaciones y enlaces de tracking live
-                  <span className="auto-tag">&lt; 10 seg</span>
+                  {tr('Cotizaciones y enlaces de tracking live', 'Live shareable quotes and tracking links')}
+                  <span className="auto-tag">{tr('Tarifario activo', 'Active rate sheet')}</span>
                 </li>
                 <li>
                   <span className="auto-check" aria-hidden="true">
                     <CheckCheck size={16} />
                   </span>
-                  CFDI 4.0 y Carta Porte automatizados
+                  {tr('CFDI 4.0 y Carta Porte automatizados', 'Automated CFDI 4.0 & Carta Porte')}
                   <span className="auto-tag">FacturAPI</span>
                 </li>
                 <li>
                   <span className="auto-check" aria-hidden="true">
                     <CheckCheck size={16} />
                   </span>
-                  Márgenes por embarque y bancos USD/MXN
-                  <span className="auto-tag">KPIs 360°</span>
+                  {tr('Márgenes por embarque y bancos USD/MXN', 'Per-shipment margins & USD/MXN banking')}
+                  <span className="auto-tag">{tr('Por operación', 'Per file')}</span>
                 </li>
               </ul>
             </div>
@@ -361,10 +380,10 @@ export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate
           <div className="reveal mt-7 flex flex-col md:flex-row items-center justify-between gap-4 rounded-3xl border border-[#111111]/15 bg-[#F5F5F0] px-6 py-5">
             <div>
               <strong className="block text-base font-bold text-[#111111]">
-                ¿Cuántos embarques y horas operativas vas a dejar ir esta semana por seguir en hojas de cálculo?
+                {tr('¿Cuántos embarques y horas operativas vas a dejar ir esta semana por seguir en hojas de cálculo?', 'How many shipments and ops hours will you lose this week by staying on spreadsheets?')}
               </strong>
               <span className="block text-sm text-[#5C5C56] mt-0.5">
-                Genera tu acceso inmediato al panel ahora o agenda un diagnóstico para migrar tu operación en días.
+                {tr('Genera tu acceso inmediato al panel ahora o agenda un diagnóstico para migrar tu operación en días.', 'Create your workspace access right now or book a technical call to migrate in days.')}
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -373,7 +392,7 @@ export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate
                 className="btn-x btn-x--accent"
                 onClick={() => onNavigate('signup')}
               >
-                Acceso Inmediato al Panel
+                {tr('Acceso Inmediato al Panel', 'Launch Workspace')}
                 <span className="btn-x__icon">
                   <ArrowRight size={18} aria-hidden="true" />
                 </span>
@@ -383,7 +402,7 @@ export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate
                 className="btn-x btn-x--ghost"
                 onClick={() => onNavigate('book-call')}
               >
-                Agendar Diagnóstico
+                {tr('Agendar Diagnóstico', 'Book a Call')}
                 <span className="btn-x__icon">
                   <ArrowUpRight size={18} aria-hidden="true" />
                 </span>
@@ -398,14 +417,17 @@ export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate
         <div className="wrap">
           <div className="sec-head">
             <div className="reveal">
-              <span className="eyebrow">Verticales Logísticas y Módulos CRM</span>
+              <span className="eyebrow">{tr('Verticales Logísticas y Módulos CRM', 'Logistics Verticals & CRM Modules')}</span>
               <h2>
-                Transporte global y control aduanal <span className="serif">en una sola plataforma</span>
+                {tr('Transporte global y control aduanal', 'Global freight & customs control')}{' '}
+                <span className="serif">{tr('en una sola plataforma', 'in one platform')}</span>
               </h2>
             </div>
             <p className="reveal d-1">
-              Cada modalidad de carga cuenta con su flujo operativo, validación documental, seguimiento geoespacial y
-              facturación SAT dentro de WiseShips.
+              {tr(
+                'Cada modalidad de carga cuenta con su flujo operativo, validación documental, seguimiento geoespacial y facturación SAT dentro de WiseShips.',
+                'Each freight mode includes dedicated operational workflows, document validation, geospatial tracking, and automated invoicing inside WiseShips.'
+              )}
             </p>
           </div>
 
@@ -463,7 +485,7 @@ export function ProblemServicesSection({ onOpenDetail, onOpenBooking, onNavigate
                       {card.ctaLabel} <ArrowRight size={16} aria-hidden="true" />
                     </button>
                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B6B65]">
-                      {card.isCustom ? 'A medida' : 'Activo en CRM'}
+                      {card.isCustom ? tr('A medida', 'Custom build') : tr('Activo en CRM', 'Active in CRM')}
                     </span>
                   </div>
                 </div>

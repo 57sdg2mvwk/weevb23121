@@ -46,6 +46,7 @@ import {
 } from 'lucide-react';
 
 import { type RouteId } from '../data/assets';
+import { useLanguage } from '../context/LanguageContext';
 
 interface HeroSectionProps {
   onOpenBooking: (topic?: string) => void;
@@ -86,12 +87,13 @@ interface ContainerItem {
   status: 'EN RUTA' | 'EN ADUANA' | 'REGISTRADO';
 }
 
-const ROTATE_WORDS = ['embarques.', 'cotizaciones.', 'contenedores.', 'facturas.'];
+const ROTATE_WORDS_ES = ['embarques.', 'cotizaciones.', 'contenedores.', 'facturas.'];
+const ROTATE_WORDS_EN = ['shipments.', 'freight quotes.', 'containers.', 'invoices.'];
 
 const INITIAL_SHIPMENTS: ShipmentItem[] = [
   {
     id: 'WS-0157',
-    initials: 'NV',
+    initials: 'IM',
     status: 'AL DÍA',
     urgency: 'MEDIA',
     mode: 'MARITIME',
@@ -100,17 +102,17 @@ const INITIAL_SHIPMENTS: ShipmentItem[] = [
     countryLabel: 'CHINA',
     originLabel: 'Shanghái',
     destLabel: 'Manzanillo',
-    client: 'NAVIS CARGO IMPORTACIONES',
-    carrier: 'MAERSK LINE · BL MAEU904182',
+    client: 'EJEMPLO IMPORTACIÓN FCL',
+    carrier: 'MAERSK LINE · BL EJEMPLO',
     stageLabel: 'EN TRÁNSITO',
-    createdAt: '10 NOV 2026',
-    etaDate: '18 NOV 2026',
+    createdAt: 'DÍA 01',
+    etaDate: 'ETA PUERTO',
     cfdiStatus: 'CFDI 4.0 LISTO',
     mapCoords: { x1: 775, y1: 185, x2: 196, y2: 222 },
   },
   {
     id: 'WS-0156',
-    initials: 'VK',
+    initials: 'AE',
     status: 'AL DÍA',
     urgency: 'MEDIA',
     mode: 'AIR',
@@ -119,17 +121,17 @@ const INITIAL_SHIPMENTS: ShipmentItem[] = [
     countryLabel: 'ALEMANIA',
     originLabel: 'Fráncfort',
     destLabel: 'AIFA / CDMX',
-    client: 'VEKTOR AUTOPARTES S.A.',
-    carrier: 'DHL GLOBAL · AWB 157-88412',
+    client: 'EJEMPLO CARGA AÉREA',
+    carrier: 'DHL GLOBAL · AWB EJEMPLO',
     stageLabel: 'PREVIO ADUANA',
-    createdAt: '08 NOV 2026',
-    etaDate: '12 NOV 2026',
+    createdAt: 'DÍA 02',
+    etaDate: 'ETA AIFA',
     cfdiStatus: 'CARTA PORTE',
     mapCoords: { x1: 496, y1: 125, x2: 204, y2: 220 },
   },
   {
-    id: 'AC-0001',
-    initials: 'AZ',
+    id: 'WS-0155',
+    initials: 'FT',
     status: 'AL DÍA',
     urgency: 'MEDIA',
     mode: 'LAND',
@@ -138,17 +140,17 @@ const INITIAL_SHIPMENTS: ShipmentItem[] = [
     countryLabel: 'EE. UU.',
     originLabel: 'Laredo, TX',
     destLabel: 'Monterrey, NL',
-    client: 'AZCARGO INDUSTRIAL',
-    carrier: 'KUEHNE+NAGEL · CAJA 53FT',
+    client: 'EJEMPLO CRUCE FTL',
+    carrier: 'AUTOTRANSPORTE · CAJA 53FT',
     stageLabel: 'CRUCE FRONTERA',
-    createdAt: '05 NOV 2026',
-    etaDate: 'HOY 16:30',
+    createdAt: 'DÍA 03',
+    etaDate: 'EN RUTA',
     cfdiStatus: 'CARTA PORTE',
     mapCoords: { x1: 205, y1: 194, x2: 206, y2: 214 },
   },
   {
-    id: 'LBL-0031',
-    initials: 'MP',
+    id: 'WS-0154',
+    initials: 'LC',
     status: 'CRÍTICO',
     urgency: 'ALTA',
     mode: 'MARITIME',
@@ -157,11 +159,11 @@ const INITIAL_SHIPMENTS: ShipmentItem[] = [
     countryLabel: 'CHINA',
     originLabel: 'Ningbo',
     destLabel: 'Lázaro Cárdenas',
-    client: 'MERIDIAN PORT TRADING',
-    carrier: 'COSCO · BL COSU614902',
+    client: 'EJEMPLO CONSOLIDADO LCL',
+    carrier: 'COSCO SHIPPING · BL EJEMPLO',
     stageLabel: 'ESPERA BL',
-    createdAt: '04 NOV 2026',
-    etaDate: 'MAÑANA 09:00',
+    createdAt: 'DÍA 04',
+    etaDate: 'REVALIDAR',
     cfdiStatus: 'POR TIMBRAR',
     mapCoords: { x1: 770, y1: 196, x2: 199, y2: 228 },
   },
@@ -233,6 +235,8 @@ function WiseShipsPolygonEmblem({ className = 'h-7 w-7' }: { className?: string 
 }
 
 export function HeroSection({ onNavigate }: HeroSectionProps) {
+  const { lang, tr } = useLanguage();
+  const rotateWords = lang === 'en' ? ROTATE_WORDS_EN : ROTATE_WORDS_ES;
   const [wordIdx, setWordIdx] = useState(0);
   const [isFading, setIsFading] = useState(false);
   const [crmView, setCrmView] = useState<CrmView>('ops');
@@ -260,12 +264,12 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
     const interval = window.setInterval(() => {
       setIsFading(true);
       window.setTimeout(() => {
-        setWordIdx((prev) => (prev + 1) % ROTATE_WORDS.length);
+        setWordIdx((prev) => (prev + 1) % rotateWords.length);
         setIsFading(false);
       }, 450);
     }, 2600);
     return () => window.clearInterval(interval);
-  }, []);
+  }, [rotateWords.length]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const hero = heroRef.current;
@@ -339,7 +343,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
     e.preventDefault();
     const clean = newContainerIso.trim().toUpperCase().replace(/\s+/g, '');
     if (clean.length < 4) {
-      setContainerError('Ingresa un código ISO 6346 válido (ej. MNBU9031520).');
+      setContainerError(tr('Ingresa un código ISO 6346 válido (ej. MNBU9031520).', 'Enter a valid ISO 6346 code (e.g. MNBU9031520).'));
       return;
     }
     setContainerError('');
@@ -347,8 +351,8 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
       {
         iso: clean,
         size: "40' High Cube",
-        route: 'Shanghái → Manzanillo',
-        carrier: 'Asignación en curso',
+        route: tr('Shanghái → Manzanillo', 'Shanghai → Manzanillo'),
+        carrier: tr('Asignación en curso', 'Carrier assignment pending'),
         status: 'REGISTRADO',
       },
       ...prev,
@@ -393,33 +397,33 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
 
         <div className="hero-deco__card hero-deco__card--lead">
           <div className="hero-deco__row">
-            <span className="person__av av-a">NV</span>
+            <span className="person__av av-a">FCL</span>
             <div className="min-w-0">
-              <b className="truncate">Nueva RFQ cotizada</b>
-              <span className="hero-deco__label block truncate">Navis Cargo · FCL 40HC</span>
+              <b className="truncate">{tr('Cotizador Multimodal', 'Multimodal Quoting')}</b>
+              <span className="hero-deco__label block truncate">{tr('FCL 40HC · Aéreo · Terrestre', 'FCL 40HC · Air · Road')}</span>
             </div>
           </div>
           <div className="hero-deco__meter">
             <span />
           </div>
           <div className="hero-deco__row hero-deco__row--split">
-            <span className="hero-deco__label">Margen 24.5%</span>
-            <span className="hero-deco__hot">En vivo</span>
+            <span className="hero-deco__label">{tr('Tarifarios cargados', 'Active rate sheets')}</span>
+            <span className="hero-deco__hot">{tr('Módulo CRM', 'CRM Module')}</span>
           </div>
         </div>
 
         <div className="hero-deco__card hero-deco__card--hours">
-          <span className="hero-deco__label">Horas ahorradas</span>
+          <span className="hero-deco__label">{tr('Estandarización operativa', 'Operational standardization')}</span>
           <div className="hero-deco__row hero-deco__row--split mt-1">
-            <b className="hero-deco__big">128 hrs</b>
-            <span className="hero-deco__up">+18%</span>
+            <b className="hero-deco__big">{tr('4 Modos', '4 Modes')}</b>
+            <span className="hero-deco__up">ISO 6346</span>
           </div>
           <div className="hero-deco__bars">
             <span className="h-20" />
             <span className="h-35" />
-            <span className="h-20" />
             <span className="h-50" />
-            <span className="h-35" />
+            <span className="h-65" />
+            <span className="h-50" />
             <span className="h-65" />
             <span className="h-full" />
           </div>
@@ -427,7 +431,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
 
         <div className="hero-deco__pill">
           <CheckCircle2 size={15} className="ic-ok shrink-0" />
-          <span>CFDI #2231 timbrado</span>
+          <span>CFDI 4.0 + Carta Porte 3.1</span>
         </div>
 
         <div className="hero-deco__chip">
@@ -438,27 +442,28 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
       {/* Contenido central del Hero */}
       <div className="wrap hero-cc__content">
         <span className="eyebrow">
-          Software CRM Logístico en la Nube · Freight Forwarders, Aduanas e Inspectores
+          {tr('Software CRM Logístico en la Nube · Freight Forwarders, Aduanas e Inspectores', 'Cloud Logistics CRM Software · Freight Forwarders, Customs & Cargo Inspectors')}
         </span>
 
-        <h1 aria-label="Control total de tus cotizaciones. Deja de perder clientes en Excel.">
-          Control total de tus{' '}
+        <h1 aria-label={tr('Control total de tus cotizaciones. Deja de perder clientes en Excel.', 'Full control of your freight quotes. Stop losing clients to spreadsheets.')}>
+          {tr('Control total de tus ', 'Full control of your ')}
           <span className={`serif word-rotate${isFading ? ' is-out' : ''}`} aria-hidden="true">
-            {ROTATE_WORDS[wordIdx]}
+            {rotateWords[wordIdx]}
           </span>
           <br />
-          <span className="serif">Deja de perder clientes en Excel.</span>
+          <span className="serif">{tr('Deja de perder clientes en Excel.', 'Stop losing clients in Excel.')}</span>
         </h1>
 
         <p className="lead-text">
-          WiseShips es la plataforma SaaS para agencias de carga, aduanas e inspectores: cotiza fletes en 10 segundos,
-          controla Master/House BL y contenedores ISO 6346, comprime expedientes VUCEM en AWS S3 y timbra CFDI 4.0 + Carta
-          Porte desde un solo panel web.
+          {tr(
+            'WiseShips es la plataforma SaaS para agencias de carga, aduanas e inspectores: cotiza fletes con tus tarifarios cargados, controla Master/House BL y contenedores ISO 6346, comprime expedientes VUCEM en AWS S3 y timbra CFDI 4.0 + Carta Porte desde un solo panel web.',
+            'WiseShips is the SaaS platform built for freight forwarders, customs brokers, and inspection teams: quote multimodal rates from your active rate cards, manage Master/House BL and ISO 6346 containers, compress customs dossiers in AWS S3, and automate CFDI 4.0 + Carta Porte from one unified workspace.'
+          )}
         </p>
 
         <div className="hero-cc__buttons">
           <button type="button" className="btn-x btn-x--accent" onClick={() => onNavigate('signup')}>
-            Generar Acceso Inmediato
+            {tr('Generar Acceso Inmediato', 'Create Workspace Access')}
             <span className="btn-x__icon">
               <ArrowRight size={17} aria-hidden="true" />
             </span>
@@ -468,7 +473,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
             className="btn-x btn-x--ghost"
             onClick={() => onNavigate('book-call')}
           >
-            Agendar Diagnóstico
+            {tr('Agendar Diagnóstico', 'Book Architecture Call')}
             <span className="btn-x__icon">
               <ArrowUpRight size={17} aria-hidden="true" />
             </span>
@@ -478,16 +483,13 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               <path d="M 72 8 C 50 8, 34 20, 12 36" />
               <path d="M 22 38 L 10 38 L 14 26" />
             </svg>
-            <span>Panel activo en 2 min</span>
+            <span>{tr('Alta directa al panel', 'Instant workspace signup')}</span>
           </div>
         </div>
 
         <div className="hero-cc__trust">
-          <span className="stars" aria-hidden="true">
-            ★★★★★
-          </span>
           <span>
-            <strong>+200 empresas y forwarders</strong> · Plataforma 100% digital en la nube (no somos transportista)
+            <strong>{tr('Plataforma 100% digital en la nube (no somos transportista)', '100% Cloud SaaS Platform (not a freight carrier)')}</strong> · {tr('Diseñada para Forwarders, Agencias Aduanales e Inspectores', 'Built for Freight Forwarders, Customs Brokers & Cargo Inspectors')}
           </span>
         </div>
       </div>
@@ -497,41 +499,41 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
         {/* Resumen ejecutivo rápido antes de las tarjetas y demo interactiva */}
         <div className="reveal is-visible mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left border-b border-[#E5E5E0] pb-3.5">
           <p className="m-0 text-[13px] sm:text-[13.5px] font-semibold text-[#111111]">
-            ¿Qué automatiza WiseShips?{' '}
+            {tr('¿Qué automatiza WiseShips?', 'What does WiseShips automate?')}{' '}
             <span className="font-normal text-[#5C5C56]">
-              Cotizaciones · Torre de Control BL · Enlaces para clientes · Bóveda S3 · Facturación SAT
+              {tr('Cotizaciones · Torre de Control BL · Enlaces para clientes · Bóveda S3 · Facturación SAT', 'Quoting · BL Control Tower · Client Tracking Links · S3 Vault · SAT Invoicing')}
             </span>
           </p>
           <span className="text-[11.5px] font-bold text-[#6A8F00] shrink-0">
-            Vista previa interactiva del panel abajo ↓
+            {tr('Entorno de demostración interactivo (datos de ejemplo) ↓', 'Interactive preview workspace (sample data) ↓')}
           </span>
         </div>
 
         {/* Módulos dedicados para Freight Forwarders */}
         <div
           className="reveal is-visible grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full text-left"
-          aria-label="Módulos operativos para Freight Forwarders en WiseShips"
+          aria-label={tr('Módulos operativos para Freight Forwarders en WiseShips', 'Operational Freight Forwarder modules in WiseShips')}
         >
           {[
             {
               num: '01',
-              title: 'Cotizador Multimodal',
-              desc: 'Responde fletes FCL, LCL, Aéreo y Terrestre en 10 seg antes que tu competencia.',
+              title: tr('Cotizador Multimodal', 'Multimodal Quoting Engine'),
+              desc: tr('Arma cotizaciones FCL, LCL, Aéreo y Terrestre con tus tarifarios y márgenes cargados.', 'Build FCL, LCL, Air, and Road quotes directly from your carrier buy/sell rate sheets.'),
             },
             {
               num: '02',
-              title: 'Control Master & House BL',
-              desc: 'Tablero de embarques e inspecciones con días libres, aduanas y semáforo crítico.',
+              title: tr('Control Master & House BL', 'Master & House BL Control'),
+              desc: tr('Tablero de embarques e inspecciones con días libres, aduanas y semáforo crítico.', 'Manage shipments and inspections with free-time alerts, customs milestones, and SLA flags.'),
             },
             {
               num: '03',
-              title: 'Tracking Link Clientes',
-              desc: 'Tus importadores ven ruta y ETA en mapa sin llamarte por WhatsApp.',
+              title: tr('Tracking Link Clientes', 'Zero-Login Client Tracking'),
+              desc: tr('Tus importadores consultan ruta y estatus en mapa mediante enlace dedicado sin contraseña.', 'Shippers track routes and container status via live map links with no password required.'),
             },
             {
               num: '04',
-              title: 'Bóveda S3 + CFDI 4.0',
-              desc: 'Pedimentos comprimidos VUCEM, Carta Porte y utilidad real por carga.',
+              title: tr('Bóveda S3 + CFDI 4.0', 'S3 Vault + CFDI 4.0 Billing'),
+              desc: tr('Pedimentos comprimidos VUCEM, Carta Porte y control financiero por cada carga.', 'VUCEM PDF compression, Carta Porte billing, and unit-level margin control per shipment.'),
             },
           ].map((pillar) => (
             <div
@@ -554,7 +556,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           className="console reveal is-visible bg-[#FFFFFF] text-[#0F172A] shadow-[0_24px_70px_-24px_rgba(15,23,42,0.22)]"
           style={{ marginTop: 32 }}
           role="region"
-          aria-label="Vista previa interactiva de la plataforma WiseShips CRM: Operaciones y Contenedores ISO 6346"
+          aria-label={tr('Vista previa interactiva de la plataforma WiseShips CRM: Operaciones y Contenedores ISO 6346', 'Interactive preview of WiseShips CRM platform: Operations & ISO 6346 Containers')}
         >
           {/* Barra superior global del CRM */}
           <div className="flex items-center justify-between gap-3 px-3.5 h-12 bg-[#FFFFFF] border-b border-slate-200/90 text-xs">
@@ -568,7 +570,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 </span>
                 <span className="truncate leading-none">
                   <span className="block text-[7.5px] font-semibold tracking-wider text-slate-400">
-                    ESPACIO ACTIVO
+                    {tr('ESPACIO ACTIVO', 'ACTIVE WORKSPACE')}
                   </span>
                   <strong className="mt-0.5 block text-[10px] font-bold tracking-tight text-slate-900 truncate">
                     WISESHIPS FORWARDER
@@ -588,7 +590,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Operaciones
+                  {tr('Operaciones', 'Operations')}
                 </button>
                 <button
                   type="button"
@@ -599,7 +601,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Contenedores ISO 6346
+                  {tr('Contenedores ISO 6346', 'ISO 6346 Containers')}
                 </button>
               </div>
             </div>
@@ -607,7 +609,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                aria-label="Bitácora operativa"
+                aria-label={tr('Bitácora operativa', 'Operations log')}
                 onClick={handleAddShipmentPrompt}
                 className="hidden sm:inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
               >
@@ -615,32 +617,21 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               </button>
               <button
                 type="button"
-                aria-label="Alertas y notificaciones"
+                aria-label={tr('Alertas y notificaciones', 'Alerts and notifications')}
                 onClick={handleAddShipmentPrompt}
                 className="hidden sm:inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
               >
                 <Bell size={14} />
               </button>
-              <div className="hidden sm:flex items-center -space-x-1.5" aria-hidden="true">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#FDE68A] text-[8.5px] font-bold text-[#78350F]">
-                  AV
-                </span>
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#E0E7FF] text-[8.5px] font-bold text-[#3730A3]">
-                  GO
-                </span>
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#FFEDD5] text-[8.5px] font-bold text-[#9A3412]">
-                  DM
-                </span>
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-slate-100 text-[8.5px] font-bold text-slate-600">
-                  +3
-                </span>
-              </div>
+              <span className="hidden sm:inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[8.5px] font-bold tracking-wider text-slate-600">
+                {tr('DEMO · EJEMPLO INTERACTIVO', 'DEMO · INTERACTIVE PREVIEW')}
+              </span>
               <button
                 type="button"
                 onClick={() => onNavigate('signup')}
                 className="px-3 py-1 rounded-full border border-slate-900 bg-[#0B1220] text-[9.5px] font-bold tracking-wider text-[#D4FF3F] hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
               >
-                PROBAR CRM
+                {tr('PROBAR CRM', 'LAUNCH CRM')}
               </button>
             </div>
           </div>
@@ -657,7 +648,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Operaciones
+                {tr('Operaciones', 'Operations')}
               </button>
               <button
                 type="button"
@@ -668,7 +659,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Contenedores ISO 6346
+                {tr('Contenedores ISO 6346', 'ISO 6346 Containers')}
               </button>
             </div>
           </div>
@@ -992,10 +983,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                         </span>
                         <div className="min-w-0">
                           <strong className="block text-[11px] font-bold text-slate-900 leading-tight tracking-wide">
-                            OPERACIONES
+                            {tr('OPERACIONES', 'OPERATIONS')}
                           </strong>
                           <span className="block text-[8px] font-semibold text-slate-400 tracking-wider">
-                            CONTROL LOGÍSTICO
+                            {tr('CONTROL LOGÍSTICO', 'LOGISTICS CONTROL')}
                           </span>
                         </div>
                       </div>
@@ -1005,7 +996,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                         className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1220] px-2.5 py-1.5 text-[9.5px] font-bold tracking-wide text-white hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
                       >
                         <Plus size={11} aria-hidden="true" />
-                        REGISTRAR EMBARQUE
+                        {tr('REGISTRAR EMBARQUE', 'NEW SHIPMENT')}
                       </button>
                     </div>
 
@@ -1016,15 +1007,15 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                         <strong className="text-[15px] font-bold text-slate-900 leading-tight">{kpiCounts.total}</strong>
                       </div>
                       <div>
-                        <span className="block text-[8px] text-slate-400 font-semibold tracking-wider">AL DÍA</span>
+                        <span className="block text-[8px] text-slate-400 font-semibold tracking-wider">{tr('AL DÍA', 'ON TIME')}</span>
                         <strong className="text-[15px] font-bold text-emerald-600 leading-tight">{kpiCounts.onTime}</strong>
                       </div>
                       <div>
-                        <span className="block text-[8px] text-slate-400 font-semibold tracking-wider">ATENCIÓN</span>
+                        <span className="block text-[8px] text-slate-400 font-semibold tracking-wider">{tr('ATENCIÓN', 'WATCH')}</span>
                         <strong className="text-[15px] font-bold text-amber-500 leading-tight">{kpiCounts.attention}</strong>
                       </div>
                       <div>
-                        <span className="block text-[8px] text-slate-400 font-semibold tracking-wider">CRÍTICO</span>
+                        <span className="block text-[8px] text-slate-400 font-semibold tracking-wider">{tr('CRÍTICO', 'CRITICAL')}</span>
                         <strong className="text-[15px] font-bold text-rose-600 leading-tight">{kpiCounts.critical}</strong>
                       </div>
                     </div>
@@ -1033,10 +1024,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                     <div className="flex items-center gap-3.5 border-b border-slate-100 text-[9.5px] font-bold mb-2.5">
                       {(
                         [
-                          { id: 'ALL', label: `TODAS ${INITIAL_SHIPMENTS.length}` },
-                          { id: 'MARITIME', label: 'MARÍTIMO' },
-                          { id: 'AIR', label: 'AÉREO' },
-                          { id: 'LAND', label: 'TERRESTRE' },
+                          { id: 'ALL', label: `${tr('TODAS', 'ALL')} ${INITIAL_SHIPMENTS.length}` },
+                          { id: 'MARITIME', label: tr('MARÍTIMO', 'OCEAN') },
+                          { id: 'AIR', label: tr('AÉREO', 'AIR') },
+                          { id: 'LAND', label: tr('TERRESTRE', 'ROAD') },
                         ] as { id: ModeFilter; label: string }[]
                       ).map((tab) => (
                         <button
@@ -1061,8 +1052,8 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                         type="search"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Buscar expediente, cliente o puerto..."
-                        aria-label="Buscar expedientes en el CRM"
+                        placeholder={tr('Buscar expediente, cliente o puerto...', 'Search file, client, or port...')}
+                        aria-label={tr('Buscar expedientes en el CRM', 'Search shipments in CRM')}
                         className="w-full rounded-lg border border-slate-200 bg-white pl-7 pr-2.5 py-1.5 text-[10.5px] text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
                       />
                     </div>
@@ -1071,8 +1062,8 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                   {/* Lista de tarjetas con franja lateral vertical o skeleton shimmer al cambiar vista */}
                   <div className="flex-1 px-3 py-2.5 space-y-2 overflow-y-auto max-h-[290px] bg-[#FAFBFD]">
                     <div className="flex items-center justify-between text-[8.5px] font-semibold text-slate-400 tracking-wider px-0.5">
-                      <span>NOVIEMBRE DE 2026</span>
-                      <span>{filteredShipments.length} EXPEDIENTES</span>
+                      <span>{tr('EXPEDIENTES DE EJEMPLO', 'SAMPLE FILES')}</span>
+                      <span>{filteredShipments.length} {tr('REGISTROS', 'RECORDS')}</span>
                     </div>
 
                     {isPanelLoading ? (
@@ -1181,7 +1172,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
 
                     {filteredShipments.length === 0 && (
                       <div className="rounded-xl border border-dashed border-slate-200 bg-white p-4 text-center text-[10px] text-slate-500">
-                        Sin expedientes para estos filtros.{' '}
+                        {tr('Sin expedientes para estos filtros.', 'No files match these filters.')}{' '}
                         <button
                           type="button"
                           className="font-bold text-slate-900 underline cursor-pointer"
@@ -1194,7 +1185,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                             setMapSearchId('');
                           }}
                         >
-                          Limpiar filtros
+                          {tr('Limpiar filtros', 'Clear filters')}
                         </button>
                       </div>
                     )}
@@ -1205,10 +1196,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                     <div className="flex items-center justify-between text-[8px] font-bold tracking-wider text-slate-600 mb-2">
                       <span className="inline-flex items-center gap-1.5">
                         <SlidersHorizontal size={10} className="text-slate-500" />
-                        FILTROS OPERATIVOS
+                        {tr('FILTROS OPERATIVOS', 'OPERATIONAL FILTERS')}
                       </span>
                       <span className="inline-flex items-center gap-1.5 text-slate-400 tabular-nums">
-                        1–{filteredShipments.length} DE {filteredShipments.length}
+                        1–{filteredShipments.length} {tr('DE', 'OF')} {filteredShipments.length}
                         <ChevronLeft size={10} />
                         <strong className="text-slate-700">1/1</strong>
                         <ChevronRight size={10} />
@@ -1218,74 +1209,74 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                     <div className="grid grid-cols-2 gap-2 text-left">
                       <label className="block">
                         <span className="block text-[7px] font-bold tracking-wider text-slate-400 mb-0.5">
-                          SEMÁFORO
+                          {tr('SEMÁFORO', 'SLA STATUS')}
                         </span>
                         <select
-                          aria-label="Filtrar por semáforo operativo"
+                          aria-label={tr('Filtrar por semáforo operativo', 'Filter by SLA status')}
                           value={statusFilter}
                           onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
                           className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-[8.5px] font-semibold text-slate-700 focus:border-slate-400 focus:outline-none cursor-pointer"
                         >
-                          <option value="TODOS">TODOS</option>
-                          <option value="AL DÍA">AL DÍA</option>
-                          <option value="ATENCIÓN">ATENCIÓN</option>
-                          <option value="CRÍTICO">CRÍTICO</option>
+                          <option value="TODOS">{tr('TODOS', 'ALL')}</option>
+                          <option value="AL DÍA">{tr('AL DÍA', 'ON TIME')}</option>
+                          <option value="ATENCIÓN">{tr('ATENCIÓN', 'WATCH')}</option>
+                          <option value="CRÍTICO">{tr('CRÍTICO', 'CRITICAL')}</option>
                         </select>
                       </label>
 
                       <label className="block">
                         <span className="block text-[7px] font-bold tracking-wider text-slate-400 mb-0.5">
-                          URGENCIA
+                          {tr('URGENCIA', 'PRIORITY')}
                         </span>
                         <select
-                          aria-label="Filtrar por nivel de urgencia"
+                          aria-label={tr('Filtrar por nivel de urgencia', 'Filter by priority level')}
                           value={urgencyFilter}
                           onChange={(e) => setUrgencyFilter(e.target.value as UrgencyFilter)}
                           className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-[8.5px] font-semibold text-slate-700 focus:border-slate-400 focus:outline-none cursor-pointer"
                         >
-                          <option value="TODOS">TODOS</option>
-                          <option value="ALTA">ALTA</option>
-                          <option value="MEDIA">MEDIA</option>
+                          <option value="TODOS">{tr('TODOS', 'ALL')}</option>
+                          <option value="ALTA">{tr('ALTA', 'HIGH')}</option>
+                          <option value="MEDIA">{tr('MEDIA', 'MEDIUM')}</option>
                         </select>
                       </label>
 
                       <label className="block">
                         <span className="block text-[7px] font-bold tracking-wider text-slate-400 mb-0.5">
-                          MODALIDAD
+                          {tr('MODALIDAD', 'MODE')}
                         </span>
                         <select
-                          aria-label="Filtrar por modalidad logística"
+                          aria-label={tr('Filtrar por modalidad logística', 'Filter by shipping mode')}
                           value={modeFilter}
                           onChange={(e) => setModeFilter(e.target.value as ModeFilter)}
                           className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-[8.5px] font-semibold text-slate-700 focus:border-slate-400 focus:outline-none cursor-pointer"
                         >
-                          <option value="ALL">TODOS</option>
-                          <option value="MARITIME">MARÍTIMO</option>
-                          <option value="AIR">AÉREO</option>
-                          <option value="LAND">TERRESTRE</option>
+                          <option value="ALL">{tr('TODOS', 'ALL')}</option>
+                          <option value="MARITIME">{tr('MARÍTIMO', 'OCEAN')}</option>
+                          <option value="AIR">{tr('AÉREO', 'AIR')}</option>
+                          <option value="LAND">{tr('TERRESTRE', 'ROAD')}</option>
                         </select>
                       </label>
 
                       <label className="block">
                         <span className="block text-[7px] font-bold tracking-wider text-slate-400 mb-0.5">
-                          ESTADO FISCAL
+                          {tr('ESTADO FISCAL', 'TAX / BILLING')}
                         </span>
                         <select
-                          aria-label="Filtrar por estado fiscal"
+                          aria-label={tr('Filtrar por estado fiscal', 'Filter by tax status')}
                           value={fiscalFilter}
                           onChange={(e) => setFiscalFilter(e.target.value as FiscalFilter)}
                           className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-[8.5px] font-semibold text-slate-700 focus:border-slate-400 focus:outline-none cursor-pointer"
                         >
-                          <option value="TODOS">TODOS</option>
+                          <option value="TODOS">{tr('TODOS', 'ALL')}</option>
                           <option value="CFDI 4.0 LISTO">CFDI 4.0 LISTO</option>
                           <option value="CARTA PORTE">CARTA PORTE</option>
-                          <option value="POR TIMBRAR">POR TIMBRAR</option>
+                          <option value="POR TIMBRAR">{tr('POR TIMBRAR', 'PENDING STAMP')}</option>
                         </select>
                       </label>
                     </div>
 
                     <span className="mt-1.5 block text-[7px] font-semibold tracking-wider text-slate-400">
-                      LOS FILTROS SE APLICAN AL INSTANTE
+                      {tr('LOS FILTROS SE APLICAN AL INSTANTE', 'FILTERS APPLY INSTANTLY')}
                     </span>
                   </div>
                 </>
@@ -1300,10 +1291,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                         </span>
                         <div className="min-w-0">
                           <strong className="block text-[11px] font-bold text-slate-900 leading-tight tracking-wide">
-                            CONTENEDORES
+                            {tr('CONTENEDORES', 'CONTAINERS')}
                           </strong>
                           <span className="block text-[8px] font-semibold text-slate-400 tracking-wider">
-                            SEGUIMIENTO ISO 6346
+                            {tr('SEGUIMIENTO ISO 6346', 'ISO 6346 TRACKING')}
                           </span>
                         </div>
                       </div>
@@ -1313,7 +1304,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                         className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1220] px-2.5 py-1.5 text-[9.5px] font-bold tracking-wide text-white hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
                       >
                         <Plus size={11} aria-hidden="true" />
-                        REGISTRAR CONTENEDOR
+                        {tr('REGISTRAR CONTENEDOR', 'ADD CONTAINER')}
                       </button>
                     </div>
 
@@ -1325,19 +1316,19 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                         </strong>
                       </div>
                       <div>
-                        <span className="block text-[8px] text-slate-400 font-semibold tracking-wider">OPERACIONES</span>
+                        <span className="block text-[8px] text-slate-400 font-semibold tracking-wider">{tr('OPERACIONES', 'ACTIVE')}</span>
                         <strong className="text-[15px] font-bold text-emerald-600 leading-tight">
                           {containers.length}
                         </strong>
                       </div>
                       <div>
-                        <span className="block text-[8px] text-slate-400 font-semibold tracking-wider">EN RUTA</span>
+                        <span className="block text-[8px] text-slate-400 font-semibold tracking-wider">{tr('EN RUTA', 'IN TRANSIT')}</span>
                         <strong className="text-[15px] font-bold text-amber-500 leading-tight">
                           {containers.filter((c) => c.status === 'EN RUTA').length}
                         </strong>
                       </div>
                       <div>
-                        <span className="block text-[8px] text-slate-400 font-semibold tracking-wider">MANUALES</span>
+                        <span className="block text-[8px] text-slate-400 font-semibold tracking-wider">{tr('MANUALES', 'MANUAL')}</span>
                         <strong className="text-[15px] font-bold text-indigo-600 leading-tight">
                           {containers.filter((c) => c.status === 'REGISTRADO').length}
                         </strong>
@@ -1368,8 +1359,8 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                         type="search"
                         value={containerSearch}
                         onChange={(e) => setContainerSearch(e.target.value)}
-                        placeholder="Buscar ISO 6346, ruta o naviera..."
-                        aria-label="Buscar contenedores"
+                        placeholder={tr('Buscar ISO 6346, ruta o naviera...', 'Search ISO 6346, lane, or carrier...')}
+                        aria-label={tr('Buscar contenedores', 'Search containers')}
                         className="w-full rounded-lg border border-slate-200 bg-white pl-7 pr-2.5 py-1.5 text-[10.5px] text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
                       />
                     </div>
@@ -1480,21 +1471,21 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
 
                         <div className="flex items-center justify-between gap-2 mb-1">
                           <strong className="text-[9.5px] font-bold tracking-wider text-slate-900">
-                            RASTREO ACTIVO ISO 6346
+                            {tr('RASTREO ACTIVO ISO 6346', 'ACTIVE ISO 6346 TRACKING')}
                           </strong>
                           <span className="rounded px-1.5 py-0.5 text-[7.5px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70">
-                            EN VIVO
+                            {tr('EN VIVO', 'LIVE')}
                           </span>
                         </div>
                         <p className="text-[8.5px] text-slate-500 mb-2.5 leading-snug">
-                          MONITOREA ZARPES, DÍAS LIBRES Y UBICACIÓN PORTUARIA POR CONTENEDOR.
+                          {tr('MONITOREA ZARPES, DÍAS LIBRES Y UBICACIÓN PORTUARIA POR CONTENEDOR.', 'TRACK SAILINGS, FREE TIME DAYS, AND PORT STATUS PER CONTAINER.')}
                         </p>
                         <button
                           type="button"
                           onClick={() => document.getElementById('heroContainerInput')?.focus()}
                           className="w-full rounded-lg bg-[#0B1220] py-2 text-[9px] font-bold tracking-wider text-white hover:bg-slate-800 transition-colors cursor-pointer"
                         >
-                          REGISTRAR CONTENEDOR
+                          {tr('REGISTRAR CONTENEDOR', 'ADD CONTAINER')}
                         </button>
                       </div>
                     </div>
@@ -1694,7 +1685,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[8px] font-bold tracking-wider text-slate-600">
                         <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
-                        VISTA GENERAL
+                        {tr('VISTA GENERAL', 'OVERVIEW')}
                       </span>
                       {activeShipment && (
                         <button
@@ -1702,7 +1693,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                           onClick={() => setSelectedId(null)}
                           className="text-[8.5px] font-semibold text-slate-400 hover:text-slate-800 cursor-pointer"
                         >
-                          Limpiar selección
+                          {tr('Limpiar selección', 'Clear selection')}
                         </button>
                       )}
                     </div>
@@ -1726,17 +1717,17 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                             onClick={() => onNavigate('signup')}
                             className="font-bold text-slate-900 hover:underline cursor-pointer"
                           >
-                            Activar tracking real →
+                            {tr('Abrir en cuenta propia →', 'Open in workspace →')}
                           </button>
                         </div>
                       </>
                     ) : (
                       <>
                         <strong className="block text-[11.5px] font-bold text-slate-900 tracking-tight">
-                          SELECCIONA UNA OPERACIÓN
+                          {tr('SELECCIONA UNA OPERACIÓN', 'SELECT AN OPERATION')}
                         </strong>
                         <p className="text-[8.5px] text-slate-500 mt-1 leading-relaxed uppercase tracking-wide">
-                          EL MAPA CENTRARÁ LA UBICACIÓN REGISTRADA O DE REFERENCIA DEL EXPEDIENTE SELECCIONADO.
+                          {tr('EL MAPA CENTRARÁ LA UBICACIÓN REGISTRADA O DE REFERENCIA DEL EXPEDIENTE SELECCIONADO.', 'THE MAP CENTERS THE RECORDED LOCATION OF THE SELECTED SHIPMENT FILE.')}
                         </p>
                       </>
                     )}
@@ -1747,8 +1738,8 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                         type="search"
                         value={mapSearchId}
                         onChange={(e) => handleMapIdSearchChange(e.target.value)}
-                        placeholder="BUSCAR POR ID DE EXPEDIENTE"
-                        aria-label="Buscar por ID de expediente en el mapa"
+                        placeholder={tr('BUSCAR POR ID DE EXPEDIENTE', 'SEARCH BY FILE ID')}
+                        aria-label={tr('Buscar por ID de expediente en el mapa', 'Search by file ID on map')}
                         className="w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-7 pr-2.5 py-1.5 text-[9px] font-semibold uppercase tracking-wide text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
                       />
                     </div>
@@ -1757,13 +1748,13 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                   <form onSubmit={handleRegisterContainer}>
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[8px] font-bold tracking-wider text-slate-600 mb-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
-                      ALTA RÁPIDA
+                      {tr('ALTA RÁPIDA', 'QUICK ADD')}
                     </span>
                     <strong className="block text-[11.5px] font-bold text-slate-900 tracking-tight">
-                      REGISTRA UN CONTENEDOR
+                      {tr('REGISTRA UN CONTENEDOR', 'REGISTER CONTAINER')}
                     </strong>
                     <p className="text-[8.5px] text-slate-500 mt-1 leading-relaxed uppercase tracking-wide">
-                      INGRESA EL NÚMERO ISO 6346 PARA CREAR UN REGISTRO Y ABRIR SU SEGUIMIENTO.
+                      {tr('INGRESA EL NÚMERO ISO 6346 PARA CREAR UN REGISTRO Y ABRIR SU SEGUIMIENTO.', 'ENTER AN ISO 6346 NUMBER TO CREATE A RECORD AND START TRACKING.')}
                     </p>
                     <div className="mt-2.5 flex items-center gap-1.5">
                       <input
@@ -1771,23 +1762,23 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                         type="text"
                         value={newContainerIso}
                         onChange={(e) => setNewContainerIso(e.target.value)}
-                        placeholder="EJ. MNBU9031520"
-                        aria-label="Código de contenedor ISO 6346"
+                        placeholder={tr('EJ. MNBU9031520', 'E.G. MNBU9031520')}
+                        aria-label={tr('Código de contenedor ISO 6346', 'ISO 6346 container code')}
                         className="flex-1 min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[9.5px] font-semibold uppercase text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none"
                       />
                       <button
                         type="submit"
                         className="rounded-lg bg-slate-400 hover:bg-[#0B1220] px-2.5 py-1.5 text-[9px] font-bold text-white transition-colors whitespace-nowrap cursor-pointer"
                       >
-                        + REGISTRAR
+                        {tr('+ REGISTRAR', '+ REGISTER')}
                       </button>
                     </div>
                     <span className="mt-2 block text-[7.5px] font-semibold tracking-wider text-slate-400">
-                      ISO 6346 · 11 CARACTERES · SIN ESPACIOS
+                      {tr('ISO 6346 · 11 CARACTERES · SIN ESPACIOS', 'ISO 6346 · 11 CHARACTERS · NO SPACES')}
                     </span>
                     <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-2 text-[7.5px] text-slate-500 leading-snug">
                       <Info size={11} className="shrink-0 mt-0.5 text-slate-400" />
-                      <span>LA VISTA GENERAL NO REPRESENTA LA POSICIÓN DE NINGÚN ACTIVO.</span>
+                      <span>{tr('LA VISTA GENERAL NO REPRESENTA LA POSICIÓN DE NINGÚN ACTIVO.', 'OVERVIEW MAP SHOWS SAMPLE REFERENCE COORDINATES.')}</span>
                     </div>
                     {containerError && (
                       <p className="mt-1.5 text-[8.5px] font-semibold text-rose-600">{containerError}</p>
@@ -1804,7 +1795,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               <WiseShipsPolygonEmblem className="h-4 w-4 rounded" />
               <strong className="font-bold tracking-wider text-slate-900">WISESHIPS</strong>
               <span className="text-slate-400 tracking-wide">
-                PLATAFORMA LOGÍSTICA PARA FREIGHT FORWARDERS Y CONTROL ADUANAL
+                {tr('PLATAFORMA LOGÍSTICA PARA FREIGHT FORWARDERS Y CONTROL ADUANAL', 'LOGISTICS PLATFORM FOR FREIGHT FORWARDERS & CUSTOMS CONTROL')}
               </span>
             </span>
             <div className="flex items-center gap-4">
@@ -1814,11 +1805,11 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 className="inline-flex items-center gap-1 font-bold text-slate-700 hover:text-slate-900 cursor-pointer"
               >
                 <ChevronLeft size={10} />
-                Ver {crmView === 'ops' ? 'Contenedores ISO 6346' : 'Operaciones'}
+                {tr('Ver', 'View')} {crmView === 'ops' ? tr('Contenedores ISO 6346', 'ISO 6346 Containers') : tr('Operaciones', 'Operations')}
                 <ChevronRight size={10} />
               </button>
               <span className="hidden md:inline text-[7.5px] tracking-wider text-slate-400">
-                © 2026 WISESHIPS · CONTROL MULTIMODAL Y ADUANAL
+                {tr('© 2026 WISESHIPS · CONTROL MULTIMODAL Y ADUANAL', '© 2026 WISESHIPS · MULTIMODAL & CUSTOMS CONTROL')}
               </span>
             </div>
           </div>
@@ -1828,10 +1819,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
         <div className="reveal is-visible mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-[#111111] bg-[#111111] px-5 py-3.5 text-left text-white shadow-[0_14px_34px_-16px_rgba(17,17,17,0.38)]">
           <div className="min-w-0">
             <strong className="block text-sm font-bold text-white">
-              Cada embarque capturado en Excel es margen perdido, demoras evitables y clientes que esperan respuesta.
+              {tr('Cada embarque capturado en Excel es margen perdido, demoras evitables y clientes que esperan respuesta.', 'Every shipment tracked in Excel means lost margin, avoidable demurrage, and clients waiting for status.')}
             </strong>
             <span className="block text-xs text-white/75 mt-0.5">
-              Genera tu registro inmediato al panel hoy o agenda un diagnóstico 1-a-1 para migrar tu operación sin frenar cargas.
+              {tr('Genera tu registro inmediato al panel hoy o agenda un diagnóstico 1-a-1 para migrar tu operación sin frenar cargas.', 'Create your workspace today or book a 1-on-1 engineering session to migrate your operations without halting freight.')}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -1840,7 +1831,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               onClick={() => onNavigate('signup')}
               className="inline-flex items-center gap-2 rounded-full bg-[#D4FF3F] px-4 py-2 text-xs font-extrabold text-[#111111] hover:brightness-95 transition cursor-pointer whitespace-nowrap"
             >
-              Generar Acceso al Panel
+              {tr('Generar Acceso al Panel', 'Create Workspace')}
               <ArrowRight size={14} aria-hidden="true" />
             </button>
             <button
@@ -1848,7 +1839,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               onClick={() => onNavigate('book-call')}
               className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10 transition cursor-pointer whitespace-nowrap"
             >
-              Agendar Diagnóstico
+              {tr('Agendar Diagnóstico', 'Book a Call')}
               <ArrowUpRight size={14} aria-hidden="true" />
             </button>
           </div>

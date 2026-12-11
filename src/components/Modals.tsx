@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { ArrowUpRight, CheckCircle2, MessageCircle, X } from 'lucide-react';
 import { WHATSAPP_SUPPORT_DISPLAY, WHATSAPP_SUPPORT_URL } from '../data/assets';
+import { useLanguage } from '../context/LanguageContext';
 
 export interface ArticleOrDetail {
   tag: string;
@@ -18,10 +19,11 @@ interface BookingModalProps {
 }
 
 export function BookingModal({ open, topic, onClose }: BookingModalProps) {
+  const { tr } = useLanguage();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [teamSize, setTeamSize] = useState('10–50 personas');
-  const [goal, setGoal] = useState(topic || 'Despacho multimodal y cotización CRM');
+  const [teamSize, setTeamSize] = useState('10–50');
+  const [goal, setGoal] = useState(topic || tr('Despacho multimodal y cotización CRM', 'Multimodal dispatch & CRM quoting'));
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
@@ -30,11 +32,11 @@ export function BookingModal({ open, topic, onClose }: BookingModalProps) {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim()) {
-      setError('Por favor ingresa tu nombre y correo corporativo.');
+      setError(tr('Por favor ingresa tu nombre y correo corporativo.', 'Please enter your full name and corporate email.'));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Por favor ingresa un correo electrónico válido.');
+      setError(tr('Por favor ingresa un correo electrónico válido.', 'Please enter a valid email address.'));
       return;
     }
     setError('');
@@ -65,7 +67,7 @@ export function BookingModal({ open, topic, onClose }: BookingModalProps) {
         <button
           type="button"
           onClick={resetAndClose}
-          aria-label="Cerrar ventana"
+          aria-label={tr('Cerrar ventana', 'Close modal')}
           className="absolute top-5 right-5 grid h-10 w-10 place-items-center rounded-full border cursor-pointer transition-colors"
           style={{ borderColor: 'var(--line-strong)', color: 'var(--heading)', background: 'var(--card-2)' }}
         >
@@ -81,14 +83,16 @@ export function BookingModal({ open, topic, onClose }: BookingModalProps) {
               <CheckCircle2 size={28} />
             </div>
             <h3 id="booking-modal-title" className="text-2xl font-bold" style={{ color: 'var(--heading)' }}>
-              Reunión operativa solicitada
+              {tr('Reunión operativa solicitada', 'Technical call requested')}
             </h3>
             <p className="mt-2 text-sm" style={{ color: 'var(--text)' }}>
-              Gracias, <strong>{name}</strong>. Enviamos horarios disponibles a <strong>{email}</strong> junto con
-              una guía previa enfocada en <em>{goal}</em>.
+              {tr('Gracias,', 'Thank you,')} <strong>{name}</strong>.{' '}
+              {tr('Enviamos horarios disponibles a', 'We sent available timeslots to')}{' '}
+              <strong>{email}</strong> {tr('junto con una guía previa enfocada en', 'along with a brief centered on')}{' '}
+              <em>{goal}</em>.
             </p>
             <button type="button" className="btn-x btn-x--accent mt-6" onClick={resetAndClose}>
-              Volver a WiseShips
+              {tr('Volver a WiseShips', 'Back to WiseShips')}
               <span className="btn-x__icon">
                 <ArrowUpRight size={18} aria-hidden="true" />
               </span>
@@ -97,19 +101,22 @@ export function BookingModal({ open, topic, onClose }: BookingModalProps) {
         ) : (
           <>
             <span className="eyebrow pr-12" style={{ marginBottom: 12 }}>
-              Sesión operativa aprox. 45 min · Lun–Vie 9:00 AM – 3:00 PM CDMX
+              {tr('Sesión operativa aprox. 45 min · Lun–Vie 9:00 AM – 3:00 PM CDMX', '45-min technical session · Mon–Fri 9:00 AM – 3:00 PM CDMX')}
             </span>
             <h3 id="booking-modal-title" className="pr-12 text-xl sm:text-2xl font-bold" style={{ color: 'var(--heading)' }}>
-              Agenda tu reunión personalizada de WiseShips
+              {tr('Agenda tu reunión personalizada de WiseShips', 'Schedule your custom WiseShips walkthrough')}
             </h3>
             <p className="mt-1 mb-6 text-sm" style={{ color: 'var(--text)' }}>
-              Sesión de ~45 minutos de lunes a viernes (hora CDMX) para revisar tu operación actual (embarques, inspecciones, seguimiento y CFDI) y dejar atrás Excel.
+              {tr(
+                'Sesión de ~45 minutos de lunes a viernes (hora CDMX) para revisar tu operación actual (embarques, inspecciones, seguimiento y CFDI) y dejar atrás Excel.',
+                '~45-minute weekday session (CDMX timezone) to map your shipments, inspections, tracking, and billing and replace spreadsheets.'
+              )}
             </p>
 
             <form onSubmit={handleSubmit} className="grid gap-4" noValidate>
               <div>
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
-                  Nombre completo
+                  {tr('Nombre completo', 'Full name')}
                 </label>
                 <input
                   type="text"
@@ -123,7 +130,7 @@ export function BookingModal({ open, topic, onClose }: BookingModalProps) {
 
               <div>
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
-                  Correo corporativo
+                  {tr('Correo corporativo', 'Work email')}
                 </label>
                 <input
                   type="email"
@@ -138,7 +145,7 @@ export function BookingModal({ open, topic, onClose }: BookingModalProps) {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
-                    Tamaño del equipo
+                    {tr('Tamaño del equipo', 'Team size')}
                   </label>
                   <select
                     value={teamSize}
@@ -146,15 +153,15 @@ export function BookingModal({ open, topic, onClose }: BookingModalProps) {
                     className="w-full rounded-xl border px-4 py-3 text-sm outline-none"
                     style={{ borderColor: 'var(--line-strong)', background: 'var(--surface)', color: 'var(--heading)' }}
                   >
-                    <option>1–10 personas</option>
-                    <option>10–50 personas</option>
-                    <option>50–200 personas</option>
-                    <option>200+ corporativo</option>
+                    <option value="1–10">{tr('1–10 personas', '1–10 people')}</option>
+                    <option value="10–50">{tr('10–50 personas', '10–50 people')}</option>
+                    <option value="50–200">{tr('50–200 personas', '50–200 people')}</option>
+                    <option value="200+">{tr('200+ corporativo', '200+ enterprise')}</option>
                   </select>
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
-                    Prioridad principal
+                    {tr('Prioridad principal', 'Main focus')}
                   </label>
                   <input
                     type="text"
@@ -181,10 +188,10 @@ export function BookingModal({ open, topic, onClose }: BookingModalProps) {
                   style={{ color: 'var(--heading)' }}
                 >
                   <MessageCircle size={14} style={{ color: '#16A34A' }} aria-hidden="true" />
-                  WhatsApp Soporte: {WHATSAPP_SUPPORT_DISPLAY}
+                  {tr('WhatsApp Soporte:', 'WhatsApp Support:')} {WHATSAPP_SUPPORT_DISPLAY}
                 </a>
                 <button type="submit" className="btn-x btn-x--accent">
-                  Agendar Reunión
+                  {tr('Agendar Reunión', 'Book Call')}
                   <span className="btn-x__icon">
                     <ArrowUpRight size={18} aria-hidden="true" />
                   </span>
@@ -205,6 +212,7 @@ interface DetailModalProps {
 }
 
 export function DetailModal({ detail, onClose, onBook }: DetailModalProps) {
+  const { tr } = useLanguage();
   if (!detail) return null;
 
   return (
@@ -225,7 +233,7 @@ export function DetailModal({ detail, onClose, onBook }: DetailModalProps) {
         <button
           type="button"
           onClick={onClose}
-          aria-label="Cerrar detalle"
+          aria-label={tr('Cerrar detalle', 'Close details')}
           className="absolute top-5 right-5 grid h-10 w-10 place-items-center rounded-full border cursor-pointer"
           style={{ borderColor: 'var(--line-strong)', color: 'var(--heading)', background: 'var(--card-2)' }}
         >
@@ -267,7 +275,7 @@ export function DetailModal({ detail, onClose, onBook }: DetailModalProps) {
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t pt-5" style={{ borderColor: 'var(--line)' }}>
           <span className="text-xs" style={{ color: 'var(--muted)' }}>
-            ¿Quieres implementar este módulo en tu operación?
+            {tr('¿Quieres implementar este módulo en tu operación?', 'Want to deploy this module in your agency?')}
           </span>
           <button
             type="button"
@@ -278,7 +286,7 @@ export function DetailModal({ detail, onClose, onBook }: DetailModalProps) {
               onBook(t);
             }}
           >
-            Hablar con un especialista
+            {tr('Hablar con un especialista', 'Talk to an engineer')}
             <span className="btn-x__icon">
               <ArrowUpRight size={18} aria-hidden="true" />
             </span>

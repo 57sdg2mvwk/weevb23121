@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   User,
 } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   ROUTE_TO_PATH,
   WHATSAPP_SUPPORT_DISPLAY,
@@ -36,29 +37,40 @@ interface SignupPageProps {
   onOpenDetail: (detail: ArticleOrDetail) => void;
 }
 
-const STRENGTH_NAMES = ['Muy corta', 'Débil', 'Regular', 'Buena', 'Fuerte'];
-
-const OPERATION_PROFILES = [
-  'Freight Forwarder',
-  'Empresa de Inspecciones',
-  'Agencia Aduanal',
-  'Operador 3PL',
-];
-
 export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
+  const { lang, setLang, tr } = useLanguage();
+
+  const strengthNames = useMemo(
+    () =>
+      lang === 'en'
+        ? ['Too short', 'Weak', 'Fair', 'Good', 'Strong']
+        : ['Muy corta', 'Débil', 'Regular', 'Buena', 'Fuerte'],
+    [lang]
+  );
+
+  const operationProfiles = useMemo(
+    () => [
+      { value: 'Freight Forwarder', label: tr('Freight Forwarder', 'Freight Forwarder') },
+      { value: 'Empresa de Inspecciones', label: tr('Empresa de Inspecciones', 'Cargo Inspection Firm') },
+      { value: 'Agencia Aduanal', label: tr('Agencia Aduanal', 'Customs Brokerage') },
+      { value: 'Operador 3PL', label: tr('Operador 3PL', '3PL / Warehouse Operator') },
+    ],
+    [lang, tr]
+  );
+
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [taxType, setTaxType] = useState<TaxPersonType>('moral');
   const [rfc, setRfc] = useState('');
   const [email, setEmail] = useState('');
-  const [profile, setProfile] = useState(OPERATION_PROFILES[0]);
+  const [profile, setProfile] = useState('Freight Forwarder');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [terms, setTerms] = useState(false);
   const [granted, setGranted] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
-  const rfcResult = useMemo(() => validateRfcRealtime(rfc, taxType), [rfc, taxType]);
+  const rfcResult = useMemo(() => validateRfcRealtime(rfc, taxType, lang), [rfc, taxType, lang]);
 
   const strengthScore = useMemo(() => {
     if (password.length < 8) return password.length > 0 ? 1 : 0;
@@ -120,55 +132,78 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
     e.preventDefault();
     if (!name.trim()) {
       setGranted(false);
-      setFeedback({ text: 'Ingresa tu nombre completo para preparar tu espacio.', type: 'error' });
+      setFeedback({
+        text: tr('Ingresa tu nombre completo para preparar tu espacio.', 'Enter your full name to prepare your workspace.'),
+        type: 'error',
+      });
       return;
     }
     if (taxType === 'moral' && !company.trim()) {
       setGranted(false);
-      setFeedback({ text: 'Ingresa la razón social o empresa para Persona Moral.', type: 'error' });
+      setFeedback({
+        text: tr('Ingresa la razón social o empresa para Persona Moral.', 'Enter the legal entity name for your company.'),
+        type: 'error',
+      });
       return;
     }
     if (!rfcResult.normalized) {
       setGranted(false);
       setFeedback({
-        text: `Ingresa el RFC de ${taxType === 'moral' ? 'tu empresa (12 caracteres)' : 'contribuyente (13 caracteres)'}.`,
+        text: tr(
+          `Ingresa el RFC de ${taxType === 'moral' ? 'tu empresa (12 caracteres)' : 'contribuyente (13 caracteres)'}.`,
+          `Enter the ${taxType === 'moral' ? 'company tax RFC (12 characters)' : 'individual RFC (13 characters)'}.`
+        ),
         type: 'error',
       });
       return;
     }
     if (!rfcResult.isValidStructure) {
       setGranted(false);
-      setFeedback({ text: `RFC inválido: ${rfcResult.helperMessage}`, type: 'error' });
+      setFeedback({ text: `${tr('RFC inválido', 'Invalid RFC')}: ${rfcResult.helperMessage}`, type: 'error' });
       return;
     }
     if (!cleanEmail || !isEmailValid) {
       setGranted(false);
-      setFeedback({ text: 'Ingresa un correo corporativo válido.', type: 'error' });
+      setFeedback({
+        text: tr('Ingresa un correo corporativo válido.', 'Enter a valid corporate email address.'),
+        type: 'error',
+      });
       return;
     }
     if (password.length < 8) {
       setGranted(false);
-      setFeedback({ text: 'La contraseña debe tener al menos 8 caracteres.', type: 'error' });
+      setFeedback({
+        text: tr('La contraseña debe tener al menos 8 caracteres.', 'Password must be at least 8 characters long.'),
+        type: 'error',
+      });
       return;
     }
     if (!terms) {
       setGranted(false);
-      setFeedback({ text: 'Acepta los Términos de Servicio y el Aviso de Privacidad.', type: 'error' });
+      setFeedback({
+        text: tr('Acepta los Términos de Servicio y el Aviso de Privacidad.', 'Accept the Terms of Service and Privacy Notice.'),
+        type: 'error',
+      });
       return;
     }
     setGranted(true);
     setFeedback({
-      text: `¡Cuenta creada, ${name.trim()}! Espacio activo con RFC ${rfcResult.normalized} (${taxType === 'moral' ? 'Persona Moral' : 'Persona Física'}).`,
+      text: tr(
+        `¡Cuenta creada, ${name.trim()}! Espacio activo con RFC ${rfcResult.normalized} (${taxType === 'moral' ? 'Persona Moral' : 'Persona Física'}).`,
+        `Workspace created, ${name.trim()}! Active tenant with RFC ${rfcResult.normalized} (${taxType === 'moral' ? 'Legal Entity' : 'Individual'}).`
+      ),
       type: 'success',
     });
   };
+
+  const activeProfileLabel = operationProfiles.find((p) => p.value === profile)?.label ?? profile;
 
   return (
     <section className="auth">
       <div className="auth__side">
         <div className="auth__top">
           <a
-            aria-label="Inicio de WiseShips"
+            aria-label={tr('Inicio de WiseShips', 'WiseShips Home')}
             className="brand whitespace-nowrap shrink-0"
             href={ROUTE_TO_PATH['home-1']}
             onClick={(e) => {
@@ -180,21 +215,52 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
             WiseShips
           </a>
 
-          <a
-            className="link-x whitespace-nowrap shrink-0"
-            href={ROUTE_TO_PATH['home-1']}
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('home-1');
-            }}
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            Volver al inicio
-          </a>
+          <div className="flex items-center gap-3">
+            <div
+              className="inline-flex items-center rounded-full border border-[#DCDCD4] bg-white p-0.5 text-[11px] font-bold"
+              role="group"
+              aria-label={tr('Cambiar idioma', 'Switch language')}
+            >
+              <button
+                type="button"
+                onClick={() => setLang('es')}
+                className={`rounded-full px-2.5 py-1 border-0 cursor-pointer transition ${
+                  lang === 'es' ? 'bg-[#111111] text-[#D4FF3F]' : 'bg-transparent text-[#5C5C56]'
+                }`}
+              >
+                ES
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`rounded-full px-2.5 py-1 border-0 cursor-pointer transition ${
+                  lang === 'en' ? 'bg-[#111111] text-[#D4FF3F]' : 'bg-transparent text-[#5C5C56]'
+                }`}
+              >
+                EN
+              </button>
+            </div>
+
+            <a
+              className="link-x whitespace-nowrap shrink-0"
+              href={ROUTE_TO_PATH['home-1']}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('home-1');
+              }}
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              {tr('Volver al inicio', 'Back to home')}
+            </a>
+          </div>
         </div>
 
         <div className="auth__box">
-          <div className="auth__tabs" role="tablist" aria-label="Cambiar entre iniciar sesión y crear cuenta">
+          <div
+            className="auth__tabs"
+            role="tablist"
+            aria-label={tr('Cambiar entre iniciar sesión y crear cuenta', 'Switch between sign in and sign up')}
+          >
             <button
               type="button"
               role="tab"
@@ -202,23 +268,26 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
               className="auth__tab"
               onClick={() => onNavigate('login')}
             >
-              Iniciar sesión
+              {tr('Iniciar sesión', 'Sign in')}
             </button>
             <button type="button" role="tab" aria-selected="true" className="auth__tab is-active">
-              Crear cuenta
+              {tr('Crear cuenta', 'Create account')}
             </button>
           </div>
 
-          <span className="eyebrow">Alta Directa · Validación SAT</span>
-          <h1>Digitaliza tu Forwarder</h1>
+          <span className="eyebrow">{tr('Alta Directa · Validación SAT', 'Direct Onboarding · SAT Validation')}</span>
+          <h1>{tr('Digitaliza tu Forwarder', 'Digitize Your Forwarder')}</h1>
           <p className="auth__lead">
-            Valida el RFC de tu empresa o persona física para activar cotizador, bóveda S3 y CFDI 4.0.
+            {tr(
+              'Valida el RFC de tu empresa o persona física para activar cotizador, bóveda S3 y CFDI 4.0.',
+              'Validate your company or individual RFC to activate the quoting engine, AWS S3 vault, and CFDI 4.0.'
+            )}
           </p>
 
           <form id="signupForm" onSubmit={handleSubmit} noValidate>
             <div className="auth__row">
               <div className="auth__field">
-                <label htmlFor="signName">Nombre completo</label>
+                <label htmlFor="signName">{tr('Nombre completo', 'Full name')}</label>
                 <div className="auth__input">
                   <span className="ic" aria-hidden="true">
                     <User size={16} />
@@ -241,7 +310,9 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
 
               <div className="auth__field">
                 <label htmlFor="signCompany">
-                  {taxType === 'moral' ? 'Razón social / Empresa' : 'Empresa o despacho'}
+                  {taxType === 'moral'
+                    ? tr('Razón social / Empresa', 'Legal Entity / Company')
+                    : tr('Empresa o despacho', 'Company or practice')}
                 </label>
                 <div className="auth__input">
                   <span className="ic" aria-hidden="true">
@@ -256,7 +327,11 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                       if (granted) setGranted(false);
                       if (feedback) setFeedback(null);
                     }}
-                    placeholder={taxType === 'moral' ? 'Vektor Cargo S.A. de C.V.' : 'Consultoría Logística'}
+                    placeholder={
+                      taxType === 'moral'
+                        ? tr('Logística Ejemplo S.A. de C.V.', 'Logistics Example Corp.')
+                        : tr('Consultoría Logística', 'Logistics Advisory')
+                    }
                     autoComplete="organization"
                     required={taxType === 'moral'}
                   />
@@ -264,14 +339,13 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
               </div>
             </div>
 
-            {/* Bloque Pro Dedicado: Tipo de Persona + Verificador RFC SAT en Tiempo Real */}
             <div
               className={`auth__rfc-panel${rfcResult.isValidStructure ? ' is-verified' : ''}${
                 hasRfcFailure ? ' is-error' : ''
               }`}
             >
               <div className="auth__rfc-head">
-                <label htmlFor="signRfc">Régimen y RFC (SAT México)</label>
+                <label htmlFor="signRfc">{tr('Régimen y RFC (SAT México)', 'Tax Entity & RFC (SAT Mexico)')}</label>
                 <span
                   className={`rfc-status-badge${rfcResult.isValidStructure ? ' is-pass' : ''}${
                     hasRfcFailure ? ' is-fail' : ''
@@ -289,8 +363,11 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                 </span>
               </div>
 
-              {/* UI Checks Selector: Persona Moral vs Persona Física */}
-              <div className="auth__tax-grid" role="radiogroup" aria-label="Tipo de contribuyente ante el SAT">
+              <div
+                className="auth__tax-grid"
+                role="radiogroup"
+                aria-label={tr('Tipo de contribuyente ante el SAT', 'SAT taxpayer type')}
+              >
                 <button
                   type="button"
                   role="radio"
@@ -302,8 +379,8 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                     {taxType === 'moral' && <Check size={12} strokeWidth={3} />}
                   </span>
                   <span className="auth__tax-text">
-                    <strong>Persona Moral</strong>
-                    <small>Empresa · 12 caracteres</small>
+                    <strong>{tr('Persona Moral', 'Legal Entity (Moral)')}</strong>
+                    <small>{tr('Empresa · 12 caracteres', 'Company · 12 chars')}</small>
                   </span>
                 </button>
 
@@ -318,13 +395,12 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                     {taxType === 'fisica' && <Check size={12} strokeWidth={3} />}
                   </span>
                   <span className="auth__tax-text">
-                    <strong>Persona Física</strong>
-                    <small>Individual · 13 caracteres</small>
+                    <strong>{tr('Persona Física', 'Individual (Física)')}</strong>
+                    <small>{tr('Individual · 13 caracteres', 'Individual · 13 chars')}</small>
                   </span>
                 </button>
               </div>
 
-              {/* Input RFC con contador en tiempo real */}
               <div className="auth__input rfc-input">
                 <span className="ic" aria-hidden="true">
                   <FileBadge2 size={16} />
@@ -351,7 +427,6 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                 </span>
               </div>
 
-              {/* Verificador SAT Realtime de 4 Reglas */}
               <div className="rfc-verifier" id="rfcVerifierPanel">
                 <div className="rfc-checks">
                   {rfcResult.checks.map((item) => (
@@ -381,7 +456,9 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                 >
                   <span>{rfcResult.helperMessage}</span>
                   <button type="button" className="rfc-demo-btn" onClick={handleFillSampleRfc}>
-                    Probar RFC {taxType === 'moral' ? 'Moral' : 'Físico'}
+                    {taxType === 'moral'
+                      ? tr('Probar RFC Moral', 'Test Entity RFC')
+                      : tr('Probar RFC Físico', 'Test Individual RFC')}
                   </button>
                 </div>
               </div>
@@ -389,7 +466,7 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
 
             <div className="auth__row">
               <div className="auth__field">
-                <label htmlFor="signEmail">Correo corporativo</label>
+                <label htmlFor="signEmail">{tr('Correo corporativo', 'Corporate email')}</label>
                 <div className="auth__input">
                   <span className="ic" aria-hidden="true">
                     <Mail size={16} />
@@ -403,7 +480,7 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                       if (granted) setGranted(false);
                       if (feedback) setFeedback(null);
                     }}
-                    placeholder="nombre@empresa.com"
+                    placeholder={tr('nombre@empresa.com', 'name@company.com')}
                     autoComplete="email"
                     required
                   />
@@ -411,15 +488,15 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
               </div>
 
               <div className="auth__field">
-                <label htmlFor="signProfile">Perfil operativo</label>
+                <label htmlFor="signProfile">{tr('Perfil operativo', 'Operating profile')}</label>
                 <div className="auth__input">
                   <span className="ic" aria-hidden="true">
                     <Compass size={16} />
                   </span>
                   <select id="signProfile" value={profile} onChange={(e) => setProfile(e.target.value)}>
-                    {OPERATION_PROFILES.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
+                    {operationProfiles.map((item) => (
+                      <option key={item.value} value={item.value}>
+                        {item.label}
                       </option>
                     ))}
                   </select>
@@ -428,7 +505,7 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
             </div>
 
             <div className="auth__field">
-              <label htmlFor="signPassword">Contraseña</label>
+              <label htmlFor="signPassword">{tr('Contraseña', 'Password')}</label>
               <div className="auth__input">
                 <span className="ic" aria-hidden="true">
                   <LockKeyhole size={16} />
@@ -442,7 +519,7 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                     if (granted) setGranted(false);
                     if (feedback) setFeedback(null);
                   }}
-                  placeholder="Mínimo 8 caracteres"
+                  placeholder={tr('Mínimo 8 caracteres', 'Minimum 8 characters')}
                   autoComplete="new-password"
                   minLength={8}
                   required
@@ -453,7 +530,11 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                   className="auth__eye"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-controls="signPassword"
-                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-label={
+                    showPassword
+                      ? tr('Ocultar contraseña', 'Hide password')
+                      : tr('Mostrar contraseña', 'Show password')
+                  }
                   aria-pressed={showPassword}
                 >
                   {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
@@ -471,7 +552,7 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                   <i />
                 </div>
                 <small aria-live="polite">
-                  {password.length > 0 ? STRENGTH_NAMES[strengthScore] : 'Mín. 8 chars'}
+                  {password.length > 0 ? strengthNames[strengthScore] : tr('Mín. 8 chars', 'Min. 8 chars')}
                 </small>
               </div>
             </div>
@@ -488,44 +569,52 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                 required
               />
               <label htmlFor="signTerms">
-                Acepto los{' '}
+                {tr('Acepto los', 'I accept the')}{' '}
                 <button
                   type="button"
                   onClick={() =>
                     onOpenDetail({
                       tag: 'Legal',
-                      title: 'Términos de Servicio',
-                      summary:
-                        'Acceso corporativo de prueba con respaldo operativo, desarrolladores propios y actualizaciones cada semana.',
+                      title: tr('Términos de Servicio', 'Terms of Service'),
+                      summary: tr(
+                        'Acceso corporativo de prueba con respaldo operativo, desarrolladores propios y actualizaciones continuas.',
+                        'Corporate trial access with operational redundancy, in-house engineering, and continuous product updates.'
+                      ),
                       bullets: [
-                        'Propiedad total sobre tu base de datos y embarques',
-                        'Migración guiada desde Excel y módulos a tu medida',
+                        tr('Propiedad total sobre tu base de datos y embarques', 'Full ownership over your database and shipments'),
+                        tr('Migración guiada desde Excel y módulos a tu medida', 'Guided Excel migration and custom modules'),
                       ],
                     })
                   }
                 >
-                  Términos
+                  {tr('Términos', 'Terms')}
                 </button>{' '}
-                y el{' '}
+                {tr('y el', 'and the')}{' '}
                 <button
                   type="button"
                   onClick={() =>
                     onOpenDetail({
                       tag: 'Legal',
-                      title: 'Aviso de Privacidad',
-                      summary: 'Estricta privacidad y confidencialidad de tus tarifas, clientes y pedimentos.',
-                      bullets: ['Cifrado AES-256 en reposo', 'Controles de auditoría y permisos por rol'],
+                      title: tr('Aviso de Privacidad', 'Privacy Notice'),
+                      summary: tr(
+                        'Estricta privacidad y confidencialidad de tus tarifas, clientes y pedimentos.',
+                        'Strict privacy and confidentiality for your rate sheets, customers, and customs files.'
+                      ),
+                      bullets: [
+                        tr('Cifrado AES-256 en reposo', 'AES-256 encryption at rest'),
+                        tr('Controles de auditoría y permisos por rol', 'Role-based access controls and audit trails'),
+                      ],
                     })
                   }
                 >
-                  Aviso de Privacidad
+                  {tr('Aviso de Privacidad', 'Privacy Notice')}
                 </button>
                 .
               </label>
             </div>
 
             <button className="btn-x btn-x--accent auth__submit cursor-pointer" type="submit">
-              <span>Activar mi Plataforma</span>
+              <span>{tr('Activar mi Plataforma', 'Activate My Workspace')}</span>
               <span className="btn-x__icon">
                 <ArrowRight size={18} aria-hidden="true" />
               </span>
@@ -540,7 +629,7 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                     onClick={() => onNavigate('book-call')}
                     className="mt-2 inline-flex items-center gap-1 text-[12px] font-extrabold text-[#111111] underline bg-transparent border-0 p-0 cursor-pointer"
                   >
-                    Agendar migración guiada desde Excel (45 min) →
+                    {tr('Agendar migración guiada desde Excel (45 min) →', 'Book guided Excel migration (45 min) →')}
                   </button>
                 )}
               </div>
@@ -548,7 +637,7 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
           </form>
 
           <p className="auth__switch">
-            ¿Ya tienes una cuenta activa?{' '}
+            {tr('¿Ya tienes una cuenta activa?', 'Already have an active workspace?')}{' '}
             <a
               href={ROUTE_TO_PATH.login}
               onClick={(e) => {
@@ -556,14 +645,14 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
                 onNavigate('login');
               }}
             >
-              Iniciar sesión
+              {tr('Iniciar sesión', 'Sign in')}
             </a>
           </p>
         </div>
 
         <div className="auth__foot">
           <span>© 2026 WiseShips</span>
-          <nav aria-label="Legal y soporte">
+          <nav aria-label={tr('Legal y soporte', 'Legal and support')}>
             <a href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer">
               WhatsApp {WHATSAPP_SUPPORT_DISPLAY}
             </a>
@@ -572,28 +661,43 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
               onClick={() =>
                 onOpenDetail({
                   tag: 'Legal',
-                  title: 'Aviso de Privacidad',
-                  summary: 'Políticas de confidencialidad y cifrado protegen toda tu operación logística.',
-                  bullets: ['Almacenamiento cifrado', 'Cero uso comercial de tus tarifas'],
+                  title: tr('Aviso de Privacidad', 'Privacy Notice'),
+                  summary: tr(
+                    'Políticas de confidencialidad y cifrado protegen toda tu operación logística.',
+                    'Strict confidentiality and encryption policies protect your entire logistics operation.'
+                  ),
+                  bullets: [
+                    tr('Almacenamiento cifrado', 'Encrypted cloud storage'),
+                    tr('Cero uso comercial de tus tarifas', 'Zero commercial sharing of your rates'),
+                  ],
                 })
               }
               className="bg-transparent border-0 p-0 cursor-pointer text-[inherit] text-[var(--muted)]"
             >
-              Privacidad
+              {tr('Privacidad', 'Privacy')}
             </button>
             <button
               type="button"
               onClick={() =>
                 onOpenDetail({
                   tag: 'Legal',
-                  title: 'Términos de Servicio',
-                  summary: 'Propiedad total de tus registros, actualizaciones semanales y disponibilidad del 99.9%.',
-                  bullets: ['Desarrolladores propios en casa', 'SLA de disponibilidad del 99.9%'],
+                  title: tr('Términos de Servicio', 'Terms of Service'),
+                  summary: tr(
+                    'Propiedad total de tus registros, mejoras continuas y operación segura en infraestructura AWS.',
+                    'Full data ownership, continuous improvements, and secure AWS cloud infrastructure.'
+                  ),
+                  bullets: [
+                    tr('Desarrolladores propios en casa', 'In-house engineering team'),
+                    tr(
+                      'Respaldo cifrado y alta disponibilidad en la nube AWS',
+                      'Encrypted backups and high availability on AWS'
+                    ),
+                  ],
                 })
               }
               className="bg-transparent border-0 p-0 cursor-pointer text-[inherit] text-[var(--muted)]"
             >
-              Términos
+              {tr('Términos', 'Terms')}
             </button>
           </nav>
         </div>
@@ -603,14 +707,16 @@ export function SignupPage({ onNavigate, onOpenDetail }: SignupPageProps) {
         mode="signup"
         initials={initials}
         displayTitle={company.trim() || name.trim()}
-        placeholderTitle="Tu Espacio Forwarder"
+        placeholderTitle={tr('Tu Espacio Forwarder', 'Your Forwarder Workspace')}
         displayEmail={cleanEmail}
         rfcDisplay={rfcResult.normalized}
         rfcVerified={rfcResult.isValidStructure}
-        metaLeftLabel="Contribuyente"
-        metaLeftValue={taxType === 'moral' ? 'Moral · 12' : 'Física · 13'}
-        metaRightLabel="Perfil"
-        metaRightValue={profile}
+        metaLeftLabel={tr('Contribuyente', 'Taxpayer')}
+        metaLeftValue={
+          taxType === 'moral' ? tr('Moral · 12', 'Entity · 12') : tr('Física · 13', 'Indiv · 13')
+        }
+        metaRightLabel={tr('Perfil', 'Profile')}
+        metaRightValue={activeProfileLabel}
         isFilled={isFilled}
         isReady={isReady}
         granted={granted}

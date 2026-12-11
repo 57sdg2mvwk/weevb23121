@@ -16,6 +16,7 @@ import {
   Trash2,
   UploadCloud,
 } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import { type RouteId } from '../../data/assets';
 import {
   compressPdfFile,
@@ -43,44 +44,6 @@ interface PresetConfig {
   summary: string;
 }
 
-const PRESETS: Record<CompressionPresetId, PresetConfig> = {
-  vucem300: {
-    id: 'vucem300',
-    label: 'VUCEM 300 DPI (≤ 3 MB)',
-    dpi: 300,
-    grayscale: true,
-    quality: 0.66,
-    maxTargetBytes: 3 * 1024 * 1024,
-    limitLabel: 'Máx. 3.0 MB por archivo',
-    colorLabel: 'Escala de Grises · QR y Sellos',
-    summary:
-      'Calibrado a 300 DPI en escala de grises con realce de contraste para cumplir estrictamente los requisitos de VUCEM y COVE.',
-  },
-  bl300: {
-    id: 'bl300',
-    label: 'BL y Carta Porte (300 DPI)',
-    dpi: 300,
-    grayscale: false,
-    quality: 0.72,
-    maxTargetBytes: 5 * 1024 * 1024,
-    limitLabel: 'Máx. 5.0 MB por expediente',
-    colorLabel: 'Color 300 DPI · Logos Nítidos',
-    summary:
-      'Mantiene logos a color y códigos en 300 DPI reduciendo el peso para compartir Master BL, Carta Porte y CFDIs por enlace.',
-  },
-  inspection200: {
-    id: 'inspection200',
-    label: 'Actas Inspección (200 DPI)',
-    dpi: 200,
-    grayscale: false,
-    quality: 0.64,
-    limitLabel: 'Optimización Fotográfica',
-    colorLabel: 'Color Evidencia · Sellos y Carga',
-    summary:
-      'Reduce reportes fotográficos pesados de previos e inspecciones en puerto sin perder legibilidad en series y candados.',
-  },
-};
-
 type JobStatus = 'processing' | 'done' | 'error';
 
 interface PdfJobItem {
@@ -96,6 +59,7 @@ interface PdfJobItem {
 }
 
 export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCompressorPageProps) {
+  const { lang, tr } = useLanguage();
   const [activePreset, setActivePreset] = useState<CompressionPresetId>('vucem300');
   const [dpiOverride, setDpiOverride] = useState<300 | 200 | 150>(300);
   const [grayscaleOverride, setGrayscaleOverride] = useState<boolean>(true);
@@ -106,7 +70,51 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const urlsToRevokeRef = useRef<Set<string>>(new Set());
 
-  const preset = PRESETS[activePreset];
+  const presets: Record<CompressionPresetId, PresetConfig> = {
+    vucem300: {
+      id: 'vucem300',
+      label: tr('VUCEM 300 DPI (≤ 3 MB)', 'VUCEM 300 DPI (≤ 3 MB)'),
+      dpi: 300,
+      grayscale: true,
+      quality: 0.66,
+      maxTargetBytes: 3 * 1024 * 1024,
+      limitLabel: tr('Máx. 3.0 MB por archivo', 'Max 3.0 MB per file'),
+      colorLabel: tr('Escala de Grises · QR y Sellos', 'Grayscale · QR & Stamps'),
+      summary: tr(
+        'Calibrado a 300 DPI en escala de grises con realce de contraste para cumplir estrictamente los requisitos de VUCEM y COVE.',
+        'Tuned to 300 DPI grayscale with crisp contrast boost to meet strict VUCEM and COVE customs portal limits.'
+      ),
+    },
+    bl300: {
+      id: 'bl300',
+      label: tr('BL y Carta Porte (300 DPI)', 'BL & Carta Porte (300 DPI)'),
+      dpi: 300,
+      grayscale: false,
+      quality: 0.72,
+      maxTargetBytes: 5 * 1024 * 1024,
+      limitLabel: tr('Máx. 5.0 MB por expediente', 'Max 5.0 MB per dossier'),
+      colorLabel: tr('Color 300 DPI · Logos Nítidos', '300 DPI Color · Crisp Logos'),
+      summary: tr(
+        'Mantiene logos a color y códigos en 300 DPI reduciendo el peso para compartir Master BL, Carta Porte y CFDIs por enlace.',
+        'Preserves full-color carrier logos and barcodes at 300 DPI while shrinking weight for Master BLs, Carta Porte, and CFDI sharing.'
+      ),
+    },
+    inspection200: {
+      id: 'inspection200',
+      label: tr('Actas Inspección (200 DPI)', 'Inspection Reports (200 DPI)'),
+      dpi: 200,
+      grayscale: false,
+      quality: 0.64,
+      limitLabel: tr('Optimización Fotográfica', 'Photo Compression'),
+      colorLabel: tr('Color Evidencia · Sellos y Carga', 'Color Evidence · Seals & Cargo'),
+      summary: tr(
+        'Reduce reportes fotográficos pesados de previos e inspecciones en puerto sin perder legibilidad en series y candados.',
+        'Shrinks heavy warehouse/port inspection photo logs while keeping container seals and serial tags razor legible.'
+      ),
+    },
+  };
+
+  const preset = presets[activePreset];
 
   useEffect(() => {
     const urls = urlsToRevokeRef.current;
@@ -117,14 +125,14 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
   }, []);
 
   const handleSelectPreset = (id: CompressionPresetId) => {
-    const cfg = PRESETS[id];
+    const cfg = presets[id];
     setActivePreset(id);
     setDpiOverride(cfg.dpi);
     setGrayscaleOverride(cfg.grayscale);
   };
 
   const runJob = async (jobId: string, file: File) => {
-    const cfg = PRESETS[activePreset];
+    const cfg = presets[activePreset];
     try {
       const result = await compressPdfFile(
         file,
@@ -133,6 +141,7 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
           grayscale: grayscaleOverride,
           quality: cfg.quality,
           maxTargetBytes: cfg.maxTargetBytes,
+          lang,
         },
         (prog) => {
           setJobs((prev) =>
@@ -160,7 +169,7 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
             ? {
                 ...j,
                 status: 'done',
-                stage: 'Completado y listo para descargar',
+                stage: tr('Completado y listo para descargar', 'Completed and ready to download'),
                 percent: 100,
                 result,
               }
@@ -174,12 +183,15 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
             ? {
                 ...j,
                 status: 'error',
-                stage: 'No se pudo procesar el archivo',
+                stage: tr('No se pudo procesar el archivo', 'Failed to process PDF'),
                 percent: 0,
                 errorMsg:
                   err instanceof Error
                     ? err.message
-                    : 'Verifica que el PDF no esté cifrado con contraseña.',
+                    : tr(
+                        'Verifica que el PDF no esté cifrado con contraseña.',
+                        'Verify that the PDF file is not password-protected.'
+                      ),
               }
             : j
         )
@@ -197,7 +209,7 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
       id: `job-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
       file,
       status: 'processing',
-      stage: 'Iniciando motor PDF 300 DPI…',
+      stage: tr('Iniciando motor PDF 300 DPI…', 'Starting 300 DPI PDF engine…'),
       currentPage: 0,
       totalPages: 0,
       percent: 4,
@@ -240,7 +252,7 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
             ? {
                 ...j,
                 status: 'processing',
-                stage: `Re-procesando a ${dpiOverride} DPI…`,
+                stage: tr(`Re-procesando a ${dpiOverride} DPI…`, `Re-processing at ${dpiOverride} DPI…`),
                 percent: 5,
                 result: undefined,
                 errorMsg: undefined,
@@ -280,19 +292,22 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
       <PageBanner
         word="PDF 300"
         crumbs={[
-          { label: 'Inicio', route: 'home-1' },
+          { label: tr('Inicio', 'Home'), route: 'home-1' },
           { label: 'Tools', route: 'tools' },
-          { label: 'Compresor PDF 300 DPI' },
+          { label: tr('Compresor PDF 300 DPI', '300 DPI PDF Compressor') },
         ]}
-        titleLead="Compresor PDF"
+        titleLead={tr('Compresor PDF', 'PDF Compressor')}
         titleScribble="VUCEM 300 DPI"
-        lead="Comprime pedimentos, Master BL, Carta Porte y actas fotográficas directamente en tu navegador a 300 DPI reales — sin subir documentos confidenciales a servidores externos."
+        lead={tr(
+          'Comprime pedimentos, Master BL, Carta Porte y actas fotográficas directamente en tu navegador a 300 DPI reales — sin subir documentos confidenciales a servidores externos.',
+          'Compress pedimentos, Master BLs, Carta Porte, and port inspection dossiers directly inside your browser at true 300 DPI—without uploading confidential files to third-party servers.'
+        )}
         primaryButton={{
-          label: 'Comprimir PDF Ahora',
+          label: tr('Comprimir PDF Ahora', 'Compress PDF Now'),
           anchorId: 'pdf-compressor-workspace',
         }}
         secondaryButton={{
-          label: 'Activar Bóveda S3',
+          label: tr('Activar Bóveda S3', 'Activate S3 Vault'),
           route: 'signup',
         }}
         onNavigate={onNavigate}
@@ -304,20 +319,26 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
                 WISESHIPS · TOOLS / PDF 300 DPI
               </span>
               <span className="rounded-full bg-[#D4FF3F] px-2.5 py-0.5 text-[11px] font-extrabold text-[#111111]">
-                100% En Vivo
+                {tr('100% En Vivo', '100% Client-Side')}
               </span>
             </div>
             <div className="rounded-2xl bg-[#111111] text-white p-4 mb-3">
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="text-white/75">Procesamiento Local Seguro</span>
+                <span className="text-white/75">{tr('Procesamiento Local Seguro', 'Private Local Processing')}</span>
                 <span className="font-extrabold text-[#D4FF3F]">300 DPI · VUCEM</span>
               </div>
               <p className="m-0 text-xs leading-relaxed text-white/80">
-                Renderiza cada página a {dpiOverride} DPI{grayscaleOverride ? ' en escala de grises' : ''}, optimiza peso y descarga tu archivo al instante.
+                {tr(
+                  `Renderiza cada página a ${dpiOverride} DPI${grayscaleOverride ? ' en escala de grises' : ''}, optimiza peso y descarga tu archivo al instante.`,
+                  `Renders every page at ${dpiOverride} DPI${grayscaleOverride ? ' grayscale' : ''}, trims file size, and outputs your clean PDF immediately.`
+                )}
               </p>
             </div>
             <p className="m-0 text-xs text-[#5C5C56]">
-              Cero transferencia externa: tus pedimentos y RFCs permanecen privados en tu dispositivo.
+              {tr(
+                'Cero transferencia externa: tus pedimentos y RFCs permanecen privados en tu dispositivo.',
+                'Zero external file upload: your customs entries and corporate tax IDs never leave your device.'
+              )}
             </p>
           </div>
         }
@@ -327,22 +348,24 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
         <div className="wrap">
           <div className="sec-head">
             <div className="reveal">
-              <span className="eyebrow">Herramienta Real · Procesamiento en Vivo</span>
+              <span className="eyebrow">{tr('Herramienta Real · Procesamiento en Vivo', 'Real Tool · In-Browser Engine')}</span>
               <h2>
-                Compresor PDF a <span className="serif grad-text">300 DPI para VUCEM</span>
+                {tr('Compresor PDF a', '300 DPI PDF Compressor for')}{' '}
+                <span className="serif grad-text">{tr('300 DPI para VUCEM', 'VUCEM & Customs')}</span>
               </h2>
             </div>
             <p className="reveal d-1">
-              Sube tus PDFs de aduana, BLs o inspecciones, elige resolución de hasta 300 DPI y descarga tu archivo listo
-              para ventanilla electrónica.
+              {tr(
+                'Sube tus PDFs de aduana, BLs o inspecciones, elige resolución de hasta 300 DPI y descarga tu archivo listo para ventanilla electrónica.',
+                'Drop your customs entries, BLs, or inspection photo packets, choose up to 300 DPI clarity, and download VUCEM-compliant PDFs.'
+              )}
             </p>
           </div>
 
           <div className="rounded-[28px] border border-[#E5E5E0] bg-white p-5 md:p-8 shadow-[0_24px_60px_-30px_rgba(17,17,17,0.18)]">
-            {/* Barra superior de presets + DPI + seguridad sin desbordamiento horizontal */}
             <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-[#ECECE7]">
-              <div className="flex flex-wrap gap-2" role="tablist" aria-label="Perfiles de compresión PDF">
-                {(Object.keys(PRESETS) as CompressionPresetId[]).map((id) => {
+              <div className="flex flex-wrap gap-2" role="tablist" aria-label={tr('Perfiles de compresión PDF', 'PDF compression presets')}>
+                {(Object.keys(presets) as CompressionPresetId[]).map((id) => {
                   const active = activePreset === id;
                   return (
                     <button
@@ -357,7 +380,7 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
                           : 'border-[#E2E2DC] bg-[#FAF9F6] text-[#464642] hover:border-[#111111]'
                       }`}
                     >
-                      {PRESETS[id].label}
+                      {presets[id].label}
                     </button>
                   );
                 })}
@@ -390,18 +413,17 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
                       : 'border-[#E2E2DC] bg-[#FAF9F6] text-[#464642]'
                   }`}
                 >
-                  {grayscaleOverride ? 'Escala de Grises ✓' : 'Color Original'}
+                  {grayscaleOverride ? tr('Escala de Grises ✓', 'Grayscale ✓') : tr('Color Original', 'Original Color')}
                 </button>
 
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF9F6] border border-[#E5E5E0] px-3 py-1.5 text-[11px] font-bold text-[#111111]">
                   <ShieldCheck size={14} className="text-[#12A150] shrink-0" aria-hidden="true" />
-                  100% Privado en Navegador
+                  {tr('100% Privado en Navegador', '100% Browser-Private')}
                 </span>
               </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-[1.02fr_1.18fr] gap-6 items-stretch">
-              {/* Dropzone interactiva real */}
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -420,7 +442,7 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
                     <UploadCloud size={26} aria-hidden="true" />
                   </span>
                   <h3 className="m-0 text-lg font-bold text-[#111111]">
-                    Arrastra tus PDFs aquí o selecciónalos
+                    {tr('Arrastra tus PDFs aquí o selecciónalos', 'Drag your PDFs here or browse files')}
                   </h3>
                   <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#5C5C56]">
                     {preset.summary}
@@ -446,7 +468,7 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
                       onClick={() => fileInputRef.current?.click()}
                       className="btn-x btn-x--accent"
                     >
-                      Seleccionar PDFs
+                      {tr('Seleccionar PDFs', 'Select PDF Files')}
                       <span className="btn-x__icon">
                         <UploadCloud size={17} aria-hidden="true" />
                       </span>
@@ -463,38 +485,44 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
                       ) : (
                         <Sparkles size={14} aria-hidden="true" />
                       )}
-                      Probar con Pedimento de Ejemplo
+                      {tr('Probar con Pedimento de Ejemplo', 'Test with Sample Customs Entry')}
                     </button>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-5 border-t border-[#E5E5E0]">
                   <div className="rounded-xl bg-white border border-[#ECECE7] p-3">
-                    <span className="block text-[10px] font-bold uppercase text-[#6B6B65]">Resolución Activa</span>
+                    <span className="block text-[10px] font-bold uppercase text-[#6B6B65]">
+                      {tr('Resolución Activa', 'Active Output')}
+                    </span>
                     <strong className="block text-xs font-extrabold text-[#111111] mt-0.5">
-                      {dpiOverride} DPI {grayscaleOverride ? 'Grises' : 'Color'}
+                      {dpiOverride} DPI {grayscaleOverride ? tr('Grises', 'Grayscale') : tr('Color', 'Color')}
                     </strong>
                   </div>
                   <div className="rounded-xl bg-white border border-[#ECECE7] p-3">
-                    <span className="block text-[10px] font-bold uppercase text-[#6B6B65]">Límite Portal</span>
+                    <span className="block text-[10px] font-bold uppercase text-[#6B6B65]">
+                      {tr('Límite Portal', 'Portal Cap')}
+                    </span>
                     <strong className="block text-xs font-extrabold text-[#111111] mt-0.5">{preset.limitLabel}</strong>
                   </div>
                   <div className="rounded-xl bg-white border border-[#ECECE7] p-3">
-                    <span className="block text-[10px] font-bold uppercase text-[#6B6B65]">Motor PDF</span>
+                    <span className="block text-[10px] font-bold uppercase text-[#6B6B65]">
+                      {tr('Motor PDF', 'PDF Engine')}
+                    </span>
                     <strong className="block text-xs font-extrabold text-[#111111] mt-0.5">
-                      Local · Privacidad Total
+                      {tr('Local · Privacidad Total', 'Local · Zero Upload')}
                     </strong>
                   </div>
                 </div>
               </div>
 
-              {/* Cola de procesamiento en vivo, estado por página y descarga */}
               <div className="min-w-0 rounded-2xl bg-[#111111] text-white p-6 flex flex-col justify-between min-h-[360px]">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-white/10">
                     <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#D4FF3F]">
                       <Layers size={14} aria-hidden="true" />
-                      Procesamiento en Vivo ({jobs.length} {jobs.length === 1 ? 'archivo' : 'archivos'})
+                      {tr('Procesamiento en Vivo', 'Live Processing Queue')} ({jobs.length}{' '}
+                      {jobs.length === 1 ? tr('archivo', 'file') : tr('archivos', 'files')})
                     </span>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -505,7 +533,7 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
                           className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/5 px-2.5 py-1 text-[11px] font-bold text-white hover:border-[#D4FF3F] cursor-pointer"
                         >
                           <RefreshCw size={11} aria-hidden="true" />
-                          Re-aplicar {dpiOverride} DPI
+                          {tr('Re-aplicar', 'Re-run')} {dpiOverride} DPI
                         </button>
                       )}
                       {completedJobs.length > 1 && (
@@ -515,7 +543,7 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
                           className="inline-flex items-center gap-1 rounded-full bg-[#D4FF3F] px-3 py-1 text-[11px] font-extrabold text-[#111111] hover:brightness-95 cursor-pointer border-0"
                         >
                           <Download size={11} aria-hidden="true" />
-                          Descargar Todos ({completedJobs.length})
+                          {tr('Descargar Todos', 'Download All')} ({completedJobs.length})
                         </button>
                       )}
                     </div>
@@ -525,10 +553,14 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
                     <div className="rounded-xl border border-white/10 bg-white/5 p-6 text-center my-4">
                       <FileText size={28} className="mx-auto mb-2.5 text-[#D4FF3F]" aria-hidden="true" />
                       <strong className="block text-sm font-bold text-white">
-                        Tu cola de compresión está lista
+                        {tr('Tu cola de compresión está lista', 'Your compression queue is ready')}
                       </strong>
                       <p className="m-0 mt-1 text-xs text-white/65 max-w-sm mx-auto leading-relaxed">
-                        Arrastra un PDF a la izquierda o haz clic en <strong className="text-white">“Probar con Pedimento de Ejemplo”</strong> para ver la compresión en vivo a {dpiOverride} DPI.
+                        {tr('Arrastra un PDF a la izquierda o haz clic en', 'Drop any PDF on the left or click')}{' '}
+                        <strong className="text-white">
+                          {tr('“Probar con Pedimento de Ejemplo”', '“Test with Sample Customs Entry”')}
+                        </strong>{' '}
+                        {tr(`para ver la compresión en vivo a ${dpiOverride} DPI.`, `to preview live ${dpiOverride} DPI compression.`)}
                       </p>
                     </div>
                   ) : (
@@ -561,7 +593,7 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
                                 </div>
 
                                 <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-white/70 tabular-nums">
-                                  <span>Original: {formatBytes(job.file.size)}</span>
+                                  <span>{tr('Original:', 'Original:')} {formatBytes(job.file.size)}</span>
                                   {res && (
                                     <>
                                       <ArrowRight size={11} className="text-[#D4FF3F]" aria-hidden="true" />
@@ -570,7 +602,7 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
                                         {savedPct >= 0 ? `-${savedPct}%` : `+${Math.abs(savedPct)}%`}
                                       </span>
                                       <span className="text-white/55">
-                                        {res.pageCount} pág · {res.dpiUsed} DPI · {(res.durationMs / 1000).toFixed(1)}s
+                                        {res.pageCount} {tr('pág', 'pg')} · {res.dpiUsed} DPI · {(res.durationMs / 1000).toFixed(1)}s
                                       </span>
                                     </>
                                   )}
@@ -580,14 +612,13 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
                               <button
                                 type="button"
                                 onClick={() => removeJob(job.id)}
-                                aria-label={`Quitar ${job.file.name}`}
+                                aria-label={`${tr('Quitar', 'Remove')} ${job.file.name}`}
                                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-0 bg-white/5 text-white/60 hover:bg-white/15 hover:text-white cursor-pointer"
                               >
                                 <Trash2 size={13} aria-hidden="true" />
                               </button>
                             </div>
 
-                            {/* Barra de estado / progreso en vivo */}
                             {job.status === 'processing' && (
                               <div className="mt-2.5">
                                 <div className="flex items-center justify-between text-[10.5px] text-[#D4FF3F] font-semibold mb-1">
@@ -618,8 +649,8 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
                                 >
                                   <CheckCircle2 size={11} aria-hidden="true" />
                                   {res.vucemReady
-                                    ? 'Apto VUCEM (≤ 3 MB)'
-                                    : 'Listo (sobre 3 MB — prueba 200 DPI)'}
+                                    ? tr('Apto VUCEM (≤ 3 MB)', 'VUCEM Ready (≤ 3 MB)')
+                                    : tr('Listo (sobre 3 MB — prueba 200 DPI)', 'Done (over 3 MB — try 200 DPI)')}
                                 </span>
 
                                 <button
@@ -628,7 +659,7 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
                                   className="inline-flex items-center gap-1.5 rounded-full bg-[#D4FF3F] px-3.5 py-1.5 text-[11px] font-extrabold text-[#111111] hover:brightness-95 transition cursor-pointer border-0"
                                 >
                                   <Download size={12} aria-hidden="true" />
-                                  Descargar PDF
+                                  {tr('Descargar PDF', 'Download PDF')}
                                 </button>
                               </div>
                             )}
@@ -642,15 +673,27 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
                 <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2 text-xs text-white/75">
                     <FolderLock size={15} className="text-[#D4FF3F] shrink-0" aria-hidden="true" />
-                    <span>Tus pedimentos no salen de tu navegador; guarda historial permanente en WiseShips S3.</span>
+                    <span>
+                      {tr(
+                        'Tus pedimentos no salen de tu navegador; guarda historial permanente en WiseShips S3.',
+                        'Files stay local in your browser; archive permanent shipment vaults inside WiseShips S3.'
+                      )}
+                    </span>
                   </div>
                   <button
                     type="button"
-                    onClick={() => onOpenBooking('Demo de Expediente Aduanal y Bóveda AWS S3 en WiseShips')}
+                    onClick={() =>
+                      onOpenBooking(
+                        tr(
+                          'Demo de Expediente Aduanal y Bóveda AWS S3 en WiseShips',
+                          'Demo: WiseShips Customs Vault & AWS S3 Archive'
+                        )
+                      )
+                    }
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#D4FF3F]/45 bg-[#D4FF3F]/15 px-4 py-2 text-xs font-extrabold text-[#D4FF3F] hover:bg-[#D4FF3F] hover:text-[#111111] transition cursor-pointer"
                   >
                     <Sparkles size={13} aria-hidden="true" />
-                    Automatizar en WiseShips S3
+                    {tr('Automatizar en WiseShips S3', 'Automate in WiseShips S3')}
                     <ArrowUpRight size={14} aria-hidden="true" />
                   </button>
                 </div>
@@ -662,27 +705,60 @@ export function ToolsPdfCompressorPage({ onNavigate, onOpenBooking }: ToolsPdfCo
 
       <Cta2Banner
         word="VUCEM"
-        kicker="Conecta este compresor 300 DPI directo al expediente de cada embarque"
-        heading="Centraliza pedimentos, BLs, Carta Porte y bóveda AWS S3"
-        description="Dentro de WiseShips CRM cada PDF se optimiza automáticamente al cargarse en el embarque con almacenamiento privado por empresa y acceso para tu cliente."
-        primaryLabel="Activar Plataforma Hoy"
+        kicker={tr(
+          'Conecta este compresor 300 DPI directo al expediente de cada embarque',
+          'Connect this 300 DPI compressor straight to every shipment dossier'
+        )}
+        heading={tr(
+          'Centraliza pedimentos, BLs, Carta Porte y bóveda AWS S3',
+          'Unify pedimentos, BLs, Carta Porte, and your AWS S3 customs vault'
+        )}
+        description={tr(
+          'Dentro de WiseShips CRM cada PDF se optimiza automáticamente al cargarse en el embarque con almacenamiento privado por empresa y acceso para tu cliente.',
+          'Inside WiseShips CRM, uploaded PDFs compress automatically per shipment inside a private tenant AWS S3 bucket with role-based access.'
+        )}
+        primaryLabel={tr('Activar Plataforma Hoy', 'Activate Platform Today')}
         onPrimaryClick={() => onNavigate('signup')}
         secondaryMode="booking"
-        secondaryLabel="Agendar Llamada"
-        onSecondaryClick={() => onOpenBooking('Demo de Expediente Aduanal y Compresor PDF 300 DPI en S3')}
-        perks={['300 DPI VUCEM', 'Bóveda AWS S3 por empresa', 'Desarrolladores propios']}
+        secondaryLabel={tr('Agendar Llamada', 'Book a Call')}
+        onSecondaryClick={() =>
+          onOpenBooking(
+            tr(
+              'Demo de Expediente Aduanal y Compresor PDF 300 DPI en S3',
+              'Demo: Customs Vault & 300 DPI S3 PDF Compression'
+            )
+          )
+        }
+        perks={[
+          tr('300 DPI VUCEM', '300 DPI VUCEM Ready'),
+          tr('Bóveda AWS S3 por empresa', 'Tenant-isolated AWS S3 Vault'),
+          tr('Desarrolladores propios', 'In-house engineering team'),
+        ]}
         chat={{
-          avatar: 'ER',
-          name: 'Elena · Tráfico y Aduanas',
-          status: 'En línea · responde en 2 h',
-          msg1: '¿Cómo comprimen hoy sus pedimentos y anexos cuando exceden el límite de VUCEM?',
-          msgMe: 'Los subimos a páginas gratuitas y luego perdemos el archivo entre carpetas.',
-          msg2: 'Con WiseShips optimizas a 300 DPI en segundos y ligas el PDF directo al embarque en S3.',
+          avatar: 'WS',
+          name: tr('Equipo WiseShips · Aduanas y S3', 'WiseShips Team · Customs & S3'),
+          status: tr('Lun–Vie · 9:00 AM – 3:00 PM CDMX', 'Mon–Fri · 9:00 AM – 3:00 PM CDMX'),
+          msg1: tr(
+            '¿Cómo comprimen hoy sus pedimentos y anexos cuando exceden el límite de VUCEM?',
+            'How does your desk shrink oversized pedimentos and BL packets before VUCEM uploads today?'
+          ),
+          msgMe: tr(
+            'Los subimos a páginas gratuitas y luego perdemos el archivo entre carpetas.',
+            'Folks use random free websites and lose track of files across desktop folders.'
+          ),
+          msg2: tr(
+            'Con WiseShips optimizas a 300 DPI en segundos y ligas el PDF directo al embarque en S3.',
+            'With WiseShips you optimize to 300 DPI locally and link files directly to the shipment S3 vault.'
+          ),
         }}
         badgeText="300 DPI • VUCEM • WISESHIPS • "
       />
 
-      <BigMarqueeBanner onClick={() => onOpenBooking('Agendar llamada operativa de 45 minutos')} />
+      <BigMarqueeBanner
+        onClick={() =>
+          onOpenBooking(tr('Agendar llamada operativa de 45 minutos', 'Schedule a 45-minute operations call'))
+        }
+      />
     </>
   );
 }

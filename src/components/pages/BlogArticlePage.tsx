@@ -14,6 +14,7 @@ import {
   Twitter,
   UserCheck,
 } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import { IMAGES, ROUTE_TO_PATH, type RouteId } from '../../data/assets';
 import type { ArticleOrDetail } from '../Modals';
 import { BigMarqueeBanner } from './SharedPageSections';
@@ -33,34 +34,12 @@ interface ArticleComment {
   avatarImg?: string;
 }
 
-const TOC_ITEMS = [
-  { id: 't1', label: 'Qué hace un chatbot informativo' },
-  { id: 't2', label: 'Qué hace un agente operativo' },
-  { id: 't3', label: 'Cuándo basta un chatbot' },
-  { id: 't4', label: 'Cuándo necesitas un agente CRM' },
-  { id: 't5', label: 'Cómo combinar ambos' },
-];
+const TOC_IDS = ['t1', 't2', 't3', 't4', 't5'] as const;
 
-const INITIAL_COMMENTS: ArticleComment[] = [
-  {
-    id: 'c1',
-    author: 'Jorge Leal',
-    initials: 'JL',
-    date: '9 mar 2026',
-    text: 'Muy claro y aplicable. En nuestra agencia arrancaremos el próximo mes automatizando consultas de estatus y les compartimos métricas.',
-  },
-  {
-    id: 'c2',
-    author: 'Sofía Mendoza',
-    initials: 'SM',
-    date: '9 mar 2026',
-    isReply: true,
-    avatarImg: IMAGES.team2,
-    text: 'Excelente decisión, Jorge. Te recomiendo medir cuántas llamadas atiende tráfico hoy para visualizar rápido el ahorro desde la primera semana.',
-  },
-];
+const INITIAL_COMMENTS: ArticleComment[] = [];
 
 export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePageProps) {
+  const { tr } = useLanguage();
   const [activeToc, setActiveToc] = useState('t1');
   const [copied, setCopied] = useState(false);
   const [comments, setComments] = useState<ArticleComment[]>(INITIAL_COMMENTS);
@@ -71,8 +50,16 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
   const [newsEmail, setNewsEmail] = useState('');
   const [newsFeedback, setNewsFeedback] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
+  const tocItems = [
+    { id: 't1', label: tr('Qué hace un chatbot informativo', 'What an informational chatbot does') },
+    { id: 't2', label: tr('Qué hace un agente operativo', 'What an operational CRM agent does') },
+    { id: 't3', label: tr('Cuándo basta un chatbot', 'When a basic chatbot is enough') },
+    { id: 't4', label: tr('Cuándo necesitas un agente CRM', 'When you need a CRM workflow agent') },
+    { id: 't5', label: tr('Cómo combinar ambos', 'How to combine both cleanly') },
+  ];
+
   useEffect(() => {
-    const headings = TOC_ITEMS.map((item) => document.getElementById(item.id)).filter(Boolean) as HTMLElement[];
+    const headings = TOC_IDS.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     if (!('IntersectionObserver' in window) || headings.length === 0) return;
 
     const spy = new IntersectionObserver(
@@ -100,11 +87,17 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
   const handleCommentSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!cName.trim() || !cEmail.trim() || !cMsg.trim()) {
-      setCFeedback({ text: 'Por favor completa tu nombre, correo y comentario.', type: 'error' });
+      setCFeedback({
+        text: tr('Por favor completa tu nombre, correo y comentario.', 'Please fill in your name, email, and comment.'),
+        type: 'error',
+      });
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cEmail.trim())) {
-      setCFeedback({ text: 'Por favor ingresa un correo electrónico válido.', type: 'error' });
+      setCFeedback({
+        text: tr('Por favor ingresa un correo electrónico válido.', 'Please enter a valid email address.'),
+        type: 'error',
+      });
       return;
     }
     const initials = cName
@@ -119,26 +112,86 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
         id: String(Date.now()),
         author: cName.trim(),
         initials: initials || 'TU',
-        date: 'Justo ahora',
+        date: tr('Justo ahora', 'Just now'),
         text: cMsg.trim(),
       },
     ]);
     setCName('');
     setCEmail('');
     setCMsg('');
-    setCFeedback({ text: '¡Comentario publicado! Gracias por participar en la conversación.', type: 'success' });
+    setCFeedback({
+      text: tr(
+        '¡Comentario publicado! Gracias por participar en la conversación.',
+        'Comment posted! Thanks for joining the discussion.'
+      ),
+      type: 'success',
+    });
   };
 
   const handleNewsletter = (e: FormEvent) => {
     e.preventDefault();
     const val = newsEmail.trim();
     if (!val || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
-      setNewsFeedback({ text: 'Por favor ingresa un correo electrónico válido.', type: 'error' });
+      setNewsFeedback({
+        text: tr('Por favor ingresa un correo electrónico válido.', 'Please enter a valid work email address.'),
+        type: 'error',
+      });
       return;
     }
-    setNewsFeedback({ text: '¡Suscrito! La próxima edición llega el jueves.', type: 'success' });
+    setNewsFeedback({
+      text: tr('¡Suscrito! La próxima edición llega el jueves.', 'Subscribed! Our next dispatch arrives Thursday.'),
+      type: 'success',
+    });
     setNewsEmail('');
   };
+
+  const relatedArticles = [
+    {
+      img: IMAGES.airFreight,
+      alt: tr('Carga aérea prioritaria en plataforma internacional', 'Priority air freight handling on international ramp'),
+      cat: tr('Voz Despacho', 'Dispatch Tracking'),
+      date: tr('26 feb 2026', 'Feb 26, 2026'),
+      time: '5 min',
+      title: tr(
+        'Cómo eliminar las llamadas de “¿dónde viene mi carga?”',
+        'How to cut down “where is my cargo?” status calls'
+      ),
+      summary: tr(
+        'Confirmaciones automáticas con transportistas y portales de rastreo que liberan a tráfico.',
+        'Automated carrier check-ins and live client portals that free up your dispatch team.'
+      ),
+    },
+    {
+      img: IMAGES.intermodalHub,
+      alt: tr('Terminal intermodal de contenedores y autotransporte', 'Intermodal rail and trucking transfer hub'),
+      cat: tr('Operación', 'Operations'),
+      date: tr('22 feb 2026', 'Feb 22, 2026'),
+      time: '6 min',
+      title: tr(
+        '7 automatizaciones indispensables en un CRM Forwarder',
+        '7 must-have workflows in a Freight Forwarder CRM'
+      ),
+      summary: tr(
+        'Desde el alta de clientes hasta recordatorios de cobranza: mejoras de retorno inmediato.',
+        'From client tax-ID onboarding to automated A/R reminders with immediate payback.'
+      ),
+    },
+    {
+      img: IMAGES.portTerminal,
+      alt: tr('Terminal marítima de contenedores en puerto internacional', 'International ocean port container terminal'),
+      cat: tr('Operación', 'Operations'),
+      date: tr('18 feb 2026', 'Feb 18, 2026'),
+      time: '5 min',
+      title: tr(
+        'Cómo escalar tu volumen multimodal sin multiplicar Excel',
+        'How to scale multimodal volume without multiplying Excel files'
+      ),
+      summary: tr(
+        'Rastreo geoespacial ISO 6346 y timbrado Carta Porte desde el expediente liberan tiempo operativo al equipo.',
+        'ISO 6346 geospatial tracking and direct Carta Porte billing from the job file free up operator capacity.'
+      ),
+    },
+  ];
 
   return (
     <>
@@ -154,7 +207,7 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                   onNavigate('home-1');
                 }}
               >
-                Inicio
+                {tr('Inicio', 'Home')}
               </a>
             </li>
             <li>
@@ -168,36 +221,42 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                 Blog
               </a>
             </li>
-            <li aria-current="page">Agentes IA vs chatbots</li>
+            <li aria-current="page">{tr('Agentes IA vs chatbots', 'AI Agents vs Chatbots')}</li>
           </ol>
 
           <div className="posthero__meta reveal d-1">
-            <span className="bpost__cat">Agentes IA</span>
+            <span className="bpost__cat">{tr('Agentes IA', 'AI Agents')}</span>
             <span>
               <span className="ic" aria-hidden="true">
                 <Calendar size={14} />
               </span>
-              8 de marzo, 2026
+              {tr('8 de marzo, 2026', 'March 8, 2026')}
             </span>
             <span>
               <span className="ic" aria-hidden="true">
                 <Clock size={14} />
               </span>
-              6 min de lectura
+              {tr('6 min de lectura', '6 min read')}
             </span>
           </div>
 
           <h1 className="reveal d-1">
-            Agentes IA vs chatbots: <span className="serif">¿cuál es la diferencia real?</span>
+            {tr('Agentes IA vs chatbots: ', 'AI Agents vs Chatbots: ')}
+            <span className="serif">{tr('¿cuál es la diferencia real?', 'what is the real difference?')}</span>
           </h1>
           <p className="posthero__lead reveal d-2">
-            Ambos conversan con tus importadores y transportistas, pero solo uno puede ejecutar el trabajo dentro de tu
-            operación. Aquí te explicamos cómo distinguirlos y cuál elegir.
+            {tr(
+              'Ambos conversan con tus importadores y transportistas, pero solo uno puede ejecutar el trabajo dentro de tu operación. Aquí te explicamos cómo distinguirlos y cuál elegir.',
+              'Both converse with shippers and carriers, yet only one executes real updates inside your freight operation. Here is how to tell them apart and pick the right layer.'
+            )}
           </p>
           <div className="posthero__by reveal d-2">
-            <img src={IMAGES.team2} alt="Sofía Mendoza" width={48} height={48} referrerPolicy="no-referrer" />
+            <span className="person__av av-a" aria-hidden="true">
+              WS
+            </span>
             <span>
-              <b>Sofía Mendoza</b>Directora de Ingeniería en Automatización
+              <b>{tr('Equipo Técnico · WiseShips', 'WiseShips Engineering Team')}</b>
+              {tr('Arquitectura y Producto Logístico', 'Logistics Product & Architecture')}
             </span>
           </div>
         </div>
@@ -209,21 +268,32 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
               className="post-zoom w-full border-0 bg-transparent p-0"
               onClick={() =>
                 onOpenDetail({
-                  tag: 'Gráfico Destacado',
-                  title: 'Mesa de Tráfico y Atención Automatizada',
+                  tag: tr('Gráfico Destacado', 'Featured Diagram'),
+                  title: tr('Mesa de Tráfico y Atención Automatizada', 'Dispatch Desk & Automated Coordination'),
                   image: IMAGES.laptop,
-                  summary:
+                  summary: tr(
                     'La combinación de canales de mensajería y ejecución directa sobre expedientes permite responder dudas y disparar acciones operativas en una sola conversación.',
+                    'Combining messaging channels with live execution against shipment records lets teams answer inquiries and trigger operational updates in one flow.'
+                  ),
                   bullets: [
-                    'Consulta instantánea de estatus marítimo, aéreo o terrestre en milisegundos',
-                    'Registro autenticado de hitos, documentos y notificaciones en WiseShips',
+                    tr(
+                      'Consulta instantánea de estatus marítimo, aéreo o terrestre en milisegundos',
+                      'Instant status lookup across ocean, air, and ground loads in milliseconds'
+                    ),
+                    tr(
+                      'Registro autenticado de hitos, documentos y notificaciones en WiseShips',
+                      'Authenticated milestone updates, documents, and client alerts inside WiseShips'
+                    ),
                   ],
                 })
               }
             >
               <img
                 src={IMAGES.dispatchDesk}
-                alt="Escritorio operativo de freight forwarder con línea de tiempo de embarques y BL"
+                alt={tr(
+                  'Escritorio operativo de freight forwarder con línea de tiempo de embarques y BL',
+                  'Freight forwarder operations desk reviewing shipment timelines and BL records'
+                )}
                 referrerPolicy="no-referrer"
               />
             </button>
@@ -235,16 +305,21 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
       <section className="sec pt-0">
         <div className="wrap">
           <div className="post post--article">
-            <div className="post__share" role="group" aria-label="Compartir artículo">
-              <span>Compartir</span>
-              <a href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer" aria-label="Compartir en X">
+            <div className="post__share" role="group" aria-label={tr('Compartir artículo', 'Share article')}>
+              <span>{tr('Compartir', 'Share')}</span>
+              <a
+                href="https://twitter.com/intent/tweet"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={tr('Compartir en X', 'Share on X')}
+              >
                 <Twitter size={16} aria-hidden="true" />
               </a>
               <a
                 href="https://www.linkedin.com/sharing/share-offsite/"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Compartir en LinkedIn"
+                aria-label={tr('Compartir en LinkedIn', 'Share on LinkedIn')}
               >
                 <Linkedin size={16} aria-hidden="true" />
               </a>
@@ -252,76 +327,96 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                 href="https://www.facebook.com/sharer/sharer.php"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Compartir en Facebook"
+                aria-label={tr('Compartir en Facebook', 'Share on Facebook')}
               >
                 <Facebook size={16} aria-hidden="true" />
               </a>
-              <button type="button" onClick={handleCopyLink} aria-label="Copiar enlace">
+              <button type="button" onClick={handleCopyLink} aria-label={tr('Copiar enlace', 'Copy link')}>
                 <Link2 size={16} aria-hidden="true" />
               </button>
             </div>
 
             <article className="prose">
               <p className="prose__lead">
-                “Chatbot” y “agente de IA” suelen usarse como sinónimos, pero cumplen funciones muy distintas en una
-                agencia de carga. Un chatbot responde dudas; un agente ejecuta tareas dentro de tu CRM. Conocer la
-                diferencia evita invertir en la herramienta equivocada.
+                {tr(
+                  '“Chatbot” y “agente de IA” suelen usarse como sinónimos, pero cumplen funciones muy distintas en una agencia de carga. Un chatbot responde dudas; un agente ejecuta tareas dentro de tu CRM. Conocer la diferencia evita invertir en la herramienta equivocada.',
+                  '“Chatbot” and “AI agent” are often used interchangeably, yet they serve completely different roles in freight forwarding. A chatbot answers static questions; an operational agent updates records inside your CRM. Understanding the gap prevents buying the wrong tool.'
+                )}
               </p>
               <p>
-                Imagina al chatbot como un mostrador de información ágil, y al agente como un coordinador operativo capaz
-                de entrar al expediente, actualizar fechas de arribo y notificar al cliente.
+                {tr(
+                  'Imagina al chatbot como un mostrador de información ágil, y al agente como un coordinador operativo capaz de entrar al expediente, actualizar fechas de arribo y notificar al cliente.',
+                  'Picture a chatbot as a responsive front desk, whereas an agent acts like an operational coordinator logging arrival changes, attaching documents, and notifying the consignee.'
+                )}
               </p>
 
               <div className="prose__stats">
                 <div>
-                  <b>70%</b>de consultas resueltas con chatbot
+                  <b>{tr('Chat', 'Chatbot')}</b>
+                  {tr('consultas fijas y horarios', 'static FAQs & business hours')}
                 </div>
                 <div>
-                  <b>5x</b>más gestiones completadas por un agente
+                  <b>{tr('Agente CRM', 'CRM Agent')}</b>
+                  {tr('ejecuta hitos en expedientes', 'updates shipment files')}
                 </div>
                 <div>
-                  <b>2 sem</b>para implementar cualquiera
+                  <b>24/7</b>
+                  {tr('trazabilidad en nube AWS', 'cloud auditability on AWS')}
                 </div>
               </div>
 
               <h2 id="t1">
-                <span>01</span>Qué hace un chatbot informativo
+                <span>01</span>
+                {tr('Qué hace un chatbot informativo', 'What an informational chatbot does')}
               </h2>
               <p>
-                Un chatbot lee la pregunta y entrega la respuesta más precisa a partir de tus políticas, requisitos
-                aduanales u horarios de almacén. Es ideal para preguntas frecuentes, pero no modifica registros en tus
-                sistemas.
+                {tr(
+                  'Un chatbot lee la pregunta y entrega la respuesta más precisa a partir de tus políticas, requisitos aduanales u horarios de almacén. Es ideal para preguntas frecuentes, pero no modifica registros en tus sistemas.',
+                  'A chatbot reads an incoming question and retrieves the closest answer from your policies, customs requirements, or warehouse hours. It excels at FAQs, but never writes back into your core systems.'
+                )}
               </p>
 
               <h2 id="t2">
-                <span>02</span>Qué hace un agente operativo
+                <span>02</span>
+                {tr('Qué hace un agente operativo', 'What an operational CRM agent does')}
               </h2>
               <p>
-                Un agente interpreta, decide y actúa. Puede consultar el estado de un contenedor, actualizar un
-                expediente, enviar enlaces de rastreo o registrar comprobantes en tu CRM bajo reglas claras y escalando a
-                un ejecutivo cuando hace falta.
+                {tr(
+                  'Un agente interpreta, decide y actúa. Puede consultar el estado de un contenedor, actualizar un expediente, enviar enlaces de rastreo o registrar comprobantes en tu CRM bajo reglas claras y escalando a un ejecutivo cuando hace falta.',
+                  'An operational agent interprets context, checks rules, and executes actions: looking up container milestones, updating ETA fields, issuing live tracking links, or filing documents under human approval thresholds.'
+                )}
               </p>
 
               <blockquote className="prose__quote">
-                <p>“Un chatbot le dice al cliente qué hacer. Un agente resuelve la gestión por él.”</p>
+                <p>
+                  {tr(
+                    '“Un chatbot le dice al cliente qué hacer. Un flujo conectado al CRM resuelve y registra la gestión en el expediente.”',
+                    '“A chatbot tells a client what to do. A connected CRM workflow resolves the update and logs it on the shipment file.”'
+                  )}
+                </p>
                 <footer>
                   <span className="person__av av-a" aria-hidden="true">
-                    SM
+                    WS
                   </span>
                   <span>
-                    <b>Sofía Mendoza</b>Directora de Ingeniería en Automatización, WiseShips
+                    <b>{tr('Equipo Técnico · WiseShips', 'WiseShips Engineering Team')}</b>
+                    {tr('Arquitectura de Software Logístico', 'Logistics Software Architecture')}
                   </span>
                 </footer>
               </blockquote>
 
-              <h3>Victorias rápidas que puedes activar este mes</h3>
+              <h3>{tr('Victorias rápidas que puedes activar este mes', 'Quick wins you can activate this month')}</h3>
               <ul className="prose__wins">
                 <li>
                   <span className="ic" aria-hidden="true">
                     <MessageSquare size={20} />
                   </span>
                   <span>
-                    <b>Respuestas frecuentes</b>Atención inmediata sobre requisitos y documentación.
+                    <b>{tr('Respuestas frecuentes', 'Instant FAQ routing')}</b>
+                    {tr(
+                      'Atención inmediata sobre requisitos y documentación.',
+                      'Immediate guidance on required shipper documentation.'
+                    )}
                   </span>
                 </li>
                 <li>
@@ -329,7 +424,11 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                     <Calendar size={20} />
                   </span>
                   <span>
-                    <b>Citas en patio</b>Confirmación automática de entregas y recolecciones.
+                    <b>{tr('Citas en patio', 'Yard appointments')}</b>
+                    {tr(
+                      'Confirmación automática de entregas y recolecciones.',
+                      'Automated scheduling confirmations for pickup and delivery.'
+                    )}
                   </span>
                 </li>
                 <li>
@@ -337,7 +436,11 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                     <FileSpreadsheet size={20} />
                   </span>
                   <span>
-                    <b>Captura documental</b>Lectura de BL, facturas y generación de registros.
+                    <b>{tr('Captura documental', 'Document parsing')}</b>
+                    {tr(
+                      'Lectura de BL, facturas y generación de registros.',
+                      'Structured BL and commercial invoice intake into files.'
+                    )}
                   </span>
                 </li>
                 <li>
@@ -345,17 +448,24 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                     <UserCheck size={20} />
                   </span>
                   <span>
-                    <b>Actualización CRM</b>Cada hito queda documentado en el expediente.
+                    <b>{tr('Actualización CRM', 'Live CRM sync')}</b>
+                    {tr(
+                      'Cada hito queda documentado en el expediente.',
+                      'Every operational milestone logged inside the shipment file.'
+                    )}
                   </span>
                 </li>
               </ul>
 
               <h2 id="t3">
-                <span>03</span>Cuándo basta un chatbot
+                <span>03</span>
+                {tr('Cuándo basta un chatbot', 'When a basic chatbot is enough')}
               </h2>
               <p>
-                Si la mayoría de las consultas tienen respuesta fija —horarios de despacho, documentación para alta de
-                importadores o pasos de seguimiento— un asistente informativo resulta más sencillo y económico.
+                {tr(
+                  'Si la mayoría de las consultas tienen respuesta fija —horarios de despacho, documentación para alta de importadores o pasos de seguimiento— un asistente informativo resulta más sencillo y económico.',
+                  'If most inbound inquiries have fixed answers—receiving dock hours, importer onboarding checklists, or office contacts—a lightweight informational assistant is simpler and more cost-effective.'
+                )}
               </p>
 
               <figure className="prose__fig">
@@ -364,44 +474,64 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                   className="post-zoom w-full border-0 bg-transparent p-0"
                   onClick={() =>
                     onOpenDetail({
-                      tag: 'Consejo Operativo',
-                      title: 'Auditoría Semanal de Conversaciones',
+                      tag: tr('Consejo Operativo', 'Operational Tip'),
+                      title: tr('Auditoría Semanal de Conversaciones', 'Weekly Thread Audit'),
                       image: IMAGES.meeting,
-                      summary:
+                      summary: tr(
                         'Revisar las interacciones semanales revela qué solicitudes repetitivas de tus clientes pueden convertirse en flujos automáticos dentro del CRM.',
+                        'Reviewing weekly dispatch messages quickly shows which recurring requests belong inside structured CRM workflows.'
+                      ),
                       bullets: [
-                        'Etiqueta consultas que aún requieren intervención manual de tráfico',
-                        'Convierte solicitudes frecuentes en acciones directas dentro de WiseShips',
+                        tr(
+                          'Etiqueta consultas que aún requieren intervención manual de tráfico',
+                          'Tag inquiries still requiring manual dispatch lookups'
+                        ),
+                        tr(
+                          'Convierte solicitudes frecuentes en acciones directas dentro de WiseShips',
+                          'Turn high-frequency requests into direct self-serve links inside WiseShips'
+                        ),
                       ],
                     })
                   }
                 >
                   <img
                     src={IMAGES.controlTower}
-                    alt="Equipo revisando seguimiento de cargas en torre de control logística"
+                    alt={tr(
+                      'Equipo revisando seguimiento de cargas en torre de control logística',
+                      'Dispatch team reviewing freight tracking inside a control tower'
+                    )}
                     referrerPolicy="no-referrer"
                     loading="lazy"
                   />
                 </button>
-                <figcaption>Revisa tus conversaciones reales cada semana para decidir qué automatizar primero.</figcaption>
+                <figcaption>
+                  {tr(
+                    'Revisa tus conversaciones reales cada semana para decidir qué automatizar primero.',
+                    'Audit real weekly shipper questions to prioritize which workflows to automate first.'
+                  )}
+                </figcaption>
               </figure>
 
               <h2 id="t4">
-                <span>04</span>Cuándo necesitas un agente CRM
+                <span>04</span>
+                {tr('Cuándo necesitas un agente CRM', 'When you need a CRM workflow agent')}
               </h2>
               <p>
-                Cuando cada conversación deriva en trabajo operativo —revisar un ETA, solicitar una tarifa, emitir
-                recordatorios o actualizar expedientes—, un agente conectado a tu CRM multiplica el ahorro al completar
-                todo el flujo.
+                {tr(
+                  'Cuando cada conversación deriva en trabajo operativo —revisar un ETA, solicitar una tarifa, emitir recordatorios o actualizar expedientes—, un agente conectado a tu CRM multiplica el ahorro al completar todo el flujo.',
+                  'Whenever an incoming request triggers real operational updates—checking a container ETA, issuing a rate quote, or updating customs status—connecting automation straight to your CRM closes the entire loop.'
+                )}
               </p>
 
               <h2 id="t5">
-                <span>05</span>Cómo combinar ambos
+                <span>05</span>
+                {tr('Cómo combinar ambos', 'How to combine both cleanly')}
               </h2>
               <p>
-                Muchos Freight Forwarders comienzan respondiendo dudas frecuentes de seguimiento y luego conectan las
-                acciones más repetitivas directamente al expediente. Tus clientes perciben una experiencia continua y
-                profesional.
+                {tr(
+                  'Muchos Freight Forwarders comienzan respondiendo dudas frecuentes de seguimiento y luego conectan las acciones más repetitivas directamente al expediente. Tus clientes perciben una experiencia continua y profesional.',
+                  'Many freight forwarders start by automating routine status lookups and progressively tie high-frequency milestones straight to shipment files—giving shippers one seamless experience.'
+                )}
               </p>
 
               <div className="prose__take">
@@ -409,18 +539,20 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                   <span className="ic" aria-hidden="true">
                     <Lightbulb size={18} />
                   </span>
-                  Conclusión clave
+                  {tr('Conclusión clave', 'Key Takeaway')}
                 </b>
                 <p>
-                  Empieza identificando qué preguntan más tus clientes. Si la respuesta es información, basta un chatbot.
-                  Si requiere actualizar un embarque o documento, necesitas un agente conectado a tu operación.
+                  {tr(
+                    'Empieza identificando qué preguntan más tus clientes. Si la respuesta es información, basta un chatbot. Si requiere actualizar un embarque o documento, necesitas un agente conectado a tu operación.',
+                    'Start by auditing your most common shipper questions. If they only need static info, use a chatbot. If they require reading or updating shipment files, connect them directly to your Freight CRM.'
+                  )}
                 </p>
               </div>
 
               <div className="post__foot">
                 <div className="post__tags">
-                  <b>Etiquetas</b>
-                  {['Agentes IA', 'Chatbots', 'Tráfico y CRM'].map((tag) => (
+                  <b>{tr('Etiquetas', 'Tags')}</b>
+                  {[tr('Agentes IA', 'AI Agents'), 'Chatbots', tr('Tráfico y CRM', 'Dispatch & CRM')].map((tag) => (
                     <a
                       key={tag}
                       href={ROUTE_TO_PATH.blog}
@@ -434,7 +566,7 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                   ))}
                 </div>
                 <button className="btn-x btn-x--ghost" type="button" onClick={handleCopyLink}>
-                  {copied ? '¡Enlace copiado!' : 'Copiar enlace'}
+                  {copied ? tr('¡Enlace copiado!', 'Link copied!') : tr('Copiar enlace', 'Copy link')}
                   <span className="btn-x__icon">
                     <Link2 size={16} aria-hidden="true" />
                   </span>
@@ -442,54 +574,75 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
               </div>
 
               <div className="post__author">
-                <img src={IMAGES.team2} alt="Sofía Mendoza" referrerPolicy="no-referrer" loading="lazy" />
+                <span className="person__av av-a" aria-hidden="true" style={{ width: 56, height: 56, fontSize: 18 }}>
+                  WS
+                </span>
                 <div>
-                  <span className="post__author-role">Escrito por</span>
-                  <h3>Sofía Mendoza</h3>
+                  <span className="post__author-role">{tr('Publicado por', 'Published by')}</span>
+                  <h3>{tr('Equipo Técnico · WiseShips', 'WiseShips Engineering Team')}</h3>
                   <p>
-                    Sofía lidera el equipo de ingeniería en automatización de WiseShips. Con diez años diseñando
-                    plataformas B2B, acompaña a agencias de carga en la adopción práctica de tecnología operativa.
+                    {tr(
+                      'Nuestro equipo propio de ingeniería y producto diseña soluciones B2B especializadas en comercio exterior, despacho multimodal, CFDI 4.0 y bóvedas documentales AWS S3 para Freight Forwarders.',
+                      'Our in-house engineering and product team builds vertical B2B tools tailored for international freight, multimodal dispatch, compliant billing, and AWS S3 document vaults.'
+                    )}
                   </p>
                   <div className="post__author-social">
-                    <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="Sofía Mendoza en LinkedIn">
+                    <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="WiseShips on LinkedIn">
                       <Linkedin size={16} aria-hidden="true" />
                     </a>
-                    <a href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="Sofía Mendoza en X">
+                    <a href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="WiseShips on X">
                       <Twitter size={16} aria-hidden="true" />
                     </a>
                   </div>
                 </div>
               </div>
 
-              <nav className="pnav" aria-label="Más artículos">
+              <nav className="pnav" aria-label={tr('Más artículos', 'More articles')}>
                 <a
                   href={ROUTE_TO_PATH.blog}
                   onClick={(e) => {
                     e.preventDefault();
                     onOpenDetail({
-                      tag: 'Artículo Anterior',
-                      title: '10 procesos de tráfico y aduanas que debes automatizar en 2026',
-                      meta: '12 mar 2026 · Lectura de 8 min',
+                      tag: tr('Artículo Anterior', 'Previous Article'),
+                      title: tr(
+                        '10 procesos de tráfico y aduanas que debes automatizar en 2026',
+                        '10 dispatch and customs workflows worth digitizing in 2026'
+                      ),
+                      meta: tr('12 mar 2026 · Lectura de 8 min', 'Mar 12, 2026 · 8 min read'),
                       image: IMAGES.laptop,
-                      summary:
+                      summary: tr(
                         'Las tareas repetitivas que tu mesa de tráfico puede delegar hoy y cuántas horas devuelve cada una.',
+                        'Repetitive manual tasks dispatch teams can centralize today and the operational hours each reclaims.'
+                      ),
                       bullets: [
-                        'Cotizaciones con tarifas pre-cargadas en segundos',
-                        'Lectura OCR de BL, packing list y conciliación contable',
-                        'Seguimiento automático y reportes ejecutivos de rentabilidad',
+                        tr(
+                          'Cotizaciones con tarifas pre-cargadas en segundos',
+                          'Quotes built from preloaded carrier rate books in seconds'
+                        ),
+                        tr(
+                          'Lectura OCR de BL, packing list y conciliación contable',
+                          'Structured BL and packing list intake tied to job accounting'
+                        ),
+                        tr(
+                          'Seguimiento automático y reportes ejecutivos de rentabilidad',
+                          'Automated status links and executive job margin reports'
+                        ),
                       ],
                     });
                   }}
                 >
                   <img
                     src={IMAGES.laptop}
-                    alt="Laptop mostrando flujos operativos de comercio exterior"
+                    alt={tr(
+                      'Laptop mostrando flujos operativos de comercio exterior',
+                      'Laptop displaying global freight operations dashboard'
+                    )}
                     referrerPolicy="no-referrer"
                     loading="lazy"
                   />
                   <span className="pnav__text">
-                    <span>Artículo anterior</span>
-                    <b>10 procesos por automatizar</b>
+                    <span>{tr('Artículo anterior', 'Previous article')}</span>
+                    <b>{tr('10 procesos por automatizar', '10 workflows to automate')}</b>
                   </span>
                   <span className="ic pnav__arrow" aria-hidden="true">
                     <ArrowRight size={18} />
@@ -501,29 +654,46 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                   onClick={(e) => {
                     e.preventDefault();
                     onOpenDetail({
-                      tag: 'Siguiente Artículo',
-                      title: 'Cómo medir las horas perdidas en Excel en tu Freight Forwarder',
-                      meta: '4 mar 2026 · Lectura de 7 min',
+                      tag: tr('Siguiente Artículo', 'Next Article'),
+                      title: tr(
+                        'Cómo medir las horas perdidas en Excel en tu Freight Forwarder',
+                        'How to audit spreadsheet hours across your Freight Forwarder'
+                      ),
+                      meta: tr('4 mar 2026 · Lectura de 7 min', 'Mar 4, 2026 · 7 min read'),
                       image: IMAGES.workspace,
-                      summary:
+                      summary: tr(
                         'La fórmula práctica de horas liberadas al dejar Excel, trazabilidad de contenedores y control de inspecciones.',
+                        'Practical hours-reclaimed framework for moving off spreadsheets to live container and inspection tracking.'
+                      ),
                       bullets: [
-                        'Fórmula base: horas perdidas en Excel × 52 semanas al año',
-                        'Incremento comercial al responder cotizaciones y reportes en minutos',
-                        'Actualizaciones semanales y módulos a la medida de tu equipo',
+                        tr(
+                          'Fórmula base: horas perdidas en Excel × 52 semanas al año',
+                          'Baseline formula: weekly Excel reconciliation hours × 52 weeks'
+                        ),
+                        tr(
+                          'Incremento comercial al responder cotizaciones y reportes en minutos',
+                          'Higher quote win rate by replying with live rates in minutes'
+                        ),
+                        tr(
+                          'Actualizaciones semanales y módulos a la medida de tu equipo',
+                          'Weekly updates and modules shaped around your desk workflows'
+                        ),
                       ],
                     });
                   }}
                 >
                   <img
                     src={IMAGES.workspace}
-                    alt="Oficina moderna de coordinación logística"
+                    alt={tr(
+                      'Oficina moderna de coordinación logística',
+                      'Modern freight coordination office'
+                    )}
                     referrerPolicy="no-referrer"
                     loading="lazy"
                   />
                   <span className="pnav__text">
-                    <span>Siguiente artículo</span>
-                    <b>Horas perdidas usando Excel</b>
+                    <span>{tr('Siguiente artículo', 'Next article')}</span>
+                    <b>{tr('Horas perdidas usando Excel', 'Auditing lost Excel hours')}</b>
                   </span>
                   <span className="ic pnav__arrow" aria-hidden="true">
                     <ArrowRight size={18} />
@@ -534,83 +704,93 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
               {/* Comments */}
               <div className="comments2" id="comments">
                 <h2>
-                  {comments.length} {comments.length === 1 ? 'comentario' : 'comentarios'}
+                  {comments.length}{' '}
+                  {comments.length === 1 ? tr('comentario', 'comment') : tr('comentarios', 'comments')}
                 </h2>
-                <ol className="comments2__list">
-                  {comments.map((c) => (
-                    <li key={c.id} className={c.isReply ? 'is-reply' : undefined}>
-                      {c.avatarImg ? (
-                        <img src={c.avatarImg} alt={c.author} width={44} height={44} referrerPolicy="no-referrer" />
-                      ) : (
-                        <span className="person__av av-c" aria-hidden="true">
-                          {c.initials}
-                        </span>
-                      )}
-                      <div className="comments2__body">
-                        <div className="comments2__head">
-                          <b>
-                            {c.author}
-                            {c.isReply && (
-                              <>
-                                {' '}
-                                <span className="comments2__badge">Autora</span>
-                              </>
-                            )}
-                          </b>
-                          <time>{c.date}</time>
+                {comments.length > 0 ? (
+                  <ol className="comments2__list">
+                    {comments.map((c) => (
+                      <li key={c.id} className={c.isReply ? 'is-reply' : undefined}>
+                        {c.avatarImg ? (
+                          <img src={c.avatarImg} alt={c.author} width={44} height={44} referrerPolicy="no-referrer" />
+                        ) : (
+                          <span className="person__av av-c" aria-hidden="true">
+                            {c.initials}
+                          </span>
+                        )}
+                        <div className="comments2__body">
+                          <div className="comments2__head">
+                            <b>
+                              {c.author}
+                              {c.isReply && (
+                                <>
+                                  {' '}
+                                  <span className="comments2__badge">{tr('Equipo', 'Team')}</span>
+                                </>
+                              )}
+                            </b>
+                            <time>{c.date}</time>
+                          </div>
+                          <p>{c.text}</p>
                         </div>
-                        <p>{c.text}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="mb-6 text-sm text-[#55554F]">
+                    {tr(
+                      'Aún no hay comentarios publicados en esta guía. Comparte tu consulta operativa abajo.',
+                      'No comments posted yet on this guide. Share an operational question below.'
+                    )}
+                  </p>
+                )}
 
                 <div className="form-card comments2__form">
-                  <h3>Deja un comentario</h3>
-                  <p>Tu correo electrónico no será publicado.</p>
+                  <h3>{tr('Deja un comentario', 'Leave a comment')}</h3>
+                  <p>{tr('Tu correo electrónico no será publicado.', 'Your email address will not be published.')}</p>
                   <form onSubmit={handleCommentSubmit} noValidate>
                     <div className="form-row">
                       <div className="form-group">
-                        <label htmlFor="commentName">Nombre *</label>
+                        <label htmlFor="commentName">{tr('Nombre *', 'Name *')}</label>
                         <input
                           className="form-control"
                           type="text"
                           id="commentName"
                           value={cName}
                           onChange={(e) => setCName(e.target.value)}
-                          placeholder="Jorge Leal"
+                          placeholder={tr('Tu nombre', 'Your name')}
                           autoComplete="name"
                           required
                         />
                       </div>
                       <div className="form-group">
-                        <label htmlFor="commentEmail">Correo *</label>
+                        <label htmlFor="commentEmail">{tr('Correo *', 'Email *')}</label>
                         <input
                           className="form-control"
                           type="email"
                           id="commentEmail"
                           value={cEmail}
                           onChange={(e) => setCEmail(e.target.value)}
-                          placeholder="jorge@empresa.com"
+                          placeholder={tr('nombre@tuempresa.com', 'name@company.com')}
                           autoComplete="email"
                           required
                         />
                       </div>
                     </div>
                     <div className="form-group">
-                      <label htmlFor="commentText">Comentario *</label>
+                      <label htmlFor="commentText">{tr('Comentario *', 'Comment *')}</label>
                       <textarea
                         className="form-control"
                         id="commentText"
                         rows={4}
                         value={cMsg}
                         onChange={(e) => setCMsg(e.target.value)}
-                        placeholder="Comparte tu experiencia o duda…"
+                        placeholder={tr('Comparte tu experiencia o duda…', 'Share your question or experience…')}
                         required
                       />
                     </div>
                     <button className="btn-x btn-x--accent" type="submit">
-                      Publicar comentario
+                      {tr('Publicar comentario', 'Post comment')}
                       <span className="btn-x__icon">
                         <ArrowRight size={18} aria-hidden="true" />
                       </span>
@@ -627,9 +807,9 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
 
             {/* Sidebar */}
             <aside className="post__side">
-              <nav className="legal__toc" aria-label="En este artículo">
-                <b>En este artículo</b>
-                {TOC_ITEMS.map((item) => (
+              <nav className="legal__toc" aria-label={tr('En este artículo', 'In this article')}>
+                <b>{tr('En este artículo', 'In this article')}</b>
+                {tocItems.map((item) => (
                   <a
                     key={item.id}
                     href={`#${item.id}`}
@@ -649,11 +829,16 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                 <span className="bside__news-ico">
                   <MailOpen size={20} aria-hidden="true" />
                 </span>
-                <h3>Un consejo práctico cada jueves</h3>
-                <p>Únete a más de 14,000 profesionales logísticos. Cero spam.</p>
+                <h3>{tr('Guías prácticas en tu bandeja', 'Field guides in your inbox')}</h3>
+                <p>
+                  {tr(
+                    'Recibe artículos sobre despacho multimodal, CFDI 4.0 y AWS S3. Cero spam.',
+                    'Get guides on multimodal dispatch, fiscal billing, and AWS S3 vaults. Zero spam.'
+                  )}
+                </p>
                 <form onSubmit={handleNewsletter} noValidate>
                   <label className="sr-only" htmlFor="postNewsEmail">
-                    Correo electrónico
+                    {tr('Correo electrónico', 'Email address')}
                   </label>
                   <input
                     className="form-control"
@@ -661,11 +846,11 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                     id="postNewsEmail"
                     value={newsEmail}
                     onChange={(e) => setNewsEmail(e.target.value)}
-                    placeholder="nombre@tuempresa.com"
+                    placeholder={tr('nombre@tuempresa.com', 'name@company.com')}
                     required
                   />
                   <button className="btn-x btn-x--accent" type="submit">
-                    Suscribirme
+                    {tr('Suscribirme', 'Subscribe')}
                     <span className="btn-x__icon">
                       <ArrowRight size={18} aria-hidden="true" />
                     </span>
@@ -687,9 +872,10 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
         <div className="wrap">
           <div className="sec-head">
             <div className="reveal">
-              <span className="eyebrow">Sigue leyendo</span>
+              <span className="eyebrow">{tr('Sigue leyendo', 'Keep Reading')}</span>
               <h2>
-                Artículos <span className="serif">relacionados</span>
+                {tr('Artículos ', 'Related ')}
+                <span className="serif">{tr('relacionados', 'Articles')}</span>
               </h2>
             </div>
             <p className="reveal d-1">
@@ -701,45 +887,14 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                   onNavigate('blog');
                 }}
               >
-                Ver todos los artículos
+                {tr('Ver todos los artículos', 'View all articles')}
                 <ArrowRight size={16} aria-hidden="true" />
               </a>
             </p>
           </div>
 
           <div className="bgrid bgrid--3">
-            {[
-              {
-                img: IMAGES.airFreight,
-                alt: 'Carga aérea prioritaria en plataforma internacional',
-                cat: 'Voz Despacho',
-                date: '26 feb 2026',
-                time: '5 min',
-                title: 'Cómo eliminar las llamadas de “¿dónde viene mi carga?”',
-                summary:
-                  'Confirmaciones automáticas con transportistas y portales de rastreo que liberan a tráfico.',
-              },
-              {
-                img: IMAGES.intermodalHub,
-                alt: 'Terminal intermodal de contenedores y autotransporte',
-                cat: 'Operación',
-                date: '22 feb 2026',
-                time: '6 min',
-                title: '7 automatizaciones indispensables en un CRM Forwarder',
-                summary:
-                  'Desde el alta de clientes hasta recordatorios de cobranza: mejoras de retorno inmediato.',
-              },
-              {
-                img: IMAGES.portTerminal,
-                alt: 'Terminal marítima de contenedores en puerto internacional',
-                cat: 'Caso de Éxito',
-                date: '18 feb 2026',
-                time: '5 min',
-                title: 'Cómo un forwarder escaló 45% su volumen multimodal',
-                summary:
-                  'Rastreo geoespacial y Carta Porte automática ahorraron 25 horas semanales al equipo.',
-              },
-            ].map((item, idx) => (
+            {relatedArticles.map((item, idx) => (
               <article key={item.title} className={`bpost reveal${idx ? ` d-${idx}` : ''}`}>
                 <a
                   aria-hidden="true"
@@ -751,12 +906,18 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                     onOpenDetail({
                       tag: item.cat,
                       title: item.title,
-                      meta: `${item.date} · Lectura de ${item.time}`,
+                      meta: tr(`${item.date} · Lectura de ${item.time}`, `${item.date} · ${item.time} read`),
                       image: item.img,
                       summary: item.summary,
                       bullets: [
-                        'Métricas comparativas antes y después de implementar',
-                        'Patrón de integración con CRM, facturación y alertas',
+                        tr(
+                          'Métricas comparativas antes y después de implementar',
+                          'Before/after operational comparison benchmarks'
+                        ),
+                        tr(
+                          'Patrón de integración con CRM, facturación y alertas',
+                          'Integration blueprint across CRM, billing, and alerts'
+                        ),
                       ],
                     });
                   }}
@@ -776,12 +937,18 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                       onOpenDetail({
                         tag: item.cat,
                         title: item.title,
-                        meta: `${item.date} · Lectura de ${item.time}`,
+                        meta: tr(`${item.date} · Lectura de ${item.time}`, `${item.date} · ${item.time} read`),
                         image: item.img,
                         summary: item.summary,
                         bullets: [
-                          'Métricas comparativas antes y después de implementar',
-                          'Patrón de integración con CRM, facturación y alertas',
+                          tr(
+                            'Métricas comparativas antes y después de implementar',
+                            'Before/after operational comparison benchmarks'
+                          ),
+                          tr(
+                            'Patrón de integración con CRM, facturación y alertas',
+                            'Integration blueprint across CRM, billing, and alerts'
+                          ),
                         ],
                       });
                     }}
@@ -796,17 +963,23 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
                     onOpenDetail({
                       tag: item.cat,
                       title: item.title,
-                      meta: `${item.date} · Lectura de ${item.time}`,
+                      meta: tr(`${item.date} · Lectura de ${item.time}`, `${item.date} · ${item.time} read`),
                       image: item.img,
                       summary: item.summary,
                       bullets: [
-                        'Métricas comparativas antes y después de implementar',
-                        'Patrón de integración con CRM, facturación y alertas',
+                        tr(
+                          'Métricas comparativas antes y después de implementar',
+                          'Before/after operational comparison benchmarks'
+                        ),
+                        tr(
+                          'Patrón de integración con CRM, facturación y alertas',
+                          'Integration blueprint across CRM, billing, and alerts'
+                        ),
                       ],
                     })
                   }
                 >
-                  Leer artículo
+                  {tr('Leer artículo', 'Read article')}
                   <span className="ic" aria-hidden="true">
                     <ArrowUpRight size={15} />
                   </span>
@@ -818,7 +991,11 @@ export function BlogArticlePage({ onNavigate, onOpenDetail }: BlogArticlePagePro
       </section>
 
       <BigMarqueeBanner
-        items={['Guías prácticas de logística', 'Automatización semanal', 'Escrito por especialistas']}
+        items={[
+          tr('Guías prácticas de logística', 'Practical freight guides'),
+          tr('Automatización semanal', 'Weekly automation insights'),
+          tr('Escrito por especialistas', 'Written by freight specialists'),
+        ]}
         onClick={() => onNavigate('blog')}
       />
     </>
